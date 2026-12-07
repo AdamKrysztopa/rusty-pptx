@@ -7,8 +7,6 @@ Read and write PowerPoint `.pptx` files from Python, with a native Rust core. Th
 - **`rusty_pptx`** follows the python-pptx 1.0.2 API. You use it like python-pptx: change the imports. Known differences are listed under [Compatibility](#compatibility).
 - **`rusty_pptx.fast`** does whole jobs (parse, extract, search, replace, fill, merge, compare) entirely in Rust.
 
-Both are faster than python-pptx: the compatible API by {{FP14:summary:B}}, `fast` by {{FP14:summary:C}}, depending on the job. See [Performance](#performance).
-
 ## Install
 
 ```sh
@@ -197,28 +195,6 @@ The [diff rules](https://github.com/AdamKrysztopa/rusty-pptx/blob/HEAD/docs/fast
 | Search, replace, fill a template, split, merge or compare | `rusty_pptx.fast` |
 
 The two work on files, so one program can use both.
-
-## Performance
-
-<!-- TODO(docs): fill from FP14's summary.json, macOS-arm64 cohort, CPython 3.13. A cell {{FP14:<row>:B}} or :C is 1 / rows[<row>].ratios.<B or C>.time.geomean, written like "3.1x"; a summary cell is the lowest to highest of its column. Remove this comment and drop any job FP14 removes from the release. -->
-
-Speed relative to python-pptx 1.0.2 on the same job (higher is faster), CPython 3.13 on macOS arm64.
-
-| Job | Input | `rusty_pptx` | `rusty_pptx.fast` |
-|---|---|---|---|
-| parse | 300 slides | {{FP14:3.13/parse/deck300:B}} | {{FP14:3.13/parse/deck300:C}} |
-| extract text | 300 slides | {{FP14:3.13/text/deck300:B}} | {{FP14:3.13/text/deck300:C}} |
-| to Markdown | 300 slides | {{FP14:3.13/markdown/deck300:B}} | {{FP14:3.13/markdown/deck300:C}} |
-| to JSON | 300 slides | {{FP14:3.13/json/deck300:B}} | {{FP14:3.13/json/deck300:C}} |
-| search | 100 decks | {{FP14:3.13/search/batch100:B}} | {{FP14:3.13/search/batch100:C}} |
-| replace text | 300 slides | {{FP14:3.13/replace_text/deck300:B}} | {{FP14:3.13/replace_text/deck300:C}} |
-| fill template | 20 slides | {{FP14:3.13/fill_template/template20:B}} | {{FP14:3.13/fill_template/template20:C}} |
-| select slides | 300 slides | {{FP14:3.13/select_slides/deck300:B}} | {{FP14:3.13/select_slides/deck300:C}} |
-| split | 300 slides | {{FP14:3.13/split/deck300:B}} | {{FP14:3.13/split/deck300:C}} |
-| merge | 3 decks | {{FP14:3.13/merge/merge3:B}} | {{FP14:3.13/merge/merge3:C}} |
-| inventory | media deck | {{FP14:3.13/inventory/media:B}} | {{FP14:3.13/inventory/media:C}} |
-| extract media | media deck | {{FP14:3.13/extract_media/media:B}} | {{FP14:3.13/extract_media/media:C}} |
-| diff | 300 slides | {{FP14:3.13/diff/deck300+edited:B}} | {{FP14:3.13/diff/deck300+edited:C}} |
 
 ## Compatibility
 
