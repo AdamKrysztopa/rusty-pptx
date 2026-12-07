@@ -1,0 +1,11 @@
+id = "DIV-102"
+title = "recursion-limit thresholds differ from python-pptx in four CPython 3.14 cells"
+input_class = "synthetic"
+delta = "Where a chain of nested objects is deeper than, or close to, the recursion limit, python-pptx and rusty_pptx both end in RecursionError at some depth, and on CPython 3.13 the first failing depth is the same for the table iterators (991), chart categories (496) and action parents (995) and differs by 3 for placeholder inheritance (DIV-096). On CPython 3.14, a 10000-deep ActionSetting parent chain at recursion limit 10000 returns in python-pptx and raises RecursionError in rusty_pptx, and the first failing depth of that chain is 1012 and 995; a 10000-deep category chain at limit 10000 returns the first read in python-pptx and raises RecursionError for all four reads in rusty_pptx; a 10000-deep placeholder chain at limit 100000 raises RecursionError in python-pptx and returns in rusty_pptx."
+scope = "Code that builds and reads object chains thousands of levels deep on CPython 3.14. The four measured cells and their exact outcome pairs are listed in tests/crash/targets.py. The waiver applies only to those cells and pairs."
+owner_task = "T13l"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/crash/test_waivers.py::test_div_102_waives_exactly_the_four_measured_cells" },
+  { kind = "pytest", lane = "standard", node = "tests/crash/test_waivers.py::test_div_102_never_waives_a_crash_a_hang_or_a_memory_verdict" },
+]

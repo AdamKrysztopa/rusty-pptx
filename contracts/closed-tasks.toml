@@ -1,0 +1,4 @@
+# Tasks whose public ledger rows are all closed: a differential case owned only by these must
+# agree with python-pptx and is never marked pending. Edit it at integration;
+# tests/test_contracts.py checks that a closed task owns no row without evidence.
+closed = ["T12", "T13", "T14", "T15", "T16", "T17", "T18", "T19", "T20", "T21", "T22", "T23", "T24", "T25", "T26", "T27", "T28", "T29", "T30"]

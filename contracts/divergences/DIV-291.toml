@@ -1,0 +1,11 @@
+id = "DIV-291"
+title = "Repeated DTD element diagnostic without lxml"
+input_class = "synthetic"
+owner_task = "T30"
+approval = "pending"
+due = "T35"
+delta = "A DTD that repeats an EMPTY element declaration raises XMLSyntaxError in both libraries. The reference error log records DTD_ELEM_REDEFINED and the native fallback records ERR_INTERNAL_ERROR at the same location. That entry also precedes the fatal diagnostic in the next parse error."
+scope = "The immediate and later error log for the measured duplicate DTD element declaration when lxml is unavailable."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_elemspeed_residuals.py::test_fallback_diagnostic_differences_are_measured_against_lxml[element]" },
+]

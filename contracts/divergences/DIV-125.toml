@@ -1,0 +1,10 @@
+id = "DIV-125"
+title = "category iterators differ in generator type and introspection"
+input_class = "supported"
+delta = "In the comparison with python-pptx 1.0.2 on CPython 3.13 and macOS arm64, `iter(categories)` (via `Categories.__iter__`) and `Categories._iter_flattened_categories()` return generator objects in python-pptx and native iterator objects in rusty_pptx. In both implementations, `type(it).__name__` is `generator` and `type(it).__module__` is `builtins`; `it.__name__` and `it.__qualname__` are respectively `__iter__` and `Categories.__iter__`, or `_iter_flattened_categories` and `Categories._iter_flattened_categories`. Both provide `send`, `throw` and `close` with generator semantics: nothing runs before the first `next()`, and the next `next()` after `close()` raises `StopIteration`. Items, their order and visibility of XML edits between steps are the same."
+scope = "Code using `inspect.isgenerator(it)` or `isinstance(it, types.GeneratorType)` receives `True` in python-pptx and `False` in rusty_pptx. Code reading `gi_frame`, `gi_running`, `gi_code`, `gi_yieldfrom` or `gi_suspended` finds these attributes in python-pptx and receives `AttributeError` in rusty_pptx. The same kind of difference is registered for slide collection iterators as DIV-091 and table iterators as DIV-100."
+owner_task = "T27b"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_t27b_divergences.py::test_div_125_category_iterators_are_not_generator_objects" },
+]

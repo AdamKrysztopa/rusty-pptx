@@ -1,0 +1,11 @@
+id = "DIV-026"
+title = "XPath `id()` on unreachable detached subtrees"
+input_class = "supported"
+owner_task = "T11"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+delta = "lxml frees a detached subtree when its last Python proxy dies, unless a proxy still points at a descendant. In that case, the subtree stays allocated and its `xml:id` entries stay in the document's ID table. If that descendant is then moved out, lxml does not revisit the subtree. It remains allocated, unreachable from any proxy or from the tree, and `id()` still returns its nodes. Moving the descendant to another document has the same effect. rusty_pptx reclaims the subtree at its next reclamation and forgets its `xml:id` entries, so `id()` returns no nodes for those entries. lxml frees the subtree later, when a proxy returned by `id()` dies. Until then, its entries also block duplicates: setting the same `xml:id` value on another element does not register it in lxml, while rusty_pptx has already forgotten the old holder and registers the new one. Later `id()` calls can differ for that reason. Matching lxml would require keeping a subtree that nothing can reach, which breaks the memory bound."
+scope = "Code that calls `id()`, including through `xpath()`, after detaching a subtree, holding only a descendant, and moving that descendant out. python-pptx 1.0.2 never calls `id()`. An unreachable subtree kept by lxml can block registration of the same `xml:id` value on a live element, so `id()` can differ until lxml frees the subtree. Detached trees reachable through a live proxy are outside this entry: both implementations keep them and `id()` agrees for their entries. This includes the root of a document created by `copy.deepcopy(el)` while a live element belongs to that document."
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_xpath_differential.py::test_divergence_unreachable_subtree_keeps_its_ids_in_lxml" },
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_xpath_differential.py::test_divergence_unreachable_subtree_frees_in_lxml_once_observed" },
+]

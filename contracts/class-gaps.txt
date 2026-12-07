@@ -1,0 +1,3 @@
+# Class rows whose bases, MRO or metaclass are not python-pptx's (tests/test_surface_parity.py).
+# The list only shrinks: delete a line when its class matches, never add one. check_task.py's gate
+# for the whole ledger fails while a line is here.

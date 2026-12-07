@@ -1,0 +1,12 @@
+id = "DIV-099"
+title = "ActionSetting and Hyperlink instance dictionaries and reconstruction"
+input_class = "synthetic"
+delta = "In python-pptx, vars() of an ActionSetting (shape.click_action) and its Hyperlink (click_action.hyperlink) contains _element, _hover and _parent. rusty_pptx stores _parent in a native field of the Subshape base class, so vars() and the instance __dict__ contain only _element and _hover. An instance rebuilt by creating a blank object with __new__ and updating its __dict__ from a copy of vars(original) therefore has no _parent in rusty_pptx, and reading its .part raises AttributeError. In python-pptx, the rebuilt instance retains _parent and .part returns the part. The _parent attribute remains readable on the original objects in both implementations; an ActionSetting's _parent is the shape. dir() lists _parent in both implementations. copy.copy gives a distinct object with the same _parent in both implementations."
+scope = "Code that lists or copies the instance attributes of an ActionSetting or Hyperlink, or rebuilds an instance from a copied instance dictionary."
+owner_task = "T29"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_t29_divergences.py::test_div_099_vars_lacks_the_parent" },
+  { kind = "pytest", lane = "standard", node = "tests/test_t29_divergences.py::test_div_099_the_parent_stays_readable" },
+  { kind = "pytest", lane = "standard", node = "tests/test_t29_divergences.py::test_div_099_a_copied_dictionary_does_not_carry_the_parent" },
+]

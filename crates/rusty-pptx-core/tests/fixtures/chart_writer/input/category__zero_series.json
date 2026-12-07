@@ -1,0 +1,72 @@
+{
+ "categories": {
+  "are_dates": {
+   "v": false
+  },
+  "are_numeric": {
+   "v": false
+  },
+  "depth": {
+   "v": 1
+  },
+  "items": [
+   {
+    "label": "a",
+    "nsv": {
+     "false": {
+      "v": "a"
+     },
+     "true": {
+      "v": "a"
+     }
+    }
+   },
+   {
+    "label": "b",
+    "nsv": {
+     "false": {
+      "v": "b"
+     },
+     "true": {
+      "v": "b"
+     }
+    }
+   },
+   {
+    "label": "c",
+    "nsv": {
+     "false": {
+      "v": "c"
+     },
+     "true": {
+      "v": "c"
+     }
+    }
+   }
+  ],
+  "leaf_count": {
+   "v": 3
+  },
+  "levels": [
+   [
+    [
+     0,
+     "a"
+    ],
+    [
+     1,
+     "b"
+    ],
+    [
+     2,
+     "c"
+    ]
+   ]
+  ],
+  "number_format": {
+   "v": "General"
+  }
+ },
+ "kind": "category",
+ "series": []
+}

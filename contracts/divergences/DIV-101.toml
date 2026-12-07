@@ -1,0 +1,12 @@
+id = "DIV-101"
+title = "foreign cell objects and unbound table methods"
+input_class = "synthetic"
+delta = "For _Cell.merge() with a stand-in _tc object that has a tbl attribute, python-pptx runs its TcRange steps using the attributes the object provides and raises AttributeError for the tested stand-in. rusty_pptx requires _tc to be an element of its own XML tree and raises NotImplementedError (\"a cell of a foreign element cannot be merged\") for _Cell.merge(). For _Cell.split() on a stand-in whose is_merge_origin is true, python-pptx raises AttributeError, while rusty_pptx raises NotImplementedError (\"a cell of a foreign element cannot be split\") for the foreign element. If is_merge_origin is false or unavailable, both implementations raise the same ValueError or AttributeError respectively. When _tc has no tbl attribute, both raise AttributeError. On real tables, merge and split results, errors and saved XML are identical in comparisons over every corner pair of plain, commented, ragged and pre-merged tables. Calling a table method through the class with an object that is not an instance also differs. For Table.cell(None, 0, 0), python-pptx runs the function body and raises AttributeError (\"'NoneType' object has no attribute '_tbl'\"). rusty_pptx raises TypeError (\"descriptor 'cell' for 'Table' objects doesn't apply to a 'NoneType' object\")."
+scope = "Code that calls merge or split on cells wrapped around non-element stand-ins or calls table methods through the class with a non-instance as the first argument."
+owner_task = "T23"
+approval = [{ note = "approved", owner = "owner", date = "2026-12-02" }]
+status_note = "Accepted for the first release. The documented merge and split differences for foreign cell stand-ins are accepted. Calling an unbound table method with a wrong receiver retains the documented native descriptor TypeError."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_t23_divergences.py::test_div_101_merge_and_split_refuse_a_cell_that_is_not_an_element_of_the_package" },
+  { kind = "pytest", lane = "standard", node = "tests/test_t23_divergences.py::test_div_101_a_native_method_called_with_the_wrong_object_names_its_descriptor" },
+]

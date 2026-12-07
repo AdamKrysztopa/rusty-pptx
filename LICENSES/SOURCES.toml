@@ -1,0 +1,266 @@
+# Third-party material in this repository and the licence each part carries.
+# scripts/check_notices.py reads it; a file that claims a port must be named, not globbed.
+
+[[source]]
+name = "python-pptx"
+kind = "port"
+version = "1.0.2"
+files = [
+  "python/rusty_pptx/**",
+  "crates/rusty-pptx-py/src/**",
+  "crates/rusty-pptx-kit-macros/src/**",
+  "crates/rusty-pptx-core/src/**",
+  "crates/rusty-pptx-core/templates/*",
+  "crates/rusty-pptx-core/src/chart/oxml_dispatch.rs",
+  "crates/rusty-pptx-core/src/chart/oxml_dispatch/golden.rs",
+  "crates/rusty-pptx-core/src/oxml/engine.rs",
+  "crates/rusty-pptx-core/src/oxml/tests.rs",
+  "crates/rusty-pptx-core/src/opc/packuri.rs",
+  "crates/rusty-pptx-py/src/oxml_hand.rs",
+  "python/rusty_pptx/_foreign.py",
+  "contracts/docstrings.json",
+]
+license_file = "LICENSES/python-pptx.txt"
+spdx = "MIT"
+url = "https://raw.githubusercontent.com/scanny/python-pptx/v1.0.2/LICENSE"
+sha256 = "7652f271e46d0d533e9dc463f3b5fcbdcacf4d6a9c8d6b554d15efd0f37f6132"
+
+[[source]]
+name = "XlsxWriter"
+kind = "port"
+version = "3.3.1"
+files = [
+  "crates/rusty-pptx-core/src/chart/xlsx.rs",
+  "crates/rusty-pptx-core/src/chart/xlsx/**",
+  "crates/rusty-pptx-core/templates/xlsx/*",
+]
+license_file = "LICENSES/XlsxWriter.txt"
+spdx = "BSD-2-Clause"
+url = "https://raw.githubusercontent.com/jmcnamara/XlsxWriter/RELEASE_3.3.1/LICENSE.txt"
+sha256 = "79cd3a88b65ecd9996f4bbfb7f3adf0a75df366aa1d3bbb7fe150b9e43d5b4c7"
+
+[[source]]
+name = "FreeType"
+kind = "port"
+version = "2.14.3"
+files = [
+  "crates/rusty-pptx-core/src/fonts/**",
+  "vendor/skrifa/**",
+  "vendor/skrifa-freetype-2.14.3.patch",
+]
+license_file = "LICENSES/FreeType-FTL.txt"
+spdx = "FTL"
+notice = "LICENSES/FreeType-attribution.txt"
+url = "https://raw.githubusercontent.com/freetype/freetype/VER-2-14-3/docs/FTL.TXT"
+sha256 = "5a5ee54c5001bbad1cdc1a57cc3dd4c42199b2da09d39c7ee41fab002d02967f"
+
+[[source]]
+name = "Adobe Glyph List"
+kind = "asset"
+version = "as FreeType 2.14.3 compresses it"
+files = ["crates/rusty-pptx-core/src/fonts/data/ft_adobe_glyph_list.bin"]
+license_file = "LICENSES/Adobe-Glyph-List.txt"
+spdx = "BSD-3-Clause"
+url = "https://raw.githubusercontent.com/adobe-type-tools/agl-aglfn/master/LICENSE.md"
+sha256 = "58147d341e7a34aa2196862395a34d2fd95716c41d5ed26efb59ab0e12f92089"
+
+[[source]]
+name = "skrifa"
+kind = "vendored"
+version = "0.50.0, patched"
+files = [
+  "vendor/skrifa/**",
+  "vendor/skrifa-freetype-2.14.3.patch",
+]
+license_file = "LICENSES/THIRD-PARTY.txt"
+spdx = "MIT OR Apache-2.0"
+generated = "scripts/gen_third_party.py"
+
+[[source]]
+name = "HarfBuzz"
+kind = "port"
+version = "14.5.0"
+files = [
+  "vendor/skrifa/src/outline/autohint/aat.rs",
+  "vendor/skrifa/src/decycler.rs",
+  "crates/rusty-pptx-core/examples/aat_presence.rs",
+]
+license_file = "LICENSES/HarfBuzz.txt"
+spdx = "MIT-Modern-Variant"
+url = "https://raw.githubusercontent.com/harfbuzz/harfbuzz/14.5.0/COPYING"
+sha256 = "ba8f810f2455c2f08e2d56bb49b72f37fcf68f1f4fade38977cfd7372050ad64"
+
+[[source]]
+name = "libpng"
+kind = "port"
+version = "1.6.58"
+files = ["crates/rusty-pptx-core/src/fonts/png.rs"]
+license_file = "LICENSES/libpng.txt"
+spdx = "libpng-2.0"
+url = "https://raw.githubusercontent.com/pnggroup/libpng/v1.6.58/LICENSE"
+sha256 = "bdb0a645ea18c60507d0368379b1ac5474b92255fcc2d115e07486a7672ba526"
+
+[[source]]
+name = "libxml2"
+kind = "port"
+version = "2.14.6"
+files = [
+  "crates/rusty-pptx-core/src/xml/**",
+  "crates/rusty-pptx-core/src/xml/xpath/compile.rs",
+  "crates/rusty-pptx-core/src/xml/xpath/eval.rs",
+  "crates/rusty-pptx-core/src/xml/xpath/mod.rs",
+]
+license_file = "LICENSES/libxml2.txt"
+spdx = "MIT"
+url = "https://gitlab.gnome.org/GNOME/libxml2/-/raw/v2.14.6/Copyright"
+sha256 = "5d4873884a890122a4b9b20ad56ac6f7da1d796a5bfcf04a427970ac96217626"
+
+[[source]]
+name = "libxml2 timsort.h (swenson/sort)"
+kind = "port"
+version = "libxml2 2.14.6"
+files = ["crates/rusty-pptx-core/src/xml/xpath/timsort.rs"]
+license_file = "LICENSES/libxml2-timsort.txt"
+spdx = "MIT"
+url = "https://gitlab.gnome.org/GNOME/libxml2/-/raw/v2.14.6/timsort.h"
+excerpt = "lines 1-32"
+sha256 = "eaf7167820ff0acde1f106a47ed96371994a45023b03c946fb61eab3f8374e86"
+
+[[source]]
+name = "lxml"
+kind = "port"
+version = "6.1.3"
+files = [
+  "crates/rusty-pptx-core/src/xml/tree.rs",
+  "crates/rusty-pptx-core/src/xml/reconcile.rs",
+  "crates/rusty-pptx-core/src/xml/walk.rs",
+  "crates/rusty-pptx-core/src/xml/elementpath.rs",
+  "crates/rusty-pptx-py/src/element.rs",
+  "crates/rusty-pptx-py/src/element_iter.rs",
+]
+license_file = "LICENSES/lxml.txt"
+spdx = "BSD-3-Clause"
+url = "https://raw.githubusercontent.com/lxml/lxml/lxml-6.1.3/LICENSE.txt"
+sha256 = "8fc2b568133516e46845d2147917adeee1648e70ae9ab5ed6c5417afef4ce855"
+
+[[source]]
+name = "ElementTree ElementPath"
+kind = "port"
+version = "lxml 6.1.3 _elementpath.py"
+files = ["crates/rusty-pptx-core/src/xml/elementpath.rs"]
+license_file = "LICENSES/ElementTree.txt"
+spdx = "HPND"
+url = "https://raw.githubusercontent.com/lxml/lxml/lxml-6.1.3/src/lxml/_elementpath.py"
+excerpt = "lines 4-50"
+sha256 = "5ba2f3dffe4d1d890a56590e7ece561a38bd3f7490a69fb8b679bbb5364f0f5c"
+
+[[source]]
+name = "libwebp"
+kind = "port"
+version = "1.6.0"
+files = ["crates/rusty-pptx-core/src/image/formats/webp.rs"]
+license_file = "LICENSES/libwebp.txt"
+spdx = "BSD-3-Clause"
+url = "https://raw.githubusercontent.com/webmproject/libwebp/v1.6.0/COPYING"
+sha256 = "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf"
+
+[[source]]
+name = "libavif"
+kind = "port"
+version = "1.4.2"
+files = ["crates/rusty-pptx-core/src/image/formats/avif.rs"]
+license_file = "LICENSES/libavif.txt"
+spdx = "BSD-2-Clause"
+url = "https://raw.githubusercontent.com/AOMediaCodec/libavif/v1.4.2/LICENSE"
+sha256 = "165abf92cc04b39e80d29cadea7a6a7e8fddf59407d4ad2616507a7ebe8216f9"
+
+[[source]]
+name = "CPython"
+kind = "port"
+version = "3.14.2"
+files = [
+  "crates/rusty-pptx-core/src/opc/zipio.rs",
+  "crates/rusty-pptx-core/src/opc/packuri.rs",
+  "crates/rusty-pptx-core/src/opc/pyformat.rs",
+  "crates/rusty-pptx-core/src/py_printable.rs",
+  "crates/rusty-pptx-core/src/chart/xlsx/zip.rs",
+]
+license_file = "LICENSES/CPython-PSF-2.0.txt"
+spdx = "PSF-2.0"
+url = "https://raw.githubusercontent.com/python/cpython/v3.14.2/LICENSE"
+sha256 = "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231"
+
+[[source]]
+name = "Pillow"
+kind = "port"
+version = "13.0.0"
+files = [
+  "crates/rusty-pptx-core/src/image.rs",
+  "crates/rusty-pptx-core/src/image/**",
+  "crates/rusty-pptx-core/src/image/formats/webp.rs",
+  "crates/rusty-pptx-core/src/image/tests.rs",
+  "crates/rusty-pptx-core/src/fonts/metrics.rs",
+  "crates/rusty-pptx-core/src/fonts/files.rs",
+  "crates/rusty-pptx-py/src/ifd_rational.rs",
+]
+license_file = "LICENSES/Pillow-MIT-CMU.txt"
+spdx = "MIT-CMU"
+url = "https://raw.githubusercontent.com/python-pillow/Pillow/13.0.0/LICENSE"
+sha256 = "15181e7363dca9aed78b79bebebc7fde7f1814b8bd311ea3b87ae8ccadfc185b"
+
+[[source]]
+name = "Zstandard"
+kind = "port"
+version = "1.5.7"
+files = ["crates/rusty-pptx-core/src/opc/zstd.rs"]
+license_file = "LICENSES/zstd.txt"
+spdx = "BSD-3-Clause"
+url = "https://raw.githubusercontent.com/facebook/zstd/v1.5.7/LICENSE"
+sha256 = "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8"
+
+[[source]]
+name = "liblzma (XZ Utils)"
+kind = "port"
+version = "5.8.1"
+files = ["crates/rusty-pptx-core/src/opc/lzma.rs"]
+license_file = "LICENSES/liblzma-0BSD.txt"
+spdx = "0BSD"
+url = "https://raw.githubusercontent.com/tukaani-project/xz/v5.8.1/COPYING.0BSD"
+sha256 = "0b01625d853911cd0e2e088dcfb743261034a091bb379246cb25a14cc4c74bf1"
+
+[[source]]
+name = "Carlito"
+kind = "font"
+files = ["tests/corpus/fonts/Carlito-*.ttf"]
+license_file = "LICENSES/fonts/Carlito-OFL.txt"
+spdx = "OFL-1.1"
+url = "https://raw.githubusercontent.com/google/fonts/cc5661d43cd4f9aad5567033a8e15ca28dc35c86/ofl/carlito/OFL.txt"
+sha256 = "58402f82a7c332a700294988fe7554fbb0a63a8d27ccc1ee3bbc640311990a00"
+
+[[source]]
+name = "Noto Sans"
+kind = "font"
+files = ["tests/corpus/fonts/NotoSans-*.ttf"]
+license_file = "LICENSES/fonts/NotoSans-OFL.txt"
+spdx = "OFL-1.1"
+url = "https://raw.githubusercontent.com/google/fonts/cc5661d43cd4f9aad5567033a8e15ca28dc35c86/ofl/notosans/OFL.txt"
+sha256 = "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a"
+
+[[source]]
+name = "DejaVu Sans"
+kind = "font"
+files = ["tests/corpus/fonts/DejaVuSans*.ttf"]
+license_file = "LICENSES/fonts/DejaVu-LICENSE.txt"
+spdx = "Bitstream-Vera"
+url = "https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.tar.bz2:dejavu-fonts-ttf-2.37/LICENSE"
+sha256 = "7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93"
+
+[[source]]
+name = "rusty-pptx test fonts, drawn by scripts/make_mini_fonts.py"
+kind = "font"
+files = [
+  "tests/corpus/mini/*",
+  "tests/corpus/hang/*",
+]
+license_file = "LICENSE"
+spdx = "MIT"

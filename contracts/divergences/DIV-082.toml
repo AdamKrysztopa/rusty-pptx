@@ -1,0 +1,10 @@
+id = "DIV-082"
+title = "package class text names the real import root"
+input_class = "supported"
+owner_task = "T15"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+delta = "Core-property text setters store `str(value)`, and the `revision` setter includes the invalid value's text in its error. For a package class object such as `Emu`, upstream produces `<class 'pptx.util.Emu'>`; rusty_pptx produces `<class 'rusty_pptx.util.Emu'>`. Saved `core.xml` text and errors such as `revision property requires positive int, got '<class 'rusty_pptx.util.Emu'>'` therefore name the real import root. CPython derives this text from the class's `__module__`. Matching upstream would require a false `__module__`, breaking pickling, `importlib` lookups, and other uses of the class. All other behavior is identical, including validation results and messages naming an instance's type as `<class 'pptx.util.Pt'>`."
+scope = "Code that passes a package class object itself, such as `Emu`, `Pt`, `Length`, or `lazyproperty`, to a core-property text setter such as `author`, `title`, or `keywords`, or as an invalid `revision` value, notices this difference."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_t15_divergences.py::test_div_082_package_class_text_names_the_real_import_root" },
+]

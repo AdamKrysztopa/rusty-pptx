@@ -1,0 +1,12 @@
+id = "DIV-320"
+title = "Keyword comparison replay after a slide factory raises TypeError"
+input_class = "synthetic"
+owner_task = "T16"
+approval = "pending"
+due = "T35"
+delta = "When Slides.add_slide receives slide_layout as a str-subclass keyword and the layout's part property raises TypeError, both implementations execute the property exactly once. python-pptx compares the keyword to self and slide_layout once each and returns the original exception. rusty_pptx repeats both comparisons while checking whether the call bound successfully. With stable keyword equality it preserves the original exception. If the keyword matches slide_layout on the first binding only, rusty_pptx replaces the body exception with an unexpected-keyword TypeError naming slide_layout."
+scope = "A str-subclass keyword with an observable equality method, supplied to Slides.add_slide when the slide factory raises TypeError."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_fix8_residuals.py::test_body_type_error_replays_keyword_comparison" },
+  { kind = "pytest", lane = "standard", node = "tests/test_fix8_residuals.py::test_stateful_keyword_replay_replaces_the_body_type_error" },
+]

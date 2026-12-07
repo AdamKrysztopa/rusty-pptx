@@ -1,0 +1,615 @@
+# Evidence obligations per task (ruling R27); scripts/check_task.py builds the E6 gate from them.
+#
+# [default] applies to a task without its own table and fills the keys a table leaves out.
+#   parent         sub-task only (T13a): the task whose ledger rows it works on
+#   modules        sub-task only: upstream files (pptx/package.py) it owns; `--manifest` and `--coverage`
+#                  then list and measure only the parent's rows defined there
+#   rust           [{ package, target = "lib" | "test:<name>" (all targets when absent), filter }]
+#                  each selector must run at least one passing Rust test
+#   pytest         { <lane> = ["tests/...", ...] }: each selector must run and pass in that lane
+#   scenarios      "manifest" (areas from the task's covered-by placeholders) or a list of areas
+#   artifacts      true when the task's tests save packages: the gate collects and validates them
+#   coverage       "upstream" (E3 runs) or "n/a: <reason>"
+#   ledger         "owned" (owned public rows need evidence), "all" (every public row),
+#                  "parent" (a sub-task: rows close at the parent's gate), "deferred to T<nn>: <reason>"
+#   upstream_unit  "owned" (owned run-unchanged upstream tests run) or "deferred to T<nn>: <reason>"
+# Deferred rows and tests join the receiving task's gate. Every task needs a nonzero selection.
+
+[default]
+rust = []
+pytest = {}
+scenarios = "manifest"
+artifacts = true
+coverage = "upstream"
+ledger = "owned"
+upstream_unit = "owned"
+
+[T07b]
+parent = "T07"
+pytest.standard = ["tests/test_lanes.py", "tests/test_divergences.py", "tests/test_check_task.py"]
+scenarios = []
+artifacts = false
+coverage = "n/a: process tooling; no python-pptx source is ported"
+ledger = "parent"
+
+[T07d]
+parent = "T07"
+pytest.standard = [
+  "tests/oracle/test_harness.py",
+  "tests/test_check_task.py",
+  "tests/test_contracts.py",
+  "tests/crash",
+  "tests/test_ci_receipt.py",
+]
+scenarios = []
+crash = "n/a: no binding code; the planted hook is test-only"
+artifacts = false
+coverage = "n/a: process tooling; no python-pptx source is ported"
+ledger = "parent"
+
+[T09]
+rust = [
+  { package = "rusty-pptx-core", target = "lib", filter = "xml::tests::" },
+  { package = "rusty-pptx-core", target = "lib", filter = "xml::conform::" },
+  { package = "rusty-pptx-core", target = "lib", filter = "xml::name::" },
+]
+pytest.hooks = [
+  "tests/xml/test_conformance.py",
+  "tests/xml/test_roundtrip.py",
+  "tests/xml/test_ns.py",
+  "tests/xml/test_charset_tails.py",
+  "tests/xml/test_conversion_pieces.py",
+  "tests/xml/test_fuzz_smoke.py",
+  "tests/xml/test_ids.py",
+]
+scenarios = []
+artifacts = false
+coverage = "n/a: core-only; python-pptx's oxml surface is reached through rusty_pptx only from T14"
+upstream_unit = "deferred to T14: the run-unchanged oxml/test_ns.py tests import rusty_pptx.oxml.ns, bound in T14"
+
+[T09b]
+parent = "T09"
+rust = [{ package = "rusty-pptx-core", target = "lib", filter = "xml::" }]
+pytest.hooks = ["tests/xml"]
+scenarios = []
+artifacts = false
+coverage = "n/a: core-only parse performance work"
+ledger = "parent"
+
+[T10]
+rust = [
+  { package = "rusty-pptx-core", target = "lib", filter = "xml::tree_tests::" },
+  { package = "rusty-pptx-core", target = "lib", filter = "xml::tree::tests::" },
+]
+pytest.hooks = ["tests/xml/test_tree_differential.py"]
+scenarios = []
+artifacts = false
+coverage = "n/a: owns no upstream source or tests"
+
+[T11]
+rust = [
+  { package = "rusty-pptx-core", target = "lib", filter = "xml::xpath::" },
+  { package = "rusty-pptx-core", target = "lib", filter = "oxml::" },
+]
+pytest.hooks = ["tests/xml/test_xpath_differential.py", "tests/xml/test_oxml_generated.py"]
+scenarios = []
+artifacts = false
+coverage = "n/a: core-only; oracle scenarios reach oxml through rusty_pptx only from T14"
+
+[T12]
+ci = ["opc-zipfile", "opc-zstd-bmi2"]
+rust = [{ package = "rusty-pptx-core", target = "lib", filter = "opc::" }]
+pytest.hooks = [
+  "tests/opc/test_bombs.py",
+  "tests/opc/test_corruption_differential.py",
+  "tests/opc/test_open_errors.py",
+  "tests/opc/test_packuri_and_alloc.py",
+  "tests/opc/test_pkg_roundtrip.py",
+  "tests/opc/test_pyformat.py",
+  "tests/opc/test_registry.py",
+  "tests/opc/test_round3.py",
+  "tests/opc/test_save_failures.py",
+  "tests/opc/test_source_kinds.py",
+  "tests/opc/test_zip_mode.py",
+  "tests/opc/test_divergences.py",
+  "tests/opc/test_zstd_corpus.py",
+  "tests/test_errors.py",
+]
+pytest.standard = ["tests/test_third_party.py"]
+pytest.wheel = ["tests/test_third_party.py"]
+scenarios = []
+artifacts = false
+coverage = "n/a: the opc Python surface is bound in T14"
+ledger = "deferred to T14: controller ruling, the opc/package Python surface is T14's"
+upstream_unit = "deferred to T14: the run-unchanged opc test needs the T14 Python surface"
+
+[T13]
+rust = [{ package = "rusty-pptx-core", target = "lib", filter = "enums::" }]
+pytest.hooks = ["tests/test_values.py", "tests/test_errors.py"]
+pytest.standard = ["tests/test_value_type_copies.py", "tests/test_coercion.py"]
+scenarios = ["util_enum", "value_types", "chart_category"]
+artifacts = false
+
+[T13a]
+parent = "T13"
+rust = [{ package = "rusty-pptx-core", target = "lib", filter = "enums::" }]
+pytest.hooks = ["tests/test_values.py", "tests/test_errors.py"]
+pytest.standard = ["tests/test_value_type_copies.py", "tests/test_coercion.py"]
+scenarios = ["util_enum", "value_types", "chart_category"]
+artifacts = false
+ledger = "parent"
+
+[T13b]
+parent = "T13"
+rust = [{ package = "rusty-pptx-core", target = "lib", filter = "enums::" }]
+pytest.hooks = ["tests/test_values.py", "tests/test_errors.py", "tests/binding"]
+pytest.standard = ["tests/test_coercion.py"]
+scenarios = ["util_enum", "value_types", "chart_category"]
+artifacts = false
+
+[T13c]
+parent = "T13"
+rust = [{ package = "rusty-pptx-kit-macros", target = "lib", filter = "tests::" }]
+pytest.standard = [
+  "tests/test_check_bindings.py",
+  "tests/test_surface_parity.py",
+  "tests/test_pyclass_chains.py",
+  "tests/test_private_signatures.py",
+  "tests/test_image_binding.py",
+]
+pytest.hooks = ["tests/kit"]
+scenarios = ["binding_kit"]
+artifacts = false
+coverage = "n/a: binding infrastructure; no python-pptx source is ported, the scenarios compare what the kit builds with python-pptx at run time"
+ledger = "parent"
+upstream_unit = "deferred to T13: the kit owns no run-unchanged upstream test"
+
+[T13l]
+parent = "T13"
+rust = [{ package = "rusty-pptx-kit-macros", target = "lib", filter = "tests::" }]
+pytest.standard = [
+  "tests/test_check_bindings.py",
+  "tests/test_declarations.py",
+  "tests/test_surface_parity.py",
+  "tests/test_pyclass_chains.py",
+  "tests/test_private_signatures.py",
+  "tests/test_recursion_c_stack.py",
+  "tests/test_recursion_int_limit.py",
+]
+pytest.hooks = [
+  "tests/kit/test_bind_classmethod_defaults.py",
+  "tests/kit/test_bind_private_classmethod.py",
+  "tests/kit/test_kit_recursion_c_stack.py",
+  "tests/kit/test_recursion_reentry.py",
+  "tests/kit/test_recursion_scope.py",
+  "tests/kit/test_recursion_sweep.py",
+  "tests/kit/test_registry.py",
+  "tests/kit/test_stack_arguments.py",
+]
+scenarios = ["binding_kit"]
+crash = [
+  "action-parents",
+  "chart-categories",
+  "freeform-connector",
+  "placeholder-inheritance",
+  "shape-tree",
+  "table-iterators",
+]
+artifacts = false
+coverage = "n/a: close-out of the binding kit; no python-pptx source is ported"
+ledger = "parent"
+upstream_unit = "deferred to T13: the kit owns no run-unchanged upstream test"
+
+[T20]
+rust = [{ package = "rusty-pptx-core", target = "lib", filter = "image::" }]
+
+[T20a]
+parent = "T20"
+rust = [{ package = "rusty-pptx-core", target = "lib", filter = "image::" }]
+scenarios = []
+artifacts = false
+coverage = "n/a: the image probe is core-only; T20 binds it"
+ledger = "parent"
+
+[T20b]
+parent = "T20"
+modules = ["pptx/package.py", "pptx/parts/image.py"]
+rust = [{ package = "rusty-pptx-core", target = "lib", filter = "image::scale::" }]
+pytest.standard = [
+  "tests/test_image_binding.py",
+  "tests/test_foreign_classes.py",
+  "tests/test_t20b_upstream_image.py",
+]
+scenarios = ["parts_image", "package_images"]
+artifacts = true
+coverage = "n/a: E3 over the whole T20 manifest includes shapes and placeholders, which are T20c's; the T20b modules parts/image.py and package.py have no gap in `check_task.py T20b --coverage`"
+ledger = "parent"
+upstream_unit = "deferred to T20c: the 8 run-unchanged image-part tests run in tests/test_t20b_upstream_image.py; the rest of the manifest needs the T20c shape tree"
+
+[T20c]
+parent = "T20"
+modules = [
+  "pptx/oxml/shapes/groupshape.py",
+  "pptx/oxml/shapes/picture.py",
+  "pptx/parts/slide.py",
+  "pptx/shapes/base.py",
+  "pptx/shapes/picture.py",
+  "pptx/shapes/placeholder.py",
+  "pptx/shapes/shapetree.py",
+]
+rust = [{ package = "rusty-pptx-core", target = "lib", filter = "shapes::picture::" }]
+pytest.standard = ["tests/test_t20c_binding.py", "tests/test_t20c_divergences.py"]
+scenarios = ["shapes_picture", "shapes_placeholder", "oxml_shapes_picture"]
+crash = ["placeholder-inheritance"]
+artifacts = true
+coverage = "upstream"
+ledger = "owned"
+upstream_unit = "owned"
+
+[T22]
+rust = [
+  { package = "rusty-pptx-core", target = "lib", filter = "fonts::" },
+  { package = "rusty-pptx-core", target = "test:font_metrics", filter = "" },
+]
+pytest.standard = ["tests/test_t22g_recursion.py", "tests/test_t22g_divergences.py", "tests/test_font_rss.py", "tests/test_check_vendor.py", "tests/test_font_discovery.py", "tests/test_font_corpora.py"]
+scenarios = ["text_fonts", "text_layout", "text_text"]
+artifacts = true
+crash = ["fit-text"]
+coverage = "upstream"
+ledger = "owned"
+upstream_unit = "owned"
+
+[T22a]
+parent = "T22"
+ci = ["rust"]
+rust = [
+  { package = "rusty-pptx-core", target = "lib", filter = "fonts::" },
+  { package = "rusty-pptx-core", target = "test:font_metrics", filter = "" },
+]
+pytest.standard = ["tests/test_font_rss.py", "tests/test_check_vendor.py"]
+scenarios = []
+artifacts = false
+coverage = "n/a: core-only metrics; T22 binds fit_text"
+ledger = "parent"
+
+[T22c]
+parent = "T22"
+rust = [
+  { package = "rusty-pptx-core", target = "lib", filter = "fonts::" },
+  { package = "rusty-pptx-core", target = "test:font_metrics", filter = "" },
+]
+pytest.standard = ["tests/test_font_rss.py", "tests/test_check_vendor.py", "tests/test_font_discovery.py"]
+scenarios = []
+artifacts = false
+coverage = "n/a: core-only metrics; T22 binds fit_text"
+ledger = "parent"
+
+[T22d]
+parent = "T22"
+rust = [
+  { package = "rusty-pptx-core", target = "lib", filter = "fonts::" },
+  { package = "rusty-pptx-core", target = "test:font_metrics", filter = "" },
+]
+pytest.standard = ["tests/test_font_rss.py", "tests/test_check_vendor.py", "tests/test_font_discovery.py"]
+scenarios = []
+artifacts = false
+coverage = "n/a: core-only metrics; T22 binds fit_text"
+ledger = "parent"
+
+[T22e]
+parent = "T22"
+rust = [
+  { package = "rusty-pptx-core", target = "lib", filter = "fonts::" },
+  { package = "rusty-pptx-core", target = "test:font_metrics", filter = "" },
+]
+pytest.standard = ["tests/test_font_rss.py", "tests/test_check_vendor.py", "tests/test_font_discovery.py", "tests/test_font_corpora.py"]
+scenarios = []
+artifacts = false
+coverage = "n/a: core-only metrics; T22 binds fit_text"
+ledger = "parent"
+
+[T22f]
+parent = "T22"
+rust = [
+  { package = "rusty-pptx-core", target = "lib", filter = "fonts::" },
+  { package = "rusty-pptx-core", target = "test:font_metrics", filter = "" },
+]
+pytest.standard = ["tests/test_font_rss.py", "tests/test_check_vendor.py", "tests/test_font_discovery.py"]
+scenarios = []
+artifacts = false
+coverage = "n/a: core-only metrics; T22 binds fit_text"
+ledger = "parent"
+
+[T25]
+rust = [
+  { package = "rusty-pptx-core", target = "lib", filter = "chart::xlsx::" },
+  { package = "rusty-pptx-core", target = "test:xlsx_differential", filter = "" },
+]
+pytest.standard = ["tests/chart"]
+
+[T25a]
+parent = "T25"
+rust = [
+  { package = "rusty-pptx-core", target = "lib", filter = "chart::xlsx::" },
+  { package = "rusty-pptx-core", target = "test:xlsx_differential", filter = "" },
+]
+pytest.standard = ["tests/chart"]
+scenarios = []
+artifacts = false
+coverage = "n/a: workbook generation is core-only; T25b binds the chart data API"
+ledger = "parent"
+
+[T25b]
+parent = "T25"
+rust = [
+  { package = "rusty-pptx-core", target = "lib", filter = "chart::xlsx::" },
+  { package = "rusty-pptx-core", target = "test:xlsx_differential", filter = "" },
+]
+pytest.standard = [
+  "tests/chart",
+  "tests/test_t25b_divergences.py",
+  "tests/test_workbook_writer_hooks.py",
+]
+scenarios = ["chart_data"]
+crash = ["chart-categories"]
+artifacts = false
+
+[T26b]
+parent = "T26"
+rust = [
+  { package = "rusty-pptx-core", target = "lib", filter = "chart::xmlwriter::" },
+  { package = "rusty-pptx-core", target = "lib", filter = "chart::rewriter::" },
+  { package = "rusty-pptx-core", target = "lib", filter = "chart::workbook::" },
+  { package = "rusty-pptx-core", target = "lib", filter = "chart::part::" },
+  { package = "rusty-pptx-core", target = "lib", filter = "embedded::" },
+  { package = "rusty-pptx-core", target = "test:rust_api", filter = "" },
+]
+pytest.standard = ["tests/test_t26b_recursion.py", "tests/test_t26b_gc.py", "tests/test_gen_chart_templates.py"]
+scenarios = ["chart_xmlwriter", "parts_chart", "parts_embeddedpackage", "shapes_shapetree", "shapes_placeholder", "shapes_graphfrm", "oxml_chart"]
+artifacts = true
+crash = ["action-parents", "chart-categories", "placeholder-inheritance", "shape-tree"]
+ledger = "owned"
+
+[T26c]
+parent = "T26"
+rust = [{ package = "rusty-pptx-core", target = "lib", filter = "chart::" }]
+pytest.standard = ["tests/test_gen_chart_templates.py"]
+pytest.hooks = ["tests/xml/test_oxml_chart_hand.py", "tests/xml/test_oxml_generated.py"]
+scenarios = []
+artifacts = false
+coverage = "n/a: core-only; scenarios reach the chart element layer through rusty_pptx from T26a"
+ledger = "parent"
+upstream_unit = "deferred to T26: the oxml/chart tests import rusty_pptx.oxml.chart, declared in T26a"
+
+[T30]
+ledger = "all"
+pytest.standard = ["tests/test_surface_parity.py", "tests/test_stubs.py", "tests/test_declarations.py", "tests/test_value_type_copies.py", "tests/test_t30_divergences.py", "tests/test_gen_oxml_evidence.py", "tests/test_contracts.py", "tests/test_docstrings.py", "tests/test_t30d_classes.py"]
+pytest.hooks = ["tests/xml/test_oxml_generated.py"]
+scenarios = ["types"]
+# scn_types_* read a module of protocols and save no package.
+artifacts = false
+coverage = "n/a: T30 owns no upstream unit test, and pptx.types holds protocol declarations only"
+
+[T14]
+rust = [
+  { package = "rusty-pptx-core", target = "lib", filter = "opc::" },
+  { package = "rusty-pptx-core", target = "lib", filter = "xml::tree_tests::" },
+]
+pytest.standard = [
+  "tests/test_element_proxy.py",
+  "tests/test_part_factory.py",
+  "tests/test_part_gc.py",
+  "tests/test_t14_divergences.py",
+]
+pytest.hooks = ["tests/binding/test_element_binding.py"]
+scenarios = ["opc_package", "oxml_xmlchemy"]
+crash = "n/a: no guarded native walk of its own; a changed file with a guard site is refused by the check"
+
+[T16]
+rust = [{ package = "rusty-pptx-core", target = "lib", filter = "slide::" }]
+pytest.standard = ["tests/test_t16_divergences.py"]
+scenarios = ["slide", "parts_slide", "parts_presentation", "oxml_presentation", "oxml_slide", "oxml_theme"]
+
+[T17]
+rust = [{ package = "rusty-pptx-core", target = "lib", filter = "shapes::" }]
+pytest.standard = ["tests/test_t17_divergences.py", "tests/test_t17_spec_copy.py"]
+scenarios = ["shapes_base", "shapes_autoshape", "shapes_shapetree", "oxml_shapes_autoshape", "oxml_shapes_groupshape", "shared"]
+crash = ["shape-tree"]
+
+[T19]
+rust = [{ package = "rusty-pptx-core", target = "lib", filter = "shapes::" }]
+scenarios = ["shapes_connector", "shapes_freeform", "oxml_shapes_connector"]
+crash = ["freeform-connector"]
+
+[T18]
+rust = [{ package = "rusty-pptx-core", target = "lib", filter = "dml::" }]
+pytest.standard = ["tests/test_t18_divergences.py", "tests/test_t18_regressions.py"]
+scenarios = ["dml_color", "dml_effect", "dml_fill", "dml_line", "oxml_dml", "slide"]
+
+[T26a]
+parent = "T26"
+modules = ["pptx/parts/chart.py", "pptx/shapes/graphfrm.py"]
+rust = [{ package = "rusty-pptx-core", target = "lib", filter = "chart::part::" }]
+pytest.standard = ["tests/test_chart_skeleton.py", "tests/test_t26a_gc.py", "tests/test_t26a_recursion.py"]
+pytest.hooks = ["tests/xml/test_oxml_chart_hand.py", "tests/xml/test_oxml_generated.py"]
+scenarios = ["parts_chart", "shapes_graphfrm", "oxml_chart"]
+artifacts = true
+coverage = "n/a: skeleton; T26b measures parts/chart.py"
+crash = ["action-parents"]
+ledger = "parent"
+upstream_unit = "deferred to T26: T26b runs the T26 tests"
+
+[T21]
+rust = [{ package = "rusty-pptx-core", target = "lib", filter = "text::" }]
+pytest.standard = ["tests/test_t21_divergences.py", "tests/test_t21_surface.py"]
+scenarios = ["text_text", "oxml_text"]
+
+[T23]
+rust = [{ package = "rusty-pptx-core", target = "lib", filter = "table::" }]
+pytest.standard = ["tests/test_t23_divergences.py"]
+scenarios = ["table", "oxml_table", "oxml_shapes_graphfrm", "shapes_graphfrm"]
+crash = ["table-iterators"]
+
+[T24]
+rust = [
+  { package = "rusty-pptx-core", target = "lib", filter = "media::" },
+  { package = "rusty-pptx-core", target = "lib", filter = "shapes::movie::" },
+  { package = "rusty-pptx-core", target = "lib", filter = "shapes::ole::" },
+]
+pytest.standard = ["tests/test_t24_recursion.py", "tests/test_t24_gc.py", "tests/test_t24_assets.py", "tests/test_t24_getters.py"]
+scenarios = ["media", "parts_media", "package_images", "shapes_graphfrm", "shapes_shapetree", "shapes_picture", "parts_slide"]
+artifacts = true
+crash = ["action-parents", "shape-tree"]
+ledger = "owned"
+
+[T29]
+rust = [{ package = "rusty-pptx-core", target = "lib", filter = "action::" }]
+pytest.standard = ["tests/test_t29_recipes.py", "tests/test_t29_divergences.py", "tests/test_t29_regressions.py"]
+scenarios = ["action", "oxml_slide", "notes", "slide_recipes"]
+crash = ["action-parents"]
+
+[T27a]
+parent = "T27"
+modules = ["pptx/chart/series.py", "pptx/chart/point.py"]
+rust = [
+  { package = "rusty-pptx-core", target = "lib", filter = "chart::series::" },
+  { package = "rusty-pptx-core", target = "lib", filter = "chart::point::" },
+]
+pytest.standard = ["tests/test_t27a_recursion.py", "tests/test_t27a_gc.py"]
+scenarios = ["chart_series", "chart_point"]
+crash = "n/a: each member stores, reads or answers in one step over the cache; the iter_values generator and the foreign arms re-enter user code only through element attributes, pinned by tests/test_t27a_recursion.py"
+artifacts = true
+coverage = "upstream"
+ledger = "parent"
+upstream_unit = "deferred to T27: the T27 tests run at the parent's gate"
+
+[T27c]
+parent = "T27"
+modules = ["pptx/chart/marker.py", "pptx/dml/chtfmt.py"]
+rust = [
+  { package = "rusty-pptx-core", target = "lib", filter = "chart::marker::" },
+  { package = "rusty-pptx-core", target = "lib", filter = "chart::format::" },
+]
+pytest.standard = ["tests/test_t27c_recursion.py", "tests/test_t27c_gc.py"]
+scenarios = ["chart_marker", "dml_chtfmt"]
+artifacts = true
+crash = "n/a: no native walk and no derived target; each Marker and ChartFormat member answers from core, and re-entry through the foreign arm is pinned by tests/test_t27c_recursion.py"
+coverage = "upstream"
+ledger = "parent"
+upstream_unit = "deferred to T27: the T27 tests run at the parent's gate"
+
+[T31]
+pytest.standard = ["tests/test_bench_analysis.py", "tests/test_bench_run.py", "tests/test_bench_workloads.py", "tests/test_bench_fixtures.py"]
+scenarios = []
+artifacts = false
+coverage = "n/a: measurement; no python-pptx source is ported"
+
+[T30a]
+parent = "T30"
+pytest.standard = ["tests/test_stubs.py"]
+scenarios = []
+artifacts = false
+coverage = "n/a: stub generation; no python-pptx behaviour is ported"
+ledger = "parent"
+
+[T22g]
+parent = "T22"
+modules = ["pptx/text/fonts.py", "pptx/text/layout.py", "pptx/text/text.py"]
+rust = [{ package = "rusty-pptx-core", target = "lib", filter = "fonts::fit::" }]
+pytest.standard = [
+  "tests/test_t22g_recursion.py",
+  "tests/test_t22g_divergences.py",
+  "tests/test_fit_helpers_parity.py",
+]
+scenarios = ["text_fonts", "text_layout", "text_text"]
+artifacts = true
+crash = ["fit-text"]
+coverage = "upstream"
+ledger = "owned"
+upstream_unit = "owned"
+
+[T27b]
+parent = "T27"
+rust = [
+  { package = "rusty-pptx-core", target = "lib", filter = "chart::chart::" },
+  { package = "rusty-pptx-core", target = "lib", filter = "chart::plot::" },
+  { package = "rusty-pptx-core", target = "lib", filter = "chart::category::" },
+]
+pytest.standard = ["tests/test_t27b_recursion.py", "tests/test_t27b_gc.py", "tests/test_t27b_paths.py", "tests/test_t27b_divergences.py"]
+scenarios = ["chart_chart", "chart_plot", "chart_category", "chart_series", "chart_point", "chart_marker", "dml_chtfmt"]
+artifacts = true
+crash = ["chart-categories", "chart-read-categories"]
+ledger = "owned"
+
+[T28a]
+parent = "T28"
+modules = ["pptx/chart/axis.py"]
+rust = [{ package = "rusty-pptx-core", target = "lib", filter = "chart::axis::" }]
+pytest.standard = ["tests/chart/test_axis_binding.py"]
+scenarios = ["chart_axis"]
+artifacts = true
+crash = "n/a: no native walk and no derived target; each axis, AxisTitle, MajorGridlines and TickLabels member works on one element or on the crossing axis one xpath finds, and re-entry through the user code between its steps is pinned by tests/chart/test_axis_binding.py"
+coverage = "upstream"
+ledger = "parent"
+upstream_unit = "deferred to T28: the T28 tests run at the parent's gate"
+
+[T28c]
+parent = "T28"
+rust = [
+  { package = "rusty-pptx-core", target = "lib", filter = "chart::title::" },
+  { package = "rusty-pptx-core", target = "lib", filter = "chart::chart_access::" },
+]
+pytest.standard = ["tests/chart/test_replace_data_binding.py", "tests/chart/test_native_loops.py", "tests/test_element_moves_threads.py", "tests/test_t28c_divergences.py"]
+pytest.hooks = ["tests/binding/test_element_moves.py"]
+scenarios = ["chart_chart", "chart_axis", "chart_datalabel", "chart_legend", "chart_series", "chart_point"]
+artifacts = true
+crash = ["chart-categories", "freeform-connector"]
+ledger = "owned"
+
+[T28b]
+parent = "T28"
+modules = ["pptx/chart/datalabel.py", "pptx/chart/legend.py"]
+rust = [
+  { package = "rusty-pptx-core", target = "lib", filter = "chart::datalabel::" },
+  { package = "rusty-pptx-core", target = "lib", filter = "chart::legend::" },
+]
+pytest.standard = ["tests/chart/test_datalabel_legend_binding.py"]
+scenarios = ["chart_datalabel", "chart_legend"]
+artifacts = true
+crash = "n/a: no native walk and no derived target; each DataLabel, DataLabels and Legend member works on one element, and re-entry through the user code between its steps is pinned by tests/chart/test_datalabel_legend_binding.py"
+coverage = "upstream"
+ledger = "parent"
+upstream_unit = "deferred to T28: the T28 tests run at the parent's gate"
+
+[T33a]
+parent = "T33"
+pytest.standard = ["tests/stateful", "tests/test_thread_stress.py"]
+scenarios = []
+artifacts = true
+coverage = "n/a: robustness harnesses; no python-pptx source is ported"
+ledger = "parent"
+
+[T33b]
+parent = "T33"
+crash = "n/a: Element.__delitem__ formats a failed child index through Python after releasing its write lock; ordinary formatting and exception behavior is tested, and it adds no native walk"
+pytest.standard = ["tests/corpus_mutation", "tests/stateful/regressions", "tests/stateful/test_rules.py", "tests/test_t33b_regressions.py", "tests/test_repo_hygiene.py", "tests/test_churn_policy.py"]
+scenarios = []
+artifacts = true
+coverage = "n/a: robustness runs; no python-pptx source is ported"
+ledger = "parent"
+
+[T34]
+pytest.validity = ["tests/interop"]
+scenarios = []
+artifacts = true
+crash = "n/a: interoperability evidence; no native code is changed"
+coverage = "n/a: interoperability evidence; no python-pptx source is ported"
+
+[T35]
+rust = [{ package = "rusty-pptx-core", target = "test:rust_api", filter = "" }]
+pytest.wheel = ["tests/dist"]
+pytest.standard = ["tests/test_notices.py"]
+scenarios = []
+crash = "n/a: no binding code; packaging, notices and tests only"
+artifacts = true
+coverage = "n/a: packaging; no python-pptx source is ported"

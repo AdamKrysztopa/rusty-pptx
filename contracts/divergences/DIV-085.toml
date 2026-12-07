@@ -1,0 +1,11 @@
+id = "DIV-085"
+title = "chart workbook ZIP framing"
+input_class = "supported"
+owner_task = "T25b"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+delta = "python-pptx compresses every chart workbook member with the system zlib at its default level. rusty_pptx deflates with `zlib-rs`. Static members such as `xl/workbook.xml` use level 6 and are compressed once. Generated members such as `xl/styles.xml` use level 1, as do the worksheet and shared strings. Compressed bytes and sizes differ: per-workbook members are about 25% larger, adding roughly 0.4 KB per workbook. Every member inflates to the same bytes. Member names, order, compression method (deflate), timestamps (`1980-01-01`) and attributes (`0o600`) are the same as python-pptx's. A workbook that would need ZIP64 raises `FileSizeError` with XlsxWriter's text."
+scope = "Every chart workbook; consumers that inspect or compare ZIP framing notice the different compressed bytes and sizes."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_t25b_divergences.py::test_div_085_workbook_members_are_deflated_and_repeatable" },
+  { kind = "cargo", package = "rusty-pptx-core", target = "test:xlsx_differential", path = "every_member_matches_upstream" },
+]

@@ -1,0 +1,3 @@
+# Entries of rusty-pptx-py that reach Python code without a recursion guard, one per line:
+#   file.rs::Type::fn   # why a guard would be wrong here
+# Empty on purpose: every line added is a visible diff. A stale line fails the check.

@@ -1,0 +1,7 @@
+[[patch]]
+target = "rusty_pptx"
+file = "features/steps/shape.py"
+lines = [572, 580]
+old = '"pptx.dml.line.LineFormat"'
+new = '"rusty_pptx.dml.line.LineFormat"'
+reason = "cls_qname() reports the class's real module; the scenario compares it to a literal that names the upstream import root."

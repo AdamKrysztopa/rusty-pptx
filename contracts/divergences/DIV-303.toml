@@ -1,0 +1,11 @@
+id = "DIV-303"
+title = "Partial fit_text updates with a replacement fitter at the CPython 3.11 recursion boundary"
+input_class = "synthetic"
+owner_task = "T22g"
+approval = "pending"
+due = "T35"
+delta = "At a recursion limit of 15, with the replacement fitter returning 12, python-pptx raises RecursionError before changing the textbox. rusty_pptx raises RecursionError after enabling word wrap, turning auto-fit off and creating a run font element. Both succeed at limit 16."
+scope = "The measured module-scope call on CPython 3.11.18, macOS arm64, after warming up fit_text with the unmodified fitter."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_fix6_residuals.py::test_module_scope_stub_fitter_leaves_partial_xml_on_311" },
+]

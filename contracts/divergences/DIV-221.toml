@@ -1,0 +1,10 @@
+id = "DIV-221"
+title = "Slot wrapper docstrings"
+input_class = "synthetic"
+delta = "The affected `__len__` and `__iter__` members in `rusty_pptx` are CPython slot wrappers whose `__doc__` is \"Return len(self).\" and \"Implement iter(self).\", respectively, instead of the Python method docstring or `None` exposed by `python-pptx` 1.0.2. CPython does not allow changing a slot wrapper's `__doc__`, and the stable ABI cannot create one with different text. The slots are retained because replacement method descriptors carrying upstream's text would add a recursion level before CPython 3.12 and slow every `len()`, `bool()` and `iter()` call on these collections. Behaviour is otherwise identical; signatures are covered by DIV-088. Every other public member exposes exactly the upstream docstring on every supported CPython."
+scope = "Code that reads these members' `__doc__`, including `help()` output: `__len__` on `AdjustmentCollection`, `SlidePlaceholders`, `_BaseShapes`, `SlideLayouts`, `SlideMasters`, `Slides`, `_CellCollection`, `_ColumnCollection` and `_RowCollection`; `__iter__` on `_BaseShapes`, `SlideLayouts`, `SlideMasters`, `Slides` and `_CellCollection`."
+owner_task = "T30"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_docstrings.py::test_div_221_a_slot_wrapper_shows_cpythons_text" },
+]

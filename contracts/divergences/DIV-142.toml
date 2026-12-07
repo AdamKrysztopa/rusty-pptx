@@ -1,0 +1,10 @@
+id = "DIV-142"
+title = "recursion depth through caller code"
+input_class = "synthetic"
+owner_task = "T28b"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+delta = "In the measured cases of recursion that re-enters members of DataLabels, DataLabel or Legend through caller code, both python-pptx 1.0.2 and rusty_pptx raise RecursionError and the process exits normally at limits 200, 1000, 10000 and 100000. On CPython 3.13, at limits 1000 and 3000, rusty_pptx reaches exactly one more level than python-pptx before raising in some cases and the same number in the others. At limit 1000, a DataLabels subclass whose number_format_is_linked setter assigns number_format again reaches 199 levels in python-pptx and 200 in rusty_pptx. In the traced cases for number_format, number_format_is_linked, the index of a new label, horz_offset and legend position, python-pptx reaches the limit inside element calls made on the last level (get_or_add_child, get_child_element); those calls are native code in rusty_pptx. The cause in the other cases is not isolated."
+scope = "These differences are observable by code that counts recursion levels when an overriding property or a value's __eq__, __int__, __str__ or __float__ re-enters members of DataLabels, DataLabel or Legend. Level counts were not measured on interpreters other than CPython 3.13."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/chart/test_datalabel_legend_binding.py::test_div_142_the_last_level_is_reached_once_more" },
+]

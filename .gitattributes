@@ -1,0 +1,8 @@
+* text=auto eol=lf
+features/** -text
+tests/upstream_unit/** -text
+tests/corpus/** -text
+tests/test_files/** -text
+crates/rusty-pptx-core/templates/** -text
+LICENSES/** -text
+LICENSE -text

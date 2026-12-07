@@ -1,0 +1,11 @@
+id = "DIV-315"
+title = "Replacing the part factory table during package loading"
+input_class = "synthetic"
+owner_task = "T30f"
+approval = "pending"
+due = "T35"
+delta = "The first part's custom load method replaces PartFactory.part_type_for and registers LaterPart for the second member's content type. python-pptx then constructs a LaterPart. rusty_pptx has already classified the second member and constructs a Part."
+scope = "An eager part loader that replaces the factory table while a package with more parts is opening."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_fix7_residuals.py::test_eager_loader_does_not_refresh_a_replaced_factory_table" },
+]

@@ -1,0 +1,13 @@
+id = "DIV-048"
+title = "TrueType autofit on faces with damaged table directories"
+input_class = "supported"
+owner_task = "T22d"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-29" }]
+delta = "Four pinned mutants with damaged table directories still produce bounding boxes that differ from Pillow 13.0.0. The autohinter uses HarfRust 0.16.2 to shape blue-zone clusters, including Malayalam MN conjuncts shaped through `morx`. Glyph style coverage still uses handwritten GSUB and GPOS logic. For glyph outlines, the autohinter analyzes signed 16-bit coordinates and scales the original coordinates. The wide-coordinate Mini-TT `glyf` mutant now matches Pillow and is in `tests/corpus/font_tables_expected.json`."
+scope = "On this macOS machine, `scripts/autohint_scan.py --set system` reported 11,732 of 11,734 cells exact across 421 faces, using four texts at seven sizes and counting each of two unopened faces once. All six pinned bounding boxes match Pillow across Kannada MN and Malayalam MN at 9 and 12 px. The test checks each font where installed."
+status_note = "`tests/corpus/font_tables_pending.json` pins the differing outcomes for Carlito-Bold, DejaVuSans-BoldOblique, NotoSans-Regular and Mini.ttc. The cause of those differences remains open. Complex-script glyphs beyond the pinned cases and damaged inputs beyond the tested corpus remain unmeasured with these changes."
+refs = [
+  { kind = "cargo", package = "rusty-pptx-core", target = "test:font_metrics", path = "autohinted_damaged_tables_pending" },
+  { kind = "cargo", package = "rusty-pptx-core", target = "test:font_metrics", path = "autohinted_complex_script_clusters_match_pillow" },
+  { kind = "cargo", package = "rusty-pptx-core", target = "test:font_metrics", path = "damaged_tables_match_pillow" },
+]

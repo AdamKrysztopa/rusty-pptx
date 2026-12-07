@@ -1,0 +1,10 @@
+id = "DIV-024"
+title = "prefixes registered with `etree.register_namespace`"
+input_class = "supported"
+owner_task = "T11"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+delta = "When an element gets a name or attribute in a namespace that no ancestor declares, lxml chooses a prefix from a process-wide registry. The registry starts with nine built-in entries (`xml`, `html`, `xsl`, `rdf`, `wsdl`, `xs`, `xsi`, `dc`, `py`). Calls to `etree.register_namespace()` change it for the whole process. If the registry has no entry, lxml uses `ns0`, `ns1`, and so on. rusty_pptx follows only the built-in registry. Registrations made with `etree.register_namespace()` have no effect on it. For example, importing openpyxl registers `r` for the relationships namespace. In that process, python-pptx writes `r:id` on a newly created `a:hlinkClick` where rusty_pptx writes `ns0:id`. The XML means the same; only the prefix differs."
+scope = "Processes where a library or user code calls `etree.register_namespace()`, including processes that import openpyxl. This affects only namespaces not already declared on an ancestor."
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_oxml_generated.py::test_divergence_lxml_prefix_registry_is_not_consulted" },
+]

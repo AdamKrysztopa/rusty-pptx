@@ -1,0 +1,11 @@
+id = "DIV-097"
+title = "instance dictionaries of text proxies"
+input_class = "synthetic"
+delta = "rusty_pptx stores some private attributes in native fields. After TextFrame.text = \"a\", vars() of the TextFrame contains _element and _txBody in rusty_pptx. python-pptx also includes _parent. For its first _Paragraph, vars() contains _element, _p and _parent in python-pptx and is empty in rusty_pptx. For its first _Run, before .hyperlink is read, vars() contains _parent and _r in python-pptx and is empty in rusty_pptx. For the run's _Hyperlink, vars() contains _parent and _rPr in python-pptx and only _rPr in rusty_pptx. For the run's Font, vars() contains _element and _rPr in both. The attributes remain readable on their respective classes in both implementations. Only vars() and the instance __dict__ differ. dir() lists these attributes in both because rusty_pptx defines them on the class."
+scope = "Code that lists the instance attributes of a text frame, paragraph, run or hyperlink."
+owner_task = "T21"
+approval = [{ note = "approved", owner = "owner", date = "2026-12-02" }]
+status_note = "The owner accepted the documented differences in vars() and __dict__ for the first release on 2026-12-02. The private attributes remain directly readable."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_t21_divergences.py::test_div_097_vars_lacks_the_native_fields" },
+]

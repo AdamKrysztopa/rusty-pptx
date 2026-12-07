@@ -1,0 +1,85 @@
+{
+ "categories": {
+  "are_dates": {
+   "v": true
+  },
+  "are_numeric": {
+   "v": true
+  },
+  "depth": {
+   "v": 1
+  },
+  "items": [
+   {
+    "label": "2020-01-01",
+    "nsv": {
+     "false": {
+      "v": "43831.0"
+     },
+     "true": {
+      "v": "42369.0"
+     }
+    }
+   },
+   {
+    "label": "2020-02-01",
+    "nsv": {
+     "false": {
+      "v": "43862.0"
+     },
+     "true": {
+      "v": "42400.0"
+     }
+    }
+   }
+  ],
+  "leaf_count": {
+   "v": 2
+  },
+  "levels": [
+   [
+    [
+     0,
+     "2020-01-01"
+    ],
+    [
+     1,
+     "2020-02-01"
+    ]
+   ]
+  ],
+  "number_format": {
+   "v": "mm\\/dd\\/yy"
+  }
+ },
+ "kind": "category",
+ "series": [
+  {
+   "categories_ref": "Sheet1!$A$2:$A$3",
+   "index": 0,
+   "len": 3,
+   "name": "S1",
+   "name_ref": "Sheet1!$B$1",
+   "number_format": "#,##0.0",
+   "values": [
+    "1",
+    "2",
+    "9.5"
+   ],
+   "values_ref": "Sheet1!$B$2:$B$4"
+  },
+  {
+   "categories_ref": "Sheet1!$A$2:$A$3",
+   "index": 1,
+   "len": 2,
+   "name": "S2",
+   "name_ref": "Sheet1!$C$1",
+   "number_format": "0.00%",
+   "values": [
+    "3",
+    "4"
+   ],
+   "values_ref": "Sheet1!$C$2:$C$3"
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+# Scope of contracts/public.json. Reviewed by hand; scripts/gen_contracts.py expands it
+# into the "excluded" map of public.json (every excluded id with its reason).
+#
+# [[module]]   modules left out entirely.
+# [[name]]     ids removed even when otherwise kept; `except` keeps named ids in.
+# [[fallback]] reasons for candidates that nothing keeps (private names, typing
+#              artifacts). A candidate matching no fallback fails generation.
+# Matching is fnmatch on the dotted id; the first matching rule gives the reason.
+
+[[module]]
+match = "pptx.oxml.*"
+except = ["pptx.oxml.ns", "pptx.oxml.xmlchemy"]
+reason = "D13: lxml element classes are internal; their declarations live in contracts/oxml.json"
+
+[[module]]
+match = "pptx.opc.oxml"
+reason = "OPC content-types and relationships XML is internal plumbing (T12); no public names"
+
+[[name]]
+match = "pptx.oxml.*"
+except = [
+    "pptx.oxml",
+    "pptx.oxml.parse_xml",
+    "pptx.oxml.ns",
+    "pptx.oxml.ns.qn",
+    "pptx.oxml.ns.nsdecls",
+    "pptx.oxml.xmlchemy",
+    "pptx.oxml.xmlchemy.OxmlElement",
+]
+reason = "D13: only the oxml helpers qn, nsdecls, parse_xml and OxmlElement are public"
+
+[[fallback]]
+match = "*.TYPE_CHECKING"
+reason = "typing artifact"
+
+[[fallback]]
+match = "*.annotations"
+reason = "typing artifact (from __future__ import annotations)"
+
+[[fallback]]
+match = "*._*"
+reason = "private name: not reachable from the corpus object graph, not a base or returned type of a kept class, not in the recipe/behave allowlist"

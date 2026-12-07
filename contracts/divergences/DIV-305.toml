@@ -1,0 +1,11 @@
+id = "DIV-305"
+title = "Attribute reads by the bar chart XML writer"
+input_class = "synthetic"
+owner_task = "T26b"
+approval = "pending"
+due = "T35"
+delta = "For a clustered bar chart with one series, python-pptx reads _chart_type five times and _chart_data twice while rendering, in the order pinned by the test. rusty_pptx reads _chart_type and _chart_data once each."
+scope = "Reading the XML of a clustered bar chart writer whose class has a replacement __getattribute__ that records its private attribute reads."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_fix6_residuals.py::test_bar_writer_reads_replaced_attributes_in_a_different_order" },
+]

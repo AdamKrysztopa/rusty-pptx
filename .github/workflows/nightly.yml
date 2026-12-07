@@ -1,0 +1,330 @@
+name: nightly
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  PYTHONUTF8: "1"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  rust:
+    name: rust (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          components: rustfmt, clippy
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+        if: runner.os != 'Windows'
+      - uses: astral-sh/setup-uv@v6
+        if: runner.os == 'Windows'
+      - name: Windows Rust tests with a live Pillow font oracle
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          uv pip install --system --no-cache Pillow==13.0.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $env:RUSTY_PPTX_FT_LONG_ORACLE = Join-Path $env:RUNNER_TEMP "font-width-oracle.json"
+          python scripts/gen_font_mutants.py --live-ft-long-output $env:RUSTY_PPTX_FT_LONG_ORACLE
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --workspace --locked
+      - run: cargo build -p rusty-pptx-core --no-default-features --locked
+
+  python:
+    name: python ${{ matrix.python }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 180
+    continue-on-error: ${{ matrix.python == '3.15' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+          enable-cache: true
+      - run: uv sync --python ${{ matrix.python }} --locked
+      - name: restore private-lane fixtures from the hash-pinned sdist
+        run: uv run --no-sync python scripts/vendor_upstream.py
+      - name: build the release wheel
+        run: |
+          rm -rf dist
+          uv run --no-sync maturin build --release --out dist
+      - run: uv pip install --no-deps --force-reinstall dist/*.whl
+      - name: oracle and candidate envs for the differential tests
+        run: uv run --no-sync python scripts/oracle_envs.py
+      - name: standard lane
+        run: uv run --no-sync python scripts/test.py standard
+      - name: wheel lane
+        run: uv run --no-sync python scripts/test.py wheel
+      - name: behave ratchet
+        run: uv run --no-sync python scripts/run_behave.py --ratchet
+      - name: build with test hooks over the environment
+        run: uv run --no-sync maturin develop --release --features rusty-pptx-py/test-hooks
+      - name: hooks lane, every seed of the tree differential
+        run: uv run --no-sync python scripts/test.py hooks
+        env:
+          RUSTY_PPTX_LARGE_MEMORY: "1"
+          RUSTY_PPTX_MEMORY_MB: "6144"
+          RUSTY_PPTX_NIGHTLY: "1"
+
+  stateful:
+    name: state machine
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      RUSTY_PPTX_STATEFUL_SECONDS: "1800"
+      RUSTY_PPTX_STATEFUL_ROUNDS: "0"
+      RUSTY_PPTX_STATEFUL_EXAMPLES: "220"
+      RUSTY_PPTX_STATEFUL_STEPS: "30"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        timeout-minutes: 15
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - run: uv sync --python 3.13 --locked
+        timeout-minutes: 10
+      - name: restore private-lane fixtures from the hash-pinned sdist
+        run: uv run --no-sync python scripts/vendor_upstream.py
+      - run: |
+          rm -rf dist
+          uv run --no-sync maturin build --release --out dist
+        timeout-minutes: 30
+      - run: uv pip install --no-deps --force-reinstall dist/*.whl
+        timeout-minutes: 5
+      - run: uv run --no-sync python scripts/oracle_envs.py
+        timeout-minutes: 10
+      - name: a new seed every night
+        timeout-minutes: 45
+        run: |
+          export RUSTY_PPTX_STATEFUL_SEED="$GITHUB_RUN_NUMBER"
+          uv run --no-sync python scripts/test.py standard \
+            tests/stateful/test_state_machine.py -k smoke -rA
+
+  fuzz:
+    name: fuzz ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [xml_parse, package_open, image_probe, xpath]
+    env:
+      FUZZ_SECONDS: "600"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: the pinned nightly and cargo-fuzz
+        timeout-minutes: 20
+        working-directory: fuzz
+        run: |
+          rustup toolchain install "$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)" --profile minimal --no-self-update
+          cargo install cargo-fuzz --version 0.13.2 --locked
+      - run: python fuzz/run.py ${{ matrix.target }} --seconds "$FUZZ_SECONDS"
+        timeout-minutes: 35
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: fuzz-${{ matrix.target }}
+          path: fuzz/artifacts/${{ matrix.target }}
+          if-no-files-found: ignore
+
+  threads-churn:
+    name: thread stress and churn (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    env:
+      RUSTY_PPTX_THREAD_ROUNDS: "50000"
+      RUSTY_PPTX_THREAD_TIMEOUT: "900"
+      RUSTY_PPTX_CHURN_CYCLES: "100000"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        timeout-minutes: 15
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - run: uv sync --python 3.13 --locked
+        timeout-minutes: 10
+      - name: restore private-lane fixtures from the hash-pinned sdist
+        run: uv run --no-sync python scripts/vendor_upstream.py
+      - run: |
+          rm -rf dist
+          uv run --no-sync maturin build --release --out dist
+        timeout-minutes: 30
+      - run: uv pip install --no-deps --force-reinstall dist/*.whl
+        timeout-minutes: 5
+      - run: uv run --no-sync python scripts/oracle_envs.py
+        timeout-minutes: 10
+      - run: >
+          uv run --no-sync python scripts/test.py standard
+          tests/test_thread_stress.py tests/test_churn.py -rA
+        timeout-minutes: 75
+
+  corpus:
+    name: corrupted corpus
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        timeout-minutes: 15
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - run: uv sync --python 3.13 --locked
+        timeout-minutes: 10
+      - name: restore private-lane fixtures from the hash-pinned sdist
+        run: uv run --no-sync python scripts/vendor_upstream.py
+      - run: |
+          rm -rf dist
+          uv run --no-sync maturin build --release --out dist
+        timeout-minutes: 30
+      - run: uv pip install --no-deps --force-reinstall dist/*.whl
+        timeout-minutes: 5
+      - run: uv run --no-sync python scripts/oracle_envs.py
+        timeout-minutes: 10
+      - name: 10,200 damaged decks, a new seed every night, accepted only from their receipts
+        timeout-minutes: 90
+        run: |
+          for start in 0 3400 6800; do
+            uv run --no-sync python -m tests.corpus_mutation.runner \
+              --count 3400 --start "$start" --seed "$GITHUB_RUN_NUMBER" \
+              --seconds 1500 --out "target/corpus-$start"
+          done
+          uv run --no-sync python -m tests.corpus_mutation.outcomes --count 10200 \
+            --require-clean target/corpus-0/receipt.json \
+            target/corpus-3400/receipt.json target/corpus-6800/receipt.json
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: corpus-finding
+          path: target/corpus-*
+          if-no-files-found: ignore
+
+  mutants:
+    name: cargo-mutants (${{ matrix.file }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        file:
+          - opc/packuri.rs
+          - opc/package.rs
+          - oxml/simpletypes.rs
+          - xml/name.rs
+          - coreprops.rs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        timeout-minutes: 15
+      - name: cargo-mutants
+        run: cargo install cargo-mutants --version 27.1.0 --locked
+        timeout-minutes: 20
+      - name: survivors are triaged, not gated (misses are listed in the artifact)
+        timeout-minutes: 50
+        run: |
+          extra=()
+          case "${{ matrix.file }}" in
+            opc/package.rs|coreprops.rs) extra=(--test rust_api --test ck15_production_paths) ;;
+            xml/name.rs) extra=(--test name_table_floor) ;;
+          esac
+          cargo mutants -p rusty-pptx-core \
+            --file "crates/rusty-pptx-core/src/${{ matrix.file }}" \
+            --jobs 2 --timeout-multiplier 3 --minimum-test-timeout 30 \
+            --output target/mutants -- --lib "${extra[@]}" && exit 0
+          code=$?
+          test "$code" -eq 2 -o "$code" -eq 3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mutants-${{ strategy.job-index }}
+          path: target/mutants/mutants.out
+          if-no-files-found: ignore
+
+  behave-full:
+    name: behave, whole suite against the candidate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - run: uv sync --python 3.13 --locked
+      - name: restore private-lane fixtures from the hash-pinned sdist
+        run: uv run --no-sync python scripts/vendor_upstream.py
+      - run: |
+          rm -rf dist
+          uv run --no-sync maturin build --release --out dist
+      - run: uv pip install --no-deps --force-reinstall dist/*.whl
+      - name: report every case (not gating)
+        run: uv run --no-sync python scripts/run_behave.py --target rusty_pptx --all --out target/behave-records.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: behave-records
+          path: target/behave-records.json
+          if-no-files-found: ignore
+
+  validity:
+    name: validity over the upstream corpus
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libreoffice-impress
+      - run: uv sync --python 3.13 --locked
+      - name: every upstream corpus deck passes the three validators (SDK issues beyond the recorded baseline fail)
+        run: |
+          ls "$PWD"/tests/corpus/upstream/*.pptx > "$RUNNER_TEMP/corpus.txt"
+          uv run --no-sync python scripts/validate_artifacts.py "$RUNNER_TEMP/corpus.txt" \
+            --min-count 50 --sdk-baseline contracts/sdk-baseline-upstream-corpus.json

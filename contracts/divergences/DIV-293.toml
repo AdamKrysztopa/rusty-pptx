@@ -1,0 +1,11 @@
+id = "DIV-293"
+title = "Registered slide master loader's returned part metadata"
+input_class = "supported"
+owner_task = "T14"
+approval = "pending"
+due = "T35"
+delta = "When a registered SlideMasterPart subclass's load method returns a valid master with part name /renamed.xml and content type application/x-changed, python-pptx 1.0.2 exposes both returned values. rusty_pptx exposes the original archive part name and content type. Both expose the registered subclass instance."
+scope = "Opening a presentation with a registered SlideMasterPart loader that changes the returned part metadata."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_divergences.py::test_registered_slide_master_loader_returned_metadata" },
+]

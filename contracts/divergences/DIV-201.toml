@@ -1,0 +1,10 @@
+id = "DIV-201"
+title = "fit_text font path errors under Pillow before version 13"
+input_class = "synthetic"
+delta = "For a font_file path containing a null byte, rusty_pptx raises ValueError(\"embedded null byte\"). For the str path \"\\udcff.ttf\" (a surrogate-escaped byte) naming no file, rusty_pptx raises OSError(\"cannot open resource\"). With Pillow 13, both libraries raise the same errors. With older Pillow versions (checked: 11.3.0 and 12.3.0), python-pptx raises TypeError for the null byte and UnicodeEncodeError for the surrogate-escaped path."
+scope = "The divergence affects TextFrame.fit_text and TextFitter.best_fit_font_size when comparing against python-pptx with Pillow before version 13. The affected inputs are font_file paths containing a null byte and the str path \"\\udcff.ttf\" naming no file."
+owner_task = "T22g"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_t22g_divergences.py::test_a_path_pillow_cannot_encode_gives_pillow_13_errors" },
+]

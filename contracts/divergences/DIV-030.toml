@@ -1,0 +1,10 @@
+id = "DIV-030"
+title = "corrupt WEBP, AVIF and ICO files are classified approximately"
+input_class = "synthetic"
+owner_task = "T20a"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+delta = "The Rust image probe follows Pillow 13.0.0's plugin registry in Pillow's order, but approximates three formats whose opening depends on decoders. WEBP uses a port of libwebp's demuxer, AVIF uses an ISO BMFF box walk and the primary `ispe` size, and ICO uses the directory and embedded PNG or DIB header. Valid files, including those followed by trailing bytes, are recognised with the correct format and size; python-pptx rejects them with `ValueError` from `ext` either way. For damaged files, the exception class or whether opening succeeds can differ from Pillow. Seeded mutants of one sample per format differed for roughly 12–19 percent of ICO files, 10 percent of AVIF files and under 1 percent of WEBP files. Six damaged files in `tests/corpus/image_divergences.json` pin the probe's current answers; the test fails if any answer changes."
+scope = "Damaged or crafted WEBP, AVIF and ICO files only. python-pptx cannot store these formats, so no valid input changes outcome."
+refs = [
+  { kind = "cargo", package = "rusty-pptx-core", target = "lib", path = "image::tests::div_030_decoder_backed_formats_are_approximate" },
+]

@@ -1,0 +1,10 @@
+id = "DIV-135"
+title = "recursion through caller code in axis members"
+input_class = "synthetic"
+owner_task = "T28a"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+delta = "On CPython 3.13, rusty_pptx raises RecursionError and its process exits normally in every measured cell at recursion limits 200, 1000, 10000 and 100000. python-pptx 1.0.2 also raises RecursionError, except in 34 of the 520 cells at limits 10000 and 100000, where its process dies with SIGSEGV. With direct entry, the level counts at limits 1000 and 3000 match in every measured cell except one: assigning to TickLabels.offset an object whose __class__ property assigns it to TickLabels.offset again reaches 90 levels in python-pptx 1.0.2 and 91 in rusty_pptx at limit 1000. Both raise RecursionError. At limit 3000, the counts match."
+scope = "These differences are observable by callers that recursively re-enter members of the axis classes, AxisTitle, MajorGridlines or TickLabels in pptx.chart.axis through an overriding property, a stand-in element or a value's special method. The measurements covered 52 cases, each in its own process on both libraries, entered directly or through a generator, map, itertools.islice or a subclass. The cause of the extra level was not isolated. Level counts were not measured on interpreters other than CPython 3.13. Outcomes were also compared on CPython 3.9 and 3.14."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/chart/test_axis_binding.py::test_div_135_the_last_level_is_reached_once_more" },
+]

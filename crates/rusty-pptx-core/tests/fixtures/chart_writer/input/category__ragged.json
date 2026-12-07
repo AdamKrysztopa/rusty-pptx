@@ -1,0 +1,101 @@
+{
+ "categories": {
+  "are_dates": {
+   "e": "ValueError: category depth not uniform"
+  },
+  "are_numeric": {
+   "e": "ValueError: category depth not uniform"
+  },
+  "depth": {
+   "e": "ValueError: category depth not uniform"
+  },
+  "items": [
+   {
+    "label": "North",
+    "nsv": {
+     "false": {
+      "v": "North"
+     },
+     "true": {
+      "v": "North"
+     }
+    }
+   }
+  ],
+  "leaf_count": {
+   "v": 2
+  },
+  "levels": [
+   [
+    [
+     0,
+     "Jan"
+    ]
+   ],
+   [
+    [
+     0,
+     "Q1"
+    ],
+    [
+     1,
+     "Q2"
+    ]
+   ],
+   [
+    [
+     0,
+     "North"
+    ]
+   ]
+  ],
+  "number_format": {
+   "e": "ValueError: category depth not uniform"
+  }
+ },
+ "kind": "category",
+ "series": [
+  {
+   "categories_ref": {
+    "e": "ValueError: category depth not uniform"
+   },
+   "index": 0,
+   "len": 4,
+   "name": "S1",
+   "name_ref": {
+    "e": "ValueError: category depth not uniform"
+   },
+   "number_format": "General",
+   "values": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "values_ref": {
+    "e": "ValueError: category depth not uniform"
+   }
+  },
+  {
+   "categories_ref": {
+    "e": "ValueError: category depth not uniform"
+   },
+   "index": 1,
+   "len": 4,
+   "name": "S2",
+   "name_ref": {
+    "e": "ValueError: category depth not uniform"
+   },
+   "number_format": "General",
+   "values": [
+    "5",
+    "6",
+    "7",
+    "8"
+   ],
+   "values_ref": {
+    "e": "ValueError: category depth not uniform"
+   }
+  }
+ ]
+}

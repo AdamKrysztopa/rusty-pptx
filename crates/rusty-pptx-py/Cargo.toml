@@ -1,0 +1,65 @@
+[package]
+name = "rusty-pptx-py"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "PyO3 bindings for rusty-pptx"
+
+[lib]
+name = "_native"
+crate-type = ["cdylib"]
+
+[lints]
+workspace = true
+
+[dependencies]
+guard-macros = { path = "../guard-macros" }
+libc = "0.2.191"
+parking_lot = "0.12.5"
+parking_lot_core = "0.9.12"
+pyo3 = { workspace = true }
+rusty-pptx-core = { workspace = true }
+rusty-pptx-kit-macros = { workspace = true }
+rustc-hash = "2.1.3"
+smallvec = "1.16"
+
+[build-dependencies]
+pyo3-build-config = "=0.30.1"
+sha2 = "=0.10.9"
+
+[features]
+default = []
+test-hooks = ["rusty-pptx-core/test-hooks"]
+fast-regex = ["rusty-pptx-core/fast-regex"]
+# Planted violations for tests/test_compile_fail.py; never enabled in a build that ships.
+plant-control = []
+plant-control-paths = []
+plant-unregistered-export = []
+plant-second-pymethods = []
+plant-raw-pyclass-register = []
+plant-raw-add-class = []
+plant-raw-add-function = []
+plant-raw-add-attr = []
+plant-hand-norefs = []
+plant-alias-register = []
+plant-alias-add-class = []
+plant-raw-pyfunction-register = []
+plant-raw-pyclass-return = []
+plant-raw-pyclass-return-nested = []
+plant-raw-pyclass-erased = []
+plant-raw-pyclass-into-pyobject = []
+plant-raw-recursion-unit = []
+plant-raw-py-run = []
+plant-raw-from-code = []
+plant-raw-py-eval = []
+plant-raw-pin-node = []
+plant-raw-pin-node-and-keep = []
+plant-scope-in-body = []
+plant-stored-part-id = []
+plant-stored-owner = []
+plant-captured-part-id = []
+plant-returned-part-id = []
+plant-raw-loc-part = []
+plant-raw-part-key = []
+plant-detached-stream-owners = []

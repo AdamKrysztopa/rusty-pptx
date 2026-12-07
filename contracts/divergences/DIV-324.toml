@@ -1,0 +1,11 @@
+id = "DIV-324"
+title = "OLE callback recursion error wording on CPython 3.9"
+input_class = "synthetic"
+owner_task = "T24"
+approval = "pending"
+due = "T35"
+delta = "python-pptx 1.0.2 reports \"maximum recursion depth exceeded while calling a Python object\". rusty_pptx reports \"maximum recursion depth exceeded\". Both raise RecursionError after 38 calls to the OLE parent's part property."
+scope = "The direct re-entrant OLE blob getter probe at recursion limit 200 on CPython 3.9.25, macOS arm64. The packed native XML read checks recursion room without running the individual calls that supply CPython's message suffix."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_t24_recursion.py::test_ole_part_recursion_diagnostic" },
+]

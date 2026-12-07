@@ -1,0 +1,11 @@
+id = "DIV-292"
+title = "QName attribute value with a matching default namespace"
+input_class = "safety"
+owner_task = "T30"
+approval = "pending"
+due = "T35"
+delta = "On macOS arm64 with lxml 6.1.3 and libxml2 2.14.6, setting the QName key {urn:a}k to the QName value {urn:a}v on <r xmlns=\"urn:a\"/> terminated python-pptx 1.0.2 with SIGSEGV on CPython 3.9 and 3.13. rusty_pptx declares a nonempty prefix and stores the lexical value ns0:v."
+scope = "The measured QName attribute write when the namespace of the key and value has only a default declaration on the receiver."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_elemspeed_residuals.py::test_qname_attribute_value_using_a_default_namespace_is_safe" },
+]

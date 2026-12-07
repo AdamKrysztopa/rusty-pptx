@@ -1,0 +1,5 @@
+# libFuzzer needs a nightly. This one is dated as rust-toolchain.toml's 1.98.1 release
+# (2026-09-01), whose edition and MSRV the core declares.
+[toolchain]
+channel = "nightly-2026-09-01"
+profile = "minimal"

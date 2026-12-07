@@ -1,0 +1,11 @@
+id = "DIV-300"
+title = "eager part loader reads an earlier part before its XML home is published"
+input_class = "synthetic"
+owner_task = "T30f"
+approval = "pending"
+due = "T35"
+delta = "In the linked two-slide reload, a custom loader saves the first slide's element and reads its XML during the second loader call. python-pptx 1.0.2 reads the XML and finishes the reload. rusty_pptx waits for the captured element's new home and raises RuntimeError: timed out while an element was moving. On macOS arm64 with CPython 3.13.18, the measured reloads took 0.001 seconds and 30.001 seconds respectively."
+scope = "A private OpcPackage._load call on a loaded package with multiple custom eager slide parts, where a later loader serializes an element captured by an earlier loader in the same reload."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_divergences.py::test_div_300_later_eager_loader_reads_an_element_captured_during_reload" },
+]

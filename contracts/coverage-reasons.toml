@@ -1,0 +1,26 @@
+# Lines of python-pptx that upstream's own tests reach and the scenarios of a task do not, with
+# the reason (check_task.py T<nn> --coverage). Lines are of the pinned 1.0.2 sources.
+
+[[allow]]
+task = "T14"
+file = "pptx/oxml/xmlchemy.py"
+lines = [222, 223, 492, 493, 497, 520, 521, 522, 590, 642, 643]
+reason = "Upstream unit tests reach these generated closures, but scenarios cover only allowlisted members (D13), while tests/xml/test_oxml_generated.py compares the generated table with upstream per class."
+
+[[allow]]
+task = "T20"
+file = "pptx/shapes/placeholder.py"
+lines = [307, 308]
+reason = "Lines 307-308 of pptx/shapes/placeholder.py (ChartPlaceholder._new_chart_graphicFrame) are reached by python-pptx's own unit tests but not by T20c's scenarios because chart insertion (insert_chart) belongs to task T26."
+
+[[allow]]
+task = "T20"
+file = "pptx/shapes/placeholder.py"
+lines = [404, 405, 406]
+reason = "Lines 404-406 of pptx/shapes/placeholder.py (TablePlaceholder._new_placeholder_table) are reached by python-pptx's own unit tests but not by T20c's scenarios because table insertion (insert_table) belongs to task T23."
+
+[[allow]]
+task = "T26"
+file = "pptx/chart/xmlwriter.py"
+lines = [1456, 1457, 1458, 1459, 1460, 1461, 1462, 1465, 1645, 1646, 1647, 1648, 1649, 1650, 1651, 1655, 1680, 1681, 1682, 1683, 1684, 1685, 1686, 1690, 1738, 1739, 1740, 1741, 1742, 1743, 1744, 1748]
+reason = "Lines 1456-1465, 1645-1655, 1680-1690 and 1738-1748 of pptx/chart/xmlwriter.py (CategorySeriesXmlWriter.val, XySeriesXmlWriter.xVal and yVal, BubbleSeriesXmlWriter.bubbleSize) are the parse_xml variants only the series rewriter calls; python-pptx's own tests reach them directly, and the scenarios that reach them through Chart.replace_data are T28c's. The core renders them (chart::rewriter:: tests, 29 oracle trees)."

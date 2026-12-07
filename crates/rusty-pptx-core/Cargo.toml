@@ -1,0 +1,60 @@
+[package]
+name = "rusty-pptx-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Pure-Rust core of rusty-pptx"
+
+[lib]
+name = "rusty_pptx_core"
+
+[lints]
+workspace = true
+
+[dependencies]
+bzip2 = "0.6.1"
+crc32fast = "1.5.5"
+encoding_rs = "0.8.44"
+flate2 = { version = "1.1.10", default-features = false, features = ["zlib-rs"] }
+memchr = "2"
+memmap2 = "0.9"
+parking_lot = "0.12.5"
+miniz_oxide = { version = "0.9", default-features = false, features = ["with-alloc"] }
+quick-xml = { version = "=0.42.0", features = ["encoding"] }
+regex = { version = "1.13", optional = true }
+rustc-hash = "2.1.3"
+skrifa = { workspace = true }
+smallvec = "1.16"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2.191"
+
+[features]
+default = []
+# entry points for differential tests and table generation; never in release wheels
+test-hooks = []
+# Regular-expression search in `fast::search`; the default build matches literals only.
+fast-regex = ["dep:regex"]
+
+[dev-dependencies]
+criterion = "0.8.2"
+lzma-rs = "0.3"
+proptest = { version = "1.12", default-features = false, features = ["std"] }
+serde_json = { version = "1.0.151", features = ["float_roundtrip"] }
+
+[[example]]
+name = "autohint_dump"
+required-features = ["test-hooks"]
+
+[[bench]]
+name = "opc"
+harness = false
+
+[[bench]]
+name = "xlsx"
+harness = false
+
+[[bench]]
+name = "xml"
+harness = false

@@ -1,0 +1,11 @@
+id = "DIV-100"
+title = "Deep chains of `Table.iter_cells()` iterators on CPython 3.9"
+input_class = "synthetic"
+owner_task = "T23"
+approval = [{ note = "approved", owner = "lead", date = "2026-12-02" }]
+status_note = "Accepted under the owner-delegated correctness rule. Keep the recursion guard and the documented ordinary RecursionError outcome in the measured wrapped iterator cases. The separate direct iterator case is recorded by DIV-282."
+delta = "On CPython 3.9, python-pptx returns and rusty_pptx raises `RecursionError` in two configurations. One uses 3,000 levels wrapped in Python class iterators with a recursion limit of 10,000 or 100,000. The other uses 10,000 levels wrapped in `itertools.islice` with a limit of 100,000. rusty_pptx counts each level toward the interpreter's recursion limit to account for the corresponding generator frame. On 3.9, python-pptx's C-level iteration does not count each level the same way. In some other configurations on 3.9, deep C recursion terminates the python-pptx process with SIGSEGV, preventing comparison."
+scope = "Synthetic chains on CPython 3.9 in which each table's `iter_tcs()` returns the preceding iterator, nesting thousands of table cell iterators. On CPython 3.13, both implementations first fail at the same depth in the corresponding tests. DIV-282 covers chains without wrappers."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/crash/test_waivers.py::test_the_older_waivers_cover_the_pair_their_divergence_describes" },
+]

@@ -1,0 +1,10 @@
+id = "DIV-052"
+title = "ZIP container bytes"
+input_class = "supported"
+owner_task = "T12"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+delta = "python-pptx writes each member through `zipfile` with the current local time as its timestamp and compresses with the system zlib at its default level. rusty_pptx stamps every member 1980-01-01 00:00:00, so saving the same package twice gives identical bytes. It deflates with zlib-rs (pure Rust) at level 6; its compressed bytes can differ from zlib's (measured +0.19% size on the benchmark deck), though they inflate to the same payload. Member names, order, compression method (deflate), file attributes (`0o600`) and decompressed content are the same as python-pptx's."
+scope = "Every saved package; only ZIP framing differs, not any member's content."
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/opc/test_divergences.py::test_divergence_fixed_zip_timestamps" },
+]

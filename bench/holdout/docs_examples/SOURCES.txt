@@ -1,0 +1,25 @@
+python-pptx 1.0.2 sdist (sha256 479a8af0eaf0f0d76b6f00b0887732874ad2e3188230315290cd1f9dd9cc7095) has no docs/ directory:
+its top level is HISTORY.rst LICENSE MANIFEST.in PKG-INFO README.rst features pyproject.toml setup.cfg src tests tox.ini.
+The examples are transcribed from the published documentation instead (stable build, the 1.0.2 release).
+
+page                                                          sha256 of the page as fetched
+https://python-pptx.readthedocs.io/en/stable/user/quickstart.html          05a5e55cf4c9bb05e18f8519aad9855daa2cb219ecdc24b99ac1af46d9ff3f40
+https://python-pptx.readthedocs.io/en/stable/user/charts.html              e0cca2681c3dd0830e5daef72bd8d41381d4e3f15b4d8b6a590e0ebc112c51ea
+https://python-pptx.readthedocs.io/en/stable/user/text.html                2ad04a0f3eca51865ef27fba3c0e8cdba5274557f802fa6998d3be58fbb88032
+https://python-pptx.readthedocs.io/en/stable/user/autoshapes.html          06ee470d8087ef651b81a39822b82775551c842c5e502860a859926e13b2f571
+
+script                  source
+quickstart_hello        quickstart, "Hello World!"
+quickstart_bullets      quickstart, "Bullet Slide"
+quickstart_textbox      quickstart, "add_textbox() example"
+quickstart_autoshapes   quickstart, "add_shape() example"
+quickstart_table        quickstart, "add_table() example"
+charts_column           charts, first complete example
+charts_cookbook         charts, snippets: multiple series, axes, data labels, legend, XY, bubble, line, pie
+text_formatting         text, snippets: text frame, paragraphs, font
+autoshape_fill          autoshapes, rounded rectangle, theme-color fill
+
+Skipped, with the reason:
+quickstart "add_picture() example"   needs monty-truth.png, which the documentation does not provide
+quickstart "Extracting all text"      needs path_to_presentation, which the documentation does not provide; it saves nothing
+text, autoshapes interactive (>>>) sessions   they print values and save nothing

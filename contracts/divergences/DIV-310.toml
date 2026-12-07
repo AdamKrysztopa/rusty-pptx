@@ -1,0 +1,11 @@
+id = "DIV-310"
+title = "ZIP writes can cross different sink rejection thresholds"
+input_class = "supported"
+owner_task = "T12"
+approval = "pending"
+due = "T35"
+delta = "With the seeded 180,000-byte regular part and system zlib 1.2.12 on macOS arm64, python-pptx issues a 163,980-byte write. The largest rusty_pptx write is 163,886 bytes. A file-like sink that raises OSError on a 163,980-byte write leaves a partial archive with python-pptx. rusty_pptx completes the save."
+scope = "File-like destinations that reject writes based on the length of a compressed ZIP chunk. The underlying compression difference is described in DIV-052."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_fix7_residuals.py::test_rejecting_a_deflate_chunk_can_change_the_partial_archive" },
+]

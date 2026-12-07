@@ -1,0 +1,12 @@
+id = "DIV-202"
+title = "fit_text recursion limits for empty text and inherited placeholder sizes"
+input_class = "synthetic"
+delta = "When the text is empty, fit_text does nothing and rusty_pptx answers at a lower recursion limit. For a text box with an empty paragraph, python-pptx and rusty_pptx need limits of 8 and 5 on CPython 3.12 and later, and 11 and 7 before 3.12. For a paragraph with an empty run, they need 11 and 5 on CPython 3.12 and later, and 16 and 7 before 3.12. For a placeholder whose size is inherited, they need 20 and 14 on CPython 3.12 and later, 26 and 24 on CPython 3.9 and 3.10, and 25 and 29 on CPython 3.11. On CPython 3.11, for a placeholder whose size is inherited, rusty_pptx raises RecursionError at limits where python-pptx answers. These depths are used inside members called by fit_text to read the text or inherited size. They depend on the text's content and the kind of shape, and fit_text counts only the depth common to its calls. The numbers were measured by calling fit_text from a function called by a script, with the font search replaced by a fixed size."
+scope = "These differences affect fit_text calls at low recursion limits for empty text and placeholders whose size is inherited. On CPython 3.9 to 3.14, a text box with non-empty text containing a run, a line break or a field has the same lowest answering recursion limit, XML left below that limit, and number of times a FontFiles.find, margin or TextFitter callback that calls fit_text again is reached as in python-pptx."
+owner_task = "T22g"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_t22g_recursion.py::test_depths_inside_the_members_fit_text_calls" },
+  { kind = "pytest", lane = "standard", node = "tests/test_t22g_recursion.py::test_the_lowest_limit_that_answers_is_python_pptx_s" },
+  { kind = "pytest", lane = "standard", node = "tests/test_t22g_recursion.py::test_a_callback_into_fit_text_gets_as_many_laps" },
+]

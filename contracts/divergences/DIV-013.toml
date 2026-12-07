@@ -1,0 +1,10 @@
+id = "DIV-013"
+title = "a parsed root moved to another document"
+input_class = "supported"
+owner_task = "T10"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+delta = "lxml moves a document's root element into another document when it is appended or inserted there, for example when appending one part's root element into another part's tree. Upstream, the source part keeps its `_element` pointer to that element, which now lives in the other part, and serializes it from there. rusty_pptx keeps one tree per part and refuses to move a subtree that contains another document's parsed root element: it raises ValueError(\"cannot move a document's root element into another document\") and neither document changes. Moving the root within its own document is allowed and matches lxml."
+scope = "Moving a part's root element (or an element containing it) into another part. python-pptx's own API never does this."
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_tree_differential.py::test_divergence_root_moved_to_another_document" },
+]

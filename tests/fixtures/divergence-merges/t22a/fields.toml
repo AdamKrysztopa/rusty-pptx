@@ -1,0 +1,99 @@
+# Verbatim TOML transcription of a58c567:docs/divergences.md (task/T22a), which predates the
+# register. t22a.divergences.md is that doc; tests/test_divergences.py checks this
+# file against it entry by entry. Only the six entries T22a added are transcribed: the doc's
+# other entries are identical to its merge base.
+#
+# Values the doc does not state are marked "integration value" at the entry: every input class,
+# DIV-041's owner, approval and due, and DIV-047's owner, approval and due. DIV-043..046 take their
+# owner T22c and due T22c from the doc's own Status line.
+
+intro = '''
+This transcription holds the entries added by task/T22a at a58c567.'''
+
+[[divergence]]
+id = "DIV-041"
+title = "interpreter arithmetic width on Windows"
+# integration value: the doc states no input class (R28)
+input_class = "synthetic"
+# integration values: the doc states no owner, approval or due for this entry
+owner_task = "T22a"
+approval = "pending"
+due = "T30"
+delta = '''FreeType stores interpreter stack values and some fixed-point intermediates, including the IUP scale from `FT_DivFix`, in `FT_Long`. rusty_pptx uses the same platform width: 64 bits on macOS and Linux, 32 bits on Windows, where Pillow's wheels use MSVC. On macOS, outcomes match Pillow for `m01057_prep_Carlito-BoldItalic`, whose MUL produces 15,542,318,080, and `m02723_fpgm_NotoSans-Regular`, whose IUP scale leaves the 32-bit range. Windows expectations are rusty_pptx's own 32-bit results, stored as `ft_long_32` in `tests/corpus/font_mutants_expected.json`. They have not been compared with Pillow on Windows and remain unverified.'''
+scope = '''Windows only. Damaged bytecode whose arithmetic leaves the 32-bit range: 2 of the 8,000 damaged fonts. No valid test font is affected.'''
+refs = [
+  { kind = "cargo", package = "rusty-pptx-core", target = "test:font_metrics", path = "damaged_bytecode_matches_pillow" },
+]
+
+[[divergence]]
+id = "DIV-043"
+title = "damaged head tables"
+# integration value: the doc states no input class (R28)
+input_class = "synthetic"
+owner_task = "T22c"
+approval = "pending"
+due = "T22c"
+delta = '''`skrifa` and FreeType apply different loader rules to damaged `head` tables. In 44 fonts, Pillow refuses to open the font with `OSError: broken table` and rusty_pptx opens it. In 13, both refuse with different messages; rusty_pptx reports `invalid font: unitsPerEm is 0`. In 39, Pillow measures the text and rusty_pptx raises `OSError: invalid outline` at a glyph. In 2, both raise at a glyph with different messages: Pillow reports `invalid composite glyph` and rusty_pptx reports `invalid outline`.'''
+scope = '''98 fonts with damaged non-bytecode `head` tables in the reviewer's corpus of 3,000 fonts with random byte damage in any table. T22c will port FreeType's loader rules. The test lists this class's mutant ids, requires `tests/corpus/font_tables_pending.json` to contain exactly those ids for this entry, and fails if any outcome changes or starts matching Pillow.'''
+refs = [
+  { kind = "cargo", package = "rusty-pptx-core", target = "test:font_metrics", path = "damaged_head_tables_pending_t22c" },
+]
+
+[[divergence]]
+id = "DIV-044"
+title = "damaged loca and glyf tables"
+# integration value: the doc states no input class (R28)
+input_class = "synthetic"
+owner_task = "T22c"
+approval = "pending"
+due = "T22c"
+delta = '''`skrifa` and FreeType apply different loader rules to damaged `loca` and `glyf` tables. In 43 fonts, Pillow measures the text and rusty_pptx raises `OSError: invalid outline`. In 15, Pillow raises with `invalid outline` or `too many hints` and rusty_pptx measures the text. In 4, both raise with different messages. One font can show more than one of these outcomes.'''
+scope = '''58 fonts with damaged non-bytecode tables: 50 with `loca` damage and 8 with `glyf` damage, in the reviewer's corpus of 3,000 fonts with random byte damage in any table. T22c will port FreeType's loader rules. The test lists this class's mutant ids, requires `tests/corpus/font_tables_pending.json` to contain exactly those ids for this entry, and fails if any outcome changes or starts matching Pillow.'''
+refs = [
+  { kind = "cargo", package = "rusty-pptx-core", target = "test:font_metrics", path = "damaged_loca_and_glyf_tables_pending_t22c" },
+]
+
+[[divergence]]
+id = "DIV-045"
+title = "damaged cmap tables"
+# integration value: the doc states no input class (R28)
+input_class = "synthetic"
+owner_task = "T22c"
+approval = "pending"
+due = "T22c"
+delta = '''`skrifa` and FreeType apply different loader rules to damaged `cmap` tables. Both measure the text without error, but the bounding boxes differ because characters map to different glyphs.'''
+scope = '''81 fonts with damaged non-bytecode `cmap` tables in the reviewer's corpus of 3,000 fonts with random byte damage in any table. T22c will port FreeType's loader rules. The test lists this class's mutant ids, requires `tests/corpus/font_tables_pending.json` to contain exactly those ids for this entry, and fails if any outcome changes or starts matching Pillow.'''
+refs = [
+  { kind = "cargo", package = "rusty-pptx-core", target = "test:font_metrics", path = "damaged_cmap_tables_pending_t22c" },
+]
+
+[[divergence]]
+id = "DIV-046"
+title = "damaged hhea tables"
+# integration value: the doc states no input class (R28)
+input_class = "synthetic"
+owner_task = "T22c"
+approval = "pending"
+due = "T22c"
+delta = '''`skrifa` and FreeType apply different loader rules to damaged `hhea` tables. Both measure the text without error, but the bounding boxes differ. The `hhea` table supplies the ascender and the number of horizontal metrics.'''
+scope = '''79 fonts with damaged non-bytecode `hhea` tables in the reviewer's corpus of 3,000 fonts with random byte damage in any table. T22c will port FreeType's loader rules. The test lists this class's mutant ids, requires `tests/corpus/font_tables_pending.json` to contain exactly those ids for this entry, and fails if any outcome changes or starts matching Pillow.'''
+refs = [
+  { kind = "cargo", package = "rusty-pptx-core", target = "test:font_metrics", path = "damaged_hhea_tables_pending_t22c" },
+]
+
+[[divergence]]
+id = "DIV-047"
+title = "interpreter values beyond 32 bits in the control value table and storage area"
+# integration value: the doc states no input class (R28)
+input_class = "synthetic"
+# integration values: the doc says "owner unassigned", which the register cannot hold;
+# owner_task and due are the writing task, and approval is the pending marker
+owner_task = "T22a"
+approval = "pending"
+due = "T22a"
+delta = '''FreeType keeps control value table entries and storage area entries in `FT_Long`, which is 64 bits on macOS and Linux. FreeType also keeps coordinates, distances and cut-ins in `FT_Long`-wide `FT_F26Dot6` and `FT_Pos`. The vendored skrifa interpreter keeps the stack in 64 bits (DIV-041) but stores control value table entries, storage area entries and zone coordinates in 32 bits. A damaged font program can use WCVTP or WS to write a value wider than 32 bits to the control value table or storage area. rusty_pptx truncates the value to 32 bits, while FreeType keeps the full value, so later instructions compute different points. In NotoSans-Regular mutant `r3_wide_cvt_storage_fpgm_NotoSans-Regular`, with 8 byte edits in `fpgm`, RCVT of entry 7 in `prep` returns 8,252,607,435 in FreeType and -337,327,157 in rusty_pptx. At 1 ppem, Pillow's bounding box for "Ty" is [0, -388071, 2, 94654] and rusty_pptx's is [0, -10215, 2, 2494].'''
+scope = '''Found on 1 of 3,766 fonts with damaged bytecode in the reviewer's random discovery run with seed 2026111904. No valid test font is affected: all 13 fonts match at sizes 1 to 72. Windows is expected not to be affected in the same way because `FT_Long` is 32 bits there, but this is unverified.'''
+status_note = '''pending; owner unassigned, to be decided by the project owner. The test pins rusty_pptx's current outcome and fails if it changes or starts matching Pillow.'''
+refs = [
+  { kind = "cargo", package = "rusty-pptx-core", target = "test:font_metrics", path = "wide_interpreter_values_pending" },
+]

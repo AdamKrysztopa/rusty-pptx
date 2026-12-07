@@ -1,0 +1,4 @@
+# Crash-matrix cells that are red and owned: scripts/crash_matrix.py counts a listed cell as expected only
+# while it fails exactly as listed, and fails the run when it starts to agree (delete the entry then) or fails
+# another way. A crash, hang or memory verdict is listed only with the task that closes it.
+# python = "checkout" (the running 3.13 venvs), "3.9" or "3.14" (the gate's interpreters).

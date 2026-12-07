@@ -1,0 +1,11 @@
+id = "DIV-319"
+title = "A metaclass supplies a bytearray during eager part loading"
+input_class = "synthetic"
+owner_task = "T30f"
+approval = "pending"
+due = "T35"
+delta = "The registered part's metaclass assigns bytearray(b'changed') to part.blob during construction. python-pptx retains the bytearray when opening finishes. rusty_pptx exposes bytes with the same contents."
+scope = "Opening a package with a registered eager part whose metaclass assigns a bytearray to blob."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_fix7_residuals.py::test_eager_loader_publishes_a_metaclass_bytearray_as_bytes" },
+]

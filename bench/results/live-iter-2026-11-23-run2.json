@@ -1,0 +1,56 @@
+{
+  "bound": 1.5,
+  "bounded_walks": [
+    "itertext_text",
+    "itertext_tails"
+  ],
+  "rounds": 3,
+  "reps_per_round": 9,
+  "fixture": "100,001 elements: root, 20,000 s, 80,000 t",
+  "loadavg": [
+    7.52392578125,
+    10.2138671875,
+    9.05615234375
+  ],
+  "machine": {
+    "cpu": "Apple M4 Pro",
+    "performance_cores": 8,
+    "efficiency_cores": 4,
+    "logical_cpus": 12,
+    "memory_bytes": 25769803776,
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "python": "3.13.11"
+  },
+  "walks": {
+    "itertext_text": {
+      "live_ms": 12.119457998778671,
+      "lxml_ms": 16.74316699791234,
+      "live_over_lxml": 0.7238450169128584,
+      "snapshot_ms": 8.563499999581836,
+      "live_over_snapshot": 1.4152458690220675,
+      "within_bound": true
+    },
+    "itertext_tails": {
+      "live_ms": 15.729999999166466,
+      "lxml_ms": 17.556249993504025,
+      "live_over_lxml": 0.8959772163751776,
+      "snapshot_ms": 15.537208004388958,
+      "live_over_snapshot": 1.0124084066276933,
+      "within_bound": true
+    },
+    "iter": {
+      "live_ms": 15.660083998227492,
+      "lxml_ms": 4.02362500608433,
+      "live_over_lxml": 3.8920336697746616,
+      "snapshot_ms": 32.32595800363924,
+      "live_over_snapshot": 0.4844429976820636
+    },
+    "iterfind": {
+      "live_ms": 17.811999990954064,
+      "lxml_ms": 10.015457999543287,
+      "live_over_lxml": 1.7784508698220596,
+      "snapshot_ms": 27.92808398953639,
+      "live_over_snapshot": 0.6377809518772414
+    }
+  }
+}

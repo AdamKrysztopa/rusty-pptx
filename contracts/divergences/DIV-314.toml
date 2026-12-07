@@ -1,0 +1,11 @@
+id = "DIV-314"
+title = "Methods and instance metadata exposed by unregistered XML elements"
+input_class = "supported"
+owner_task = "T14"
+approval = "pending"
+due = "T35"
+delta = "An unregistered element in python-pptx exposes makeelement, iterdescendants, itersiblings, sourceline, base, getchildren, getiterator and cssselect. rusty_pptx omits those members. For <r><c/></r>, python-pptx getchildren() returns c and getiterator() yields r then c. The python-pptx cssselect method requires the optional cssselect package. An unregistered rusty_pptx element also has an instance dictionary and supports weak references. The python-pptx element has neither."
+scope = "Introspection, weak references and the listed lxml methods and properties on a plain unregistered element returned by parse_xml."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_fix7_residuals.py::test_unregistered_xml_element_surface" },
+]

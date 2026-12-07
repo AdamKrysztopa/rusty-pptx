@@ -1,0 +1,10 @@
+id = "DIV-104"
+title = "native classes expose hidden methods their dunders forward to"
+input_class = "synthetic"
+owner_task = "T13c"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+delta = "On every rusty_pptx native class, a dunder whose upstream definition carries a ledger signature, such as `__init__`, `__eq__`, `__ne__`, `__getitem__` or `__contains__`, is exposed as a method descriptor with its upstream name. The descriptor forwards to a hidden method named `__kit_<dunder without underscores>_<ClassName>`, for example `__kit_init_ElementProxy`, `__kit_eq_ElementProxy` or `__kit_ne_ElementProxy`. python-pptx has no such names, so `dir(cls)`, `vars(cls)` and other class attribute listings show additional names in rusty_pptx. The dunders themselves, including their signatures and error messages, behave as in python-pptx; the hidden name is rewritten to the upstream name in argument errors."
+scope = "Code that lists or compares the attributes of a rusty_pptx native class, for example with `dir()` or `vars()`, or defines an attribute with such a `__kit_` name on a subclass."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_t13c_divergences.py::test_div_104_a_native_class_lists_the_hidden_methods_its_dunders_forward_to" },
+]

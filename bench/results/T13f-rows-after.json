@@ -1,0 +1,31 @@
+{
+  "_meta": {
+    "provisional": true,
+    "load_average": "7 to 19 (1-minute, twin batch running)",
+    "unit": "ns per call, best of 9 x 20000, release wheel, CPython 3.13",
+    "note": "ratios only"
+  },
+  "shape.left": 1575.0,
+  "prs.slide_width": 528.2,
+  "layouts[0]": 1781.1,
+  "len(layouts)": 146.4,
+  "rels[rid]": 108.3,
+  "shape.shape_id": 747.9,
+  "placeholder.left": 22005.1,
+  "shape.fill.fore_color.rgb": 1525.2,
+  "shape.line.width": 1026.1,
+  "run.font.size": 1045.1,
+  "paragraph.text": 90.4,
+  "cell.text": 5022.0,
+  "table.cell(0,0)": 2796.4,
+  "len(table.rows)": 834.1,
+  "shape.click_action.hyperlink.address": 607.0,
+  "slide.notes_slide": 207.0,
+  "next(iter(slide.placeholders))": 9558.9,
+  "next(table.iter_cells())": 2969.6,
+  "shape.fill.type": 436.7,
+  "shape.line.color.rgb": 1379.4,
+  "shape.shadow.inherit": 416.9,
+  "len(fill.gradient_stops)": 980.0,
+  "fill.gradient_stops[0].position": 2088.1
+}

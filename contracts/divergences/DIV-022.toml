@@ -1,0 +1,10 @@
+id = "DIV-022"
+title = "EXSLT and extension functions"
+input_class = "supported"
+owner_task = "T11"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+delta = "rusty_pptx evaluates XPath 1.0 itself by porting libxml2 2.14 and otherwise matches lxml's results and error messages. lxml registers EXSLT functions for math, strings, sets, dates and regular expressions when a prefix maps to an EXSLT namespace. It also supports Python extension functions registered with lxml. rusty_pptx raises \"Unregistered function\" for every namespaced function."
+scope = "Code that calls EXSLT or extension functions in `xpath()`. python-pptx 1.0.2 does not."
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_xpath_differential.py::test_divergence_extension_functions_are_not_registered" },
+]

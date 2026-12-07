@@ -1,0 +1,11 @@
+id = "DIV-283"
+title = "category hierarchy expansion has memory bounds"
+input_class = "synthetic"
+delta = "During hierarchical category expansion, rusty-pptx allows up to 1,048,576 distinct references. The limit for repeated references is 65,536 for branching hierarchies and 1,048,576 for linear chains. The recursion guard can trigger earlier. python-pptx has no equivalent expansion limits. For a hostile or cyclic user-created hierarchy, rusty-pptx may raise MemoryError where python-pptx would behave differently."
+scope = "Expansion of user-created hierarchical chart data categories."
+owner_task = "T30b"
+approval = [{ note = "approved", owner = "lead", date = "2026-12-02" }]
+status_note = "Accepted under the owner-delegated correctness rule. Preserve the documented expansion bounds so category processing has a finite resource limit and reports MemoryError when the limit is reached."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_t30b_regressions_chart_kit.py::test_t30b_083_cyclic_category_expansion_is_bounded" },
+]

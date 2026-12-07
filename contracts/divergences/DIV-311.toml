@@ -1,0 +1,12 @@
+id = "DIV-311"
+title = "Pickling relationship collections after materializing their state"
+input_class = "supported"
+owner_task = "T12"
+approval = "pending"
+due = "T35"
+delta = "A protocol 4 pickle round-trip of an empty _Relationships collection after len() has accessed its state preserves the empty collection on python-pptx. The same round-trip also preserves an external relationship in the populated case. rusty_pptx raises PicklingError naming _RelationshipsState in both cases. Before len() on a fresh instance, vars() shows only _base_uri on both libraries. After len(), python-pptx exposes _rels and rusty_pptx exposes _kit_state alongside _base_uri."
+scope = "Pickling or inspecting the instance dictionary of an accessed empty or populated standalone opc.package._Relationships object."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_fix7_residuals.py::test_accessed_relationship_state_is_not_picklable" },
+  { kind = "pytest", lane = "standard", node = "tests/test_fix7_residuals.py::test_div_311_records_the_materialized_relationship_dictionary" },
+]

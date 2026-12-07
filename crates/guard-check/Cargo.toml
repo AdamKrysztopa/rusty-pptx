@@ -1,0 +1,15 @@
+[package]
+name = "guard-check"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Lists the entries of rusty-pptx-py that reach Python code without a recursion guard"
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+proc-macro2 = { version = "1", features = ["span-locations"] }
+syn = { version = "2", features = ["full", "visit"] }

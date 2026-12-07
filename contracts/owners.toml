@@ -1,0 +1,1218 @@
+# Ownership of every ledger row (T09-T30), expanded mechanically by
+# scripts/gen_contracts.py into the `owner` / `owner_rule` field of each row.
+#
+# Rules are ordered: the first rule matching a row owns it. `match` is an fnmatch glob
+# on the row id; optional `kind` restricts a rule to row kinds. A rule owning no row
+# fails generation (typo guard); so does `name*` owning an id that does not continue
+# with `.` (`pptx.chart.data*` swallowed `pptx.chart.datalabel`) unless the rule
+# says `prefix = true`; an exact (glob-free) id claimed by two rules fails
+# tests/test_contracts.py::test_every_row_one_owner (doubly owned).
+#
+# Sections: [[public]] public.json, [[oxml]] oxml.json, [[tests]] upstream-tests.json
+# (see the section comment for how test owners are derived), [[behave]] behave.json (`file` glob on the feature file name, optional
+# `scenario` regex searched in the scenario name). Recipes carry `owner` in
+# recipes.toml. Source: T03-ownership-map.md (plan "Owns" lists) and controller ruling R1.
+
+# ---------------------------------------------------------------- public.json
+
+# R1: placeholder cloning belongs to slides (T16), not shapes (T17).
+[[public]]
+match = "pptx.shapes.shapetree.SlideShapes.clone_layout_placeholders"
+task = "T16"
+
+[[public]]
+match = "pptx.shapes.shapetree._BaseShapes.clone_placeholder"
+task = "T16"
+
+[[public]]
+match = "pptx.shapes.shapetree._BaseShapes.ph_basename"
+task = "T16"
+
+[[public]]
+match = "pptx.slide.SlideLayout.iter_cloneable_placeholders"
+task = "T16"
+
+# Class rows of T13 value types whose zoo instances come from a presentation (controller
+# ruling, T13b review 1): their members stay with T13.
+[[public]]
+match = "pptx.util.Emu"
+task = "T15"
+
+[[public]]
+match = "pptx.util.lazyproperty"
+task = "T15"
+
+[[public]]
+match = "pptx.opc.packuri.PackURI"
+task = "T15"
+
+# T13 value types: Length family, lazyproperty, RGBColor, enums, PackURI,
+# read-side chart Category, CaseInsensitiveDict, exceptions.
+[[public]]
+match = "pptx.util*"
+task = "T13"
+
+[[public]]
+match = "pptx.enum*"
+task = "T13"
+
+[[public]]
+match = "pptx.dml.color.RGBColor*"
+task = "T13"
+
+[[public]]
+match = "pptx.opc.packuri*"
+task = "T13"
+
+[[public]]
+match = "pptx.opc.shared*"
+task = "T13"
+
+[[public]]
+match = "pptx.chart.category.Category"
+task = "T27"
+
+[[public]]
+match = "pptx.chart.category.Category.*"
+task = "T13"
+
+[[public]]
+match = "pptx.exc*"
+prefix = true
+task = "T13"
+
+# T14 oxml helpers (D13), OPC package/parts plumbing, constants.
+[[public]]
+match = "pptx.oxml*"
+task = "T14"
+
+[[public]]
+match = "pptx.opc.constants*"
+task = "T14"
+
+[[public]]
+match = "pptx.opc.package*"
+task = "T14"
+
+[[public]]
+match = "pptx.opc"
+task = "T14"
+
+[[public]]
+match = "pptx.parts"
+task = "T14"
+
+
+# T12 OPC reader/writer.
+[[public]]
+match = "pptx.opc.serialized*"
+task = "T12"
+
+[[public]]
+match = "pptx.opc.spec*"
+task = "T12"
+
+# T15 presentation, package, core properties (minus slide/notes collections).
+[[public]]
+match = "pptx.presentation.Presentation.slides"
+task = "T16"
+
+[[public]]
+match = "pptx.presentation.Presentation.slide_layouts"
+task = "T16"
+
+[[public]]
+match = "pptx.presentation.Presentation.slide_master"
+task = "T16"
+
+[[public]]
+match = "pptx.presentation.Presentation.slide_masters"
+task = "T16"
+
+[[public]]
+match = "pptx.presentation.Presentation.notes_master"
+task = "T29"
+
+[[public]]
+match = "pptx.package.Package.*image_part*"
+task = "T20"
+
+[[public]]
+match = "pptx.package.Package.*media_part*"
+task = "T24"
+
+[[public]]
+match = "pptx.package.Package.core_properties"
+task = "T15"
+
+[[public]]
+match = "pptx.package*"
+task = "T14"
+
+[[public]]
+match = "pptx.parts.presentation.PresentationPart.core_properties"
+task = "T15"
+
+[[public]]
+match = "pptx.parts.presentation.PresentationPart.notes_master*"
+prefix = true
+task = "T29"
+
+[[public]]
+match = "pptx.parts.coreprops*"
+task = "T15"
+
+[[public]]
+match = "pptx.presentation*"
+task = "T15"
+
+[[public]]
+match = "pptx.api*"
+task = "T15"
+
+[[public]]
+match = "pptx.Presentation"
+task = "T15"
+
+[[public]]
+match = "pptx.NotesMasterPart"
+task = "T29"
+
+[[public]]
+match = "pptx.NotesSlidePart"
+task = "T29"
+
+[[public]]
+match = "pptx"
+task = "T15"
+
+[[public]]
+match = "pptx.__*"
+prefix = true
+task = "T15"
+
+[[public]]
+match = "pptx.content_type_to_part_class_map"
+task = "T14"
+
+[[public]]
+match = "pptx.types*"
+task = "T30"
+
+# T16 slides, layouts, masters and their parts; T18 backgrounds; T29 notes.
+[[public]]
+match = "pptx.slide._Background*"
+task = "T18"
+
+[[public]]
+match = "pptx.slide._BaseSlide.background"
+task = "T18"
+
+[[public]]
+match = "pptx.slide.Slide.follow_master_background"
+task = "T18"
+
+[[public]]
+match = "pptx.slide.Notes*"
+prefix = true
+task = "T29"
+
+[[public]]
+match = "pptx.slide.Slide.*notes_slide"
+task = "T29"
+
+[[public]]
+match = "pptx.slide*"
+task = "T16"
+
+[[public]]
+match = "pptx.parts.slide.Notes*"
+prefix = true
+task = "T29"
+
+[[public]]
+match = "pptx.parts.slide.SlidePart.*notes_slide"
+task = "T29"
+
+[[public]]
+match = "pptx.parts.slide.SlidePart.add_chart_part"
+task = "T26"
+
+[[public]]
+match = "pptx.parts.slide.SlidePart.add_embedded_ole_object_part"
+task = "T24"
+
+[[public]]
+match = "pptx.parts.slide.SlidePart.get_or_add_video_media_part"
+task = "T24"
+
+[[public]]
+match = "pptx.parts.slide.BaseSlidePart.get_*image*"
+task = "T20"
+
+[[public]]
+match = "pptx.parts.slide*"
+task = "T16"
+
+[[public]]
+match = "pptx.parts.presentation*"
+task = "T16"
+
+# Shape-level DML (T18), click actions (T29), text-bearing rows (T21).
+[[public]]
+match = "pptx.shapes.*.shadow"
+task = "T18"
+
+[[public]]
+match = "pptx.shapes.base.BaseShape.click_action"
+task = "T29"
+
+[[public]]
+match = "pptx.shapes.group.GroupShape.click_action"
+task = "T29"
+
+[[public]]
+match = "pptx.shapes.autoshape.Shape.fill"
+task = "T18"
+
+[[public]]
+match = "pptx.shapes.autoshape.Shape.line"
+task = "T18"
+
+[[public]]
+match = "pptx.shapes.autoshape.Shape.*ln"
+task = "T18"
+
+[[public]]
+match = "pptx.shapes.autoshape.Shape.text*"
+prefix = true
+task = "T21"
+
+[[public]]
+match = "pptx.shapes.base._PlaceholderFormat*"
+task = "T20"
+
+# T19 connectors and freeform.
+[[public]]
+match = "pptx.shapes.connector*"
+task = "T19"
+
+[[public]]
+match = "pptx.shapes.freeform*"
+task = "T19"
+
+[[public]]
+match = "pptx.shapes.shapetree._BaseGroupShapes.add_connector"
+task = "T19"
+
+[[public]]
+match = "pptx.shapes.shapetree._BaseGroupShapes.build_freeform"
+task = "T19"
+
+# Shape-tree adders owned by their content tasks.
+[[public]]
+match = "pptx.shapes.shapetree._BaseGroupShapes.add_chart"
+task = "T26"
+
+[[public]]
+match = "pptx.shapes.shapetree.SlideShapes.add_table"
+task = "T23"
+
+[[public]]
+match = "pptx.shapes.shapetree._BaseGroupShapes.add_picture"
+task = "T20"
+
+[[public]]
+match = "pptx.shapes.shapetree._BaseGroupShapes.add_ole_object"
+task = "T24"
+
+[[public]]
+match = "pptx.shapes.shapetree.SlideShapes.add_movie"
+task = "T24"
+
+[[public]]
+match = "pptx.shapes.shapetree.NotesSlide*"
+prefix = true
+task = "T29"
+
+[[public]]
+match = "pptx.shapes.shapetree.*Placeholders*"
+task = "T20"
+
+[[public]]
+match = "pptx.shapes.shapetree.SlideShapes.placeholders"
+task = "T20"
+
+# T23 tables and graphic frames (OLE in T24, chart access in T26).
+[[public]]
+match = "pptx.shapes.graphfrm.GraphicFrame.chart"
+task = "T26"
+
+[[public]]
+match = "pptx.shapes.graphfrm.GraphicFrame.chart_part"
+task = "T26"
+
+[[public]]
+match = "pptx.shapes.graphfrm._OleFormat*"
+task = "T24"
+
+[[public]]
+match = "pptx.shapes.graphfrm.GraphicFrame.ole_format"
+task = "T24"
+
+[[public]]
+match = "pptx.shapes.graphfrm*"
+task = "T23"
+
+[[public]]
+match = "pptx.table*"
+task = "T23"
+
+# T20 pictures and placeholders (movies in T24; table/chart insertion in T23/T26).
+[[public]]
+match = "pptx.shapes.picture.Movie*"
+task = "T24"
+
+[[public]]
+match = "pptx.shapes.picture._MediaFormat*"
+task = "T24"
+
+[[public]]
+match = "pptx.shapes.picture*"
+task = "T20"
+
+[[public]]
+match = "pptx.shapes.placeholder.TablePlaceholder.insert_table"
+task = "T23"
+
+[[public]]
+match = "pptx.shapes.placeholder.ChartPlaceholder.insert_chart"
+task = "T26"
+
+[[public]]
+match = "pptx.shapes.placeholder.NotesSlidePlaceholder*"
+task = "T29"
+
+[[public]]
+match = "pptx.shapes.placeholder*"
+task = "T20"
+
+[[public]]
+match = "pptx.parts.image*"
+task = "T20"
+
+# T17 base shapes, autoshapes, groups, shape tree, shared proxies, spec.
+[[public]]
+match = "pptx.shapes*"
+task = "T17"
+
+[[public]]
+match = "pptx.spec*"
+task = "T17"
+
+[[public]]
+match = "pptx.shared*"
+task = "T17"
+
+# T18 DML; chart formatting belongs to the chart read model.
+[[public]]
+match = "pptx.dml.chtfmt*"
+task = "T27"
+
+[[public]]
+match = "pptx.dml*"
+task = "T18"
+
+# T21 text; T22 fit_text, fonts and layout.
+[[public]]
+match = "pptx.text.text.TextFrame.fit_text"
+task = "T22"
+
+[[public]]
+match = "pptx.text.fonts*"
+task = "T22"
+
+[[public]]
+match = "pptx.text.layout*"
+task = "T22"
+
+[[public]]
+match = "pptx.text*"
+task = "T21"
+
+# Embedded packages are T26's: its sub-task T26b binds and evidences them, T24 only calls them.
+[[public]]
+match = "pptx.parts.embeddedpackage*"
+task = "T26"
+
+# T24 OLE and media parts.
+
+[[public]]
+match = "pptx.parts.media*"
+task = "T24"
+
+[[public]]
+match = "pptx.media*"
+task = "T24"
+
+# Charts: T25 data + workbooks, T26 generation + part, T27 read model, T28 axes,
+# titles, legends, labels, replace_data and the series rewriters.
+# xml_bytes returns what ChartXmlWriter writes; its evidence needs the T26 writers.
+[[public]]
+match = "pptx.chart.data._BaseChartData.xml_bytes"
+task = "T26"
+
+[[public]]
+match = "pptx.chart.data"
+task = "T25"
+
+[[public]]
+match = "pptx.chart.data.*"
+task = "T25"
+
+[[public]]
+match = "pptx.chart.xlsx*"
+task = "T25"
+
+[[public]]
+match = "pptx.chart.xmlwriter.SeriesXmlRewriterFactory"
+task = "T28"
+
+[[public]]
+match = "pptx.chart.xmlwriter.*SeriesXmlRewriter*"
+task = "T28"
+
+[[public]]
+match = "pptx.chart.xmlwriter*"
+task = "T26"
+
+[[public]]
+match = "pptx.parts.chart.ChartWorkbook*"
+task = "T28"
+
+[[public]]
+match = "pptx.parts.chart*"
+task = "T26"
+
+[[public]]
+match = "pptx.chart.chart.ChartTitle*"
+task = "T28"
+
+[[public]]
+match = "pptx.chart.chart.Chart.replace_data"
+task = "T28"
+
+[[public]]
+match = "pptx.chart.chart.Chart._workbook"
+task = "T28"
+
+[[public]]
+match = "pptx.chart.chart.Chart.*_axis"
+task = "T28"
+
+[[public]]
+match = "pptx.chart.chart.Chart.*title"
+task = "T28"
+
+[[public]]
+match = "pptx.chart.chart.Chart.*legend"
+task = "T28"
+
+[[public]]
+match = "pptx.chart.axis*"
+task = "T28"
+
+[[public]]
+match = "pptx.chart.legend*"
+task = "T28"
+
+[[public]]
+match = "pptx.chart.datalabel*"
+task = "T28"
+
+[[public]]
+match = "pptx.chart*"
+task = "T27"
+
+# T29 actions.
+[[public]]
+match = "pptx.action*"
+task = "T29"
+
+# ---------------------------------------------------------------- oxml.json
+
+# Declarative xmlchemy rows and element classes become generated accessors (T11).
+[[oxml]]
+match = "*"
+kind = ["element", "child", "attribute"]
+task = "T11"
+
+[[oxml]]
+match = "pptx.oxml.xmlchemy.*"
+task = "T14"
+
+[[oxml]]
+match = "pptx.opc.oxml.*"
+task = "T12"
+
+[[oxml]]
+match = "pptx.oxml.coreprops.*"
+task = "T15"
+
+[[oxml]]
+match = "pptx.oxml.presentation.*"
+task = "T16"
+
+[[oxml]]
+match = "pptx.oxml.slide.CT_Background*"
+prefix = true
+task = "T18"
+
+[[oxml]]
+match = "pptx.oxml.slide.*Notes*"
+task = "T29"
+
+[[oxml]]
+match = "pptx.oxml.slide.*"
+task = "T16"
+
+[[oxml]]
+match = "pptx.oxml.theme.*"
+task = "T16"
+
+[[oxml]]
+match = "pptx.oxml.action.*"
+task = "T29"
+
+[[oxml]]
+match = "pptx.oxml.dml.*"
+task = "T18"
+
+[[oxml]]
+match = "pptx.oxml.shapes.connector.*"
+task = "T19"
+
+[[oxml]]
+match = "pptx.oxml.shapes.autoshape.CT_Path2D*"
+prefix = true
+task = "T19"
+
+[[oxml]]
+match = "pptx.oxml.shapes.autoshape.CT_Shape.add_path"
+task = "T19"
+
+[[oxml]]
+match = "pptx.oxml.shapes.autoshape.CT_Shape.new_freeform_sp"
+task = "T19"
+
+[[oxml]]
+match = "pptx.oxml.shapes.picture.*"
+task = "T20"
+
+[[oxml]]
+match = "pptx.oxml.shapes.graphfrm.*"
+task = "T23"
+
+[[oxml]]
+match = "pptx.oxml.shapes.groupshape.CT_GroupShape.add_pic*"
+task = "T20"
+
+[[oxml]]
+match = "pptx.oxml.shapes.groupshape.CT_GroupShape.add_table"
+task = "T23"
+
+[[oxml]]
+match = "pptx.oxml.shapes.groupshape.CT_GroupShape.add_cxnSp"
+task = "T19"
+
+[[oxml]]
+match = "pptx.oxml.shapes.groupshape.CT_GroupShape.add_freeform_sp"
+task = "T19"
+
+[[oxml]]
+match = "pptx.oxml.shapes.*"
+task = "T17"
+
+[[oxml]]
+match = "pptx.oxml.table.*"
+task = "T23"
+
+[[oxml]]
+match = "pptx.oxml.text.*"
+task = "T21"
+
+[[oxml]]
+match = "pptx.oxml.chart.*"
+task = "T26"
+
+# ---------------------------------------------------------------- upstream tests
+
+# Rules here are consulted first. Otherwise a test inherits the owner of the member its
+# function name names (most member-name words matched, plural-insensitive), else of the
+# Describe class row. Independently, an AST scan of the test, its fixtures and helpers
+# lists the subject-class rows it touches (`exercises`); the owner must own one of them
+# or the owning rule must give a `reason` (gen_contracts and
+# test_owners_agree_with_exercised_rows both enforce it).
+[[tests]]
+match = "tests/upstream_unit/src/chart/test_data.py::Describe_BaseChartData::it_can_generate_chart_part_XML_for_its_data"
+task = "T26"
+reason = "xml_bytes returns what ChartXmlWriter writes; the writers are T26's"
+
+[[tests]]
+match = "tests/upstream_unit/src/opc/test_packuri.py::DescribePackURI::*"
+task = "T13"
+reason = "PackURI's members are T13's; only the class row waits for a deck (T15)"
+
+[[tests]]
+match = "tests/upstream_unit/src/opc/test_oxml.py::*"
+task = "T12"
+reason = "OPC content-types/relationships element methods are T12"
+
+[[tests]]
+match = "tests/upstream_unit/src/oxml/shapes/test_autoshape.py::DescribeCT_PresetGeometry2D::*"
+task = "T17"
+reason = "hand-written adjustment helpers on prstGeom (T17)"
+
+[[tests]]
+match = "tests/upstream_unit/src/oxml/shapes/test_groupshape.py::DescribeCT_GroupShape::it_calculates_its_child_extents_to_help*"
+task = "T17"
+reason = "group extents recalculation (T17)"
+
+[[tests]]
+match = "tests/upstream_unit/src/oxml/shapes/test_groupshape.py::DescribeCT_GroupShape::it_can_recalculate_its_pos_and_size*"
+task = "T17"
+reason = "group extents recalculation (T17)"
+
+[[tests]]
+match = "tests/upstream_unit/src/oxml/test_presentation.py::DescribeCT_SlideIdList::*"
+task = "T16"
+reason = "slide id allocation (T16)"
+
+[[tests]]
+match = "tests/upstream_unit/src/oxml/test_slide.py::DescribeCT_NotesMaster::*"
+task = "T29"
+reason = "default notes master element (T29)"
+
+[[tests]]
+match = "tests/upstream_unit/src/oxml/test_theme.py::DescribeCT_OfficeStyleSheet::*"
+task = "T16"
+reason = "default theme for new masters (T16)"
+
+[[tests]]
+match = "tests/upstream_unit/src/parts/test_coreprops.py::DescribeCorePropertiesPart::*_property_values*"
+task = "T15"
+reason = "core property values; Part.load is only fixture setup"
+
+[[tests]]
+match = "tests/upstream_unit/src/parts/test_slide.py::DescribeNotesSlidePart::it_adds_a_notes_slide_part_to_help*"
+task = "T29"
+reason = "notes slide creation; relate_to is the mechanism"
+
+[[tests]]
+match = "tests/upstream_unit/src/shapes/test_connector.py::DescribeConnector::*_point_to_help*"
+task = "T19"
+reason = "private connector geometry helpers; BaseShape rows are only read"
+
+[[tests]]
+match = "tests/upstream_unit/src/shapes/test_graphfrm.py::DescribeGraphicFrame::it_knows_whether_it_contains_a_chart*"
+task = "T23"
+reason = "GraphicFrame.has_chart dispatch is T23"
+
+[[tests]]
+match = "tests/upstream_unit/src/shapes/test_picture.py::Describe_BasePicture::it_can_change_its_cropping*"
+task = "T20"
+reason = "crop properties are set through setattr, invisible to the scan"
+
+[[tests]]
+match = "tests/upstream_unit/src/shapes/test_placeholder.py::DescribePicturePlaceholder::it_adds_an_image_to_help*"
+task = "T20"
+reason = "picture placeholder helper; part is only read"
+
+[[tests]]
+match = "tests/upstream_unit/src/shapes/test_placeholder.py::Describe_BaseSlidePlaceholder::*"
+task = "T20"
+reason = "placeholder inheritance and replacement (T20)"
+
+[[tests]]
+match = "tests/upstream_unit/src/test_action.py::DescribeActionSetting::it_clears_the_click_action_to_help*"
+task = "T29"
+reason = "private click-action helper; Subshape.part is only read"
+
+[[tests]]
+match = "tests/upstream_unit/src/test_presentation.py::DescribePresentation::it_knows_its_part*"
+task = "T15"
+reason = "Presentation.part narrows the inherited PartElementProxy.part"
+
+[[tests]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeTextFrame::it_applies_fit_to_help_fit_text*"
+task = "T22"
+reason = "fit_text helper; auto_size and word_wrap are what it sets"
+
+[[tests]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeTextFrame::it_knows_the_part_it_belongs_to*"
+task = "T21"
+reason = "TextFrame.part narrows the inherited Subshape.part"
+
+[[tests]]
+match = "tests/upstream_unit/src/test_package.py::DescribePackage::it_can_get_or_add_a_media_part*"
+task = "T24"
+reason = "Package media-part rows are T24"
+
+[[tests]]
+match = "tests/upstream_unit/src/test_package.py::DescribePackage::it_knows_the_next_available_media_partname*"
+task = "T24"
+reason = "Package media-part rows are T24"
+
+[[tests]]
+match = "tests/upstream_unit/src/test_package.py::DescribePackage::it_provides_access_to_its_MediaParts_object*"
+task = "T24"
+reason = "Package media-part rows are T24"
+
+[[tests]]
+match = "tests/upstream_unit/src/test_package.py::DescribePackage::it_can_get_or_add_an_image_part*"
+task = "T20"
+reason = "Package image-part rows are T20"
+
+[[tests]]
+match = "tests/upstream_unit/src/test_package.py::DescribePackage::it_knows_the_next_available_image_partname*"
+task = "T20"
+reason = "Package image-part rows are T20"
+
+[[tests]]
+match = "tests/upstream_unit/src/test_package.py::Describe_ImageParts::*"
+task = "T20"
+reason = "image part dedupe (T20 owns _ImageParts)"
+
+[[tests]]
+match = "tests/upstream_unit/src/test_package.py::Describe_MediaParts::*"
+task = "T24"
+reason = "media part dedupe (T24)"
+
+[[tests]]
+match = "tests/upstream_unit/src/parts/test_slide.py::DescribeBaseSlidePart::it_can_add_an_image_part*"
+task = "T20"
+reason = "BaseSlidePart image rows are T20"
+
+[[tests]]
+match = "tests/upstream_unit/src/parts/test_slide.py::DescribeBaseSlidePart::it_can_get_a_related_image_by_rId*"
+task = "T20"
+reason = "BaseSlidePart image rows are T20"
+
+[[tests]]
+match = "tests/upstream_unit/src/parts/test_slide.py::DescribeSlidePart::it_adds_a_notes_slide_part_to_help*"
+task = "T29"
+reason = "notes slide creation is T29"
+
+[[tests]]
+match = "tests/upstream_unit/src/parts/test_slide.py::DescribeSlidePart::it_gets_its_notes_slide_to_help*"
+task = "T29"
+reason = "notes slide access is T29"
+
+[[tests]]
+match = "tests/upstream_unit/src/parts/test_slide.py::DescribeSlidePart::it_can_add_a_chart_part*"
+task = "T26"
+reason = "SlidePart.add_chart_part is T26"
+
+[[tests]]
+match = "tests/upstream_unit/src/parts/test_slide.py::DescribeSlidePart::it_can_add_an_embedded_ole_object_part*"
+task = "T24"
+reason = "SlidePart OLE part is T24"
+
+[[tests]]
+match = "tests/upstream_unit/src/parts/test_slide.py::DescribeSlidePart::it_can_get_or_add_a_video_part*"
+task = "T24"
+reason = "SlidePart video part is T24"
+
+[[tests]]
+match = "tests/upstream_unit/src/test_slide.py::DescribeSlide::it_knows_whether_it_follows_the_mstr_bkgd*"
+task = "T18"
+reason = "Slide.follow_master_background is T18"
+
+[[tests]]
+match = "tests/upstream_unit/src/test_slide.py::DescribeSlide::it_provides_access_to_its_background*"
+task = "T18"
+reason = "background is T18"
+
+[[tests]]
+match = "tests/upstream_unit/src/shapes/test_autoshape.py::DescribeShape::and_it_creates_a_txBody_if_needed*"
+task = "T21"
+reason = "Shape.text_frame is T21"
+
+[[tests]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::DescribeSlideShapes::it_adds_a_video_timing_to_help*"
+task = "T24"
+reason = "movies are T24"
+
+[[tests]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::DescribeSlideShapes::it_can_add_a_movie*"
+task = "T24"
+reason = "SlideShapes.add_movie is T24"
+
+[[tests]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::DescribeSlideShapes::it_can_add_a_table*"
+task = "T23"
+reason = "SlideShapes.add_table is T23"
+
+[[tests]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::Describe_BaseGroupShapes::it_adds_a_chart_graphicFrame_to_help*"
+task = "T26"
+reason = "add_chart is T26"
+
+[[tests]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::Describe_BaseGroupShapes::it_can_add_a_chart*"
+task = "T26"
+reason = "add_chart is T26"
+
+[[tests]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::Describe_BaseGroupShapes::it_adds_a_cxnSp_to_help*"
+task = "T19"
+reason = "add_connector is T19"
+
+[[tests]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::Describe_BaseGroupShapes::it_can_add_a_connector_shape*"
+task = "T19"
+reason = "add_connector is T19"
+
+[[tests]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::Describe_BaseGroupShapes::it_can_provide_a_freeform_builder*"
+task = "T19"
+reason = "build_freeform is T19"
+
+[[tests]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::Describe_BaseGroupShapes::it_adds_a_pic_element_to_help*"
+task = "T20"
+reason = "add_picture is T20"
+
+[[tests]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::Describe_BaseGroupShapes::it_can_add_a_picture*"
+task = "T20"
+reason = "add_picture is T20"
+
+[[tests]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::Describe_BaseGroupShapes::it_can_add_an_ole_object*"
+task = "T24"
+reason = "add_ole_object is T24"
+
+[[tests]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::Describe_BaseShapes::it_can_clone_a_placeholder*"
+task = "T16"
+reason = "ruling R1: placeholder cloning is T16"
+
+[[tests]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::Describe_BaseShapes::it_finds_the_next_placeholder_name_to_help*"
+task = "T16"
+reason = "ruling R1: helper of clone_placeholder"
+
+[[tests]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::Describe_MoviePicElementCreator::*"
+task = "T24"
+reason = "movie element creation (T24)"
+
+[[tests]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::Describe_OleObjectElementCreator::*"
+task = "T24"
+reason = "OLE element creation (T24)"
+
+[[tests]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::Describe_SlidePlaceholderFactory::*"
+task = "T20"
+reason = "placeholder factories (T20)"
+
+[[tests]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::Describe_NotesSlideShapeFactory::*"
+task = "T29"
+reason = "notes shapes (T29)"
+
+[[tests]]
+match = "tests/upstream_unit/src/shapes/test_graphfrm.py::DescribeGraphicFrame::it_provides_access_to_the_OleFormat_object*"
+task = "T24"
+reason = "GraphicFrame.ole_format is T24"
+
+[[tests]]
+match = "tests/upstream_unit/src/chart/test_chart.py::DescribeChart::it_can_change_whether_it_has_a_title*"
+task = "T28"
+reason = "Chart.has_title is T28"
+
+[[tests]]
+match = "tests/upstream_unit/src/chart/test_chart.py::DescribeChart::it_knows_whether_it_has_a_title*"
+task = "T28"
+reason = "Chart.has_title is T28"
+
+[[tests]]
+match = "tests/upstream_unit/src/chart/test_chart.py::DescribeChart::it_can_replace_the_chart_data*"
+task = "T28"
+reason = "Chart.replace_data is T28"
+
+[[tests]]
+match = "tests/upstream_unit/src/oxml/test___init__.py::DescribeRegisterCustomElementClass::*"
+task = "T11"
+
+[[tests]]
+match = "tests/upstream_unit/src/oxml/test___init__.py::*"
+task = "T09"
+
+[[tests]]
+match = "tests/upstream_unit/src/oxml/test_ns.py::*"
+task = "T09"
+
+[[tests]]
+match = "tests/upstream_unit/src/oxml/test_simpletypes.py::*"
+task = "T11"
+
+# ---------------------------------------------------------------- behave.json
+
+[[behave]]
+file = "act-*.feature"
+task = "T29"
+
+[[behave]]
+file = "cht-data-props.feature"
+task = "T25"
+
+[[behave]]
+file = "cht-replace-data.feature"
+task = "T28"
+
+[[behave]]
+file = "cht-chart.feature"
+scenario = "title|axis"
+task = "T28"
+
+[[behave]]
+file = "cht-chart.feature"
+task = "T27"
+
+[[behave]]
+file = "cht-axis*.feature"
+task = "T28"
+
+[[behave]]
+file = "cht-datalabels.feature"
+task = "T28"
+
+[[behave]]
+file = "cht-gridlines-props.feature"
+task = "T28"
+
+[[behave]]
+file = "cht-legend-*.feature"
+task = "T28"
+
+[[behave]]
+file = "cht-ticklabels-props.feature"
+task = "T28"
+
+[[behave]]
+file = "cht-charttitle-props.feature"
+task = "T28"
+
+[[behave]]
+file = "cht-*.feature"
+task = "T27"
+
+[[behave]]
+file = "dml-*.feature"
+task = "T18"
+
+[[behave]]
+file = "ph-insert-shape.feature"
+scenario = "table"
+task = "T23"
+
+# The inserted chart's assertions read `Chart.chart_type`, T27's read model.
+[[behave]]
+file = "ph-insert-shape.feature"
+scenario = "chart"
+task = "T27"
+reason = "T26b round 1: `insert_chart` is T26's row, but the scenario asserts `Chart.chart_type`, which T27 brings."
+
+[[behave]]
+file = "ph-inherit-props.feature"
+scenario = "NotesSlide"
+task = "T29"
+
+[[behave]]
+file = "ph-*.feature"
+task = "T20"
+
+[[behave]]
+file = "prs-presentation-props.feature"
+scenario = "notes_master"
+task = "T29"
+
+[[behave]]
+file = "prs-presentation-props.feature"
+scenario = "slides|slide_masters"
+task = "T16"
+
+# The default-template, external-relationships and image/jpg scenarios read `slide_masters`,
+# `slides[0]` and `Picture.image`, which later tasks bring; T15 owns the scenarios that need
+# only `Presentation`, its size and its core properties.
+[[behave]]
+file = "prs-default-template.feature"
+task = "T16"
+
+[[behave]]
+file = "prs-open-save.feature"
+scenario = "external relationships"
+task = "T16"
+
+[[behave]]
+file = "prs-open-save.feature"
+scenario = "image/jpg MIME-type"
+task = "T20"
+
+[[behave]]
+file = "prs-*.feature"
+task = "T15"
+
+[[behave]]
+file = "shp-autoshape.feature"
+scenario = "Shape\\.line"
+task = "T18"
+
+[[behave]]
+file = "shp-autoshape.feature"
+scenario = "Shape\\.text"
+task = "T21"
+
+[[behave]]
+file = "shp-autoshape.feature"
+task = "T17"
+
+[[behave]]
+file = "shp-connector.feature"
+task = "T19"
+
+[[behave]]
+file = "shp-freeform.feature"
+task = "T19"
+
+[[behave]]
+file = "shp-graphicframe.feature"
+scenario = "ole_format|_OleFormat"
+task = "T24"
+
+[[behave]]
+file = "shp-graphicframe.feature"
+scenario = "GraphicFrame\\.chart\\b"
+task = "T26"
+
+[[behave]]
+file = "shp-graphicframe.feature"
+task = "T23"
+
+[[behave]]
+file = "shp-groupshape.feature"
+scenario = "click_action"
+task = "T29"
+
+[[behave]]
+file = "shp-groupshape.feature"
+task = "T17"
+
+[[behave]]
+file = "shp-movie-props.feature"
+task = "T24"
+
+[[behave]]
+file = "shp-picture.feature"
+task = "T20"
+
+# The paragraph-level case builds its placeholder through `SlideShapes.placeholders`, which T20 brings.
+[[behave]]
+file = "shp-placeholder.feature"
+task = "T21"
+
+# `SlideShapes.add_chart` outlines assert on the chart that results: the date-axis one on T28's
+# `Chart.category_axis`, the others on T27's read model. T26 keeps `GroupShapes.add_chart()`.
+[[behave]]
+file = "shp-shapes.feature"
+scenario = "SlideShapes\\.add_chart\\(\\) \\(category chart with date axis\\)"
+task = "T28"
+reason = "T26b round 1: `add_chart` is T26's row, but the outline asserts on `Chart.category_axis` and `DateAxis`, which T28 brings."
+
+[[behave]]
+file = "shp-shapes.feature"
+scenario = "SlideShapes\\.add_chart"
+task = "T27"
+reason = "T26b round 1: `add_chart` is T26's row, but these scenarios assert on the chart type, plots and series of the read model, which T27 brings."
+
+[[behave]]
+file = "shp-shapes.feature"
+scenario = "add_chart"
+task = "T26"
+
+[[behave]]
+file = "shp-shapes.feature"
+scenario = "add_connector|build_freeform"
+task = "T19"
+
+[[behave]]
+file = "shp-shapes.feature"
+scenario = "add_picture|[Pp]laceholder"
+task = "T20"
+
+[[behave]]
+file = "shp-shapes.feature"
+scenario = "add_movie|add_ole_object"
+task = "T24"
+
+[[behave]]
+file = "shp-shapes.feature"
+scenario = "add_table"
+task = "T23"
+
+[[behave]]
+file = "shp-shapes.feature"
+task = "T17"
+
+[[behave]]
+file = "shp-shared.feature"
+scenario = "click_action"
+task = "T29"
+
+[[behave]]
+file = "shp-shared.feature"
+scenario = "shadow"
+task = "T18"
+
+[[behave]]
+file = "shp-shared.feature"
+task = "T17"
+
+[[behave]]
+file = "sld-background.feature"
+task = "T18"
+
+[[behave]]
+file = "sld-slide.feature"
+scenario = "background"
+task = "T18"
+
+[[behave]]
+file = "sld-slide.feature"
+scenario = "[Nn]otes"
+task = "T29"
+
+[[behave]]
+file = "sld-*.feature"
+task = "T16"
+
+[[behave]]
+file = "tbl-*.feature"
+task = "T23"
+
+[[behave]]
+file = "txt-fit-text.feature"
+task = "T22"
+
+# The case builds its run from a table cell, which T23 brings.
+[[behave]]
+file = "txt-font-props.feature"
+scenario = "table cell"
+task = "T23"
+
+[[behave]]
+file = "txt-*.feature"
+task = "T21"

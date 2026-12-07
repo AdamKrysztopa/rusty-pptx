@@ -1,0 +1,13 @@
+id = "DIV-220"
+title = "Protocol implementation and runtime-check differences"
+input_class = "synthetic"
+delta = "rusty_pptx.types replaces the Protocol import from typing_extensions with from typing import Protocol because rusty-pptx has no runtime dependencies. Each protocol's second __mro__ entry is typing.Protocol instead of typing_extensions.Protocol. Its metaclass comes from typing instead of typing_extensions. rusty_pptx.types.Protocol is typing.Protocol. On CPython 3.9 only, isinstance() against either protocol raises TypeError (Instance and class checks can only be used with @runtime_checkable protocols) in python-pptx. rusty_pptx returns False for objects without the protocol's members and True for objects with them or instances of a subclass. On CPython 3.9, issubclass() raises the same TypeError in both libraries, with one exception. After rusty_pptx's isinstance() returns False for an instance, issubclass() of that instance's class against the same protocol returns False in rusty_pptx. python-pptx still raises. From CPython 3.10, both checks raise that TypeError in both libraries. Before CPython 3.12, rusty_pptx's protocol classes lack __protocol_attrs__; python-pptx's have it. The Protocol machinery installs the standard library's private __init__, which differs from typing_extensions' version where their implementations differ."
+scope = "This affects ProvidesExtents and ProvidesPart in rusty_pptx.types, compared with pptx.types in python-pptx 1.0.2 using typing_extensions 4.16.0. The source is unchanged except for the import line. Member names, member kinds (plain read-only properties), docstrings, signatures, and the TypeError on protocol instantiation stay the same. Subclasses inherit the same properties, each returning None."
+owner_task = "T30"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_t30_divergences.py::test_div_220_the_protocol_base_and_its_metaclass_are_typings" },
+  { kind = "pytest", lane = "standard", node = "tests/test_t30_divergences.py::test_div_220_isinstance_answers_before_3_10" },
+  { kind = "pytest", lane = "standard", node = "tests/test_t30_divergences.py::test_div_220_protocol_attrs_are_absent_before_3_12" },
+  { kind = "pytest", lane = "standard", node = "tests/test_t30_divergences.py::test_div_220_the_module_needs_no_typing_extensions" },
+]

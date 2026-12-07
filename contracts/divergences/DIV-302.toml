@@ -1,0 +1,12 @@
+id = "DIV-302"
+title = "Wrapper identity while a textbox moves between presentations"
+input_class = "supported"
+owner_task = "T14"
+approval = "pending"
+due = "T35"
+delta = "With adoption paused before the wrapper registry is updated, a reader of the destination gets a second wrapper. An unchanged textbox yields a second CT_Shape. A textbox renamed to p:pic yields a CT_Picture. The second wrapper lacks Python instance attributes attached to the original. Reads after the update return the original CT_Shape in rusty_pptx. The python-pptx control reads after adoption and returns the original wrapper with its instance attributes."
+scope = "A destination read during the interval between moving the XML node and updating the Python wrapper registry. The candidate test forces it with the moved hook and performs the destination read on a second thread. Renaming the textbox is optional."
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_fix6_wrapper_gap.py::test_adoption_gap_exposes_a_second_wrapper_to_another_thread[stock]" },
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_fix6_wrapper_gap.py::test_adoption_gap_exposes_a_second_wrapper_to_another_thread[renamed]" },
+]

@@ -1,0 +1,10 @@
+id = "DIV-103"
+title = "import with a replaced sys module"
+input_class = "synthetic"
+delta = "python-pptx imports normally when sys.modules['sys'] holds a module other than the interpreter's own sys (a plain module, a ModuleType subclass instance, or a module forged through ctypes) at the time of the first import. rusty_pptx raises ImportError (\"rusty_pptx cannot be imported: sys.modules['sys'] is not the interpreter's own sys module\") when its native module initialises under such a replacement. Its integer-text conversions follow the limit set by sys.set_int_max_str_digits, and the limit getter is taken from the interpreter's own sys module; it cannot be bound to a replacement, which would run user code under the package lock or read the limit as 0. The real sys module with its __class__ swapped, or with get_int_max_str_digits replaced before or after the import, still imports and reads the interpreter's limit."
+scope = "Code that puts a different object in sys.modules['sys'] before the first import of rusty_pptx."
+owner_task = "T11"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_audit_wave1.py::test_div_103_importing_with_a_replaced_sys_module_is_an_import_error" },
+]

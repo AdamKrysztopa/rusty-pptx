@@ -1,0 +1,544 @@
+# Recipe corpus: well-known python-pptx workarounds that reach past the public API.
+# scripts/gen_contracts.py resolves every member against public.json / oxml.json / lxml
+# and writes contracts/recipes.json; its "allowlist" (recipe members plus the private
+# members behave steps touch) is the extra surface rusty_pptx must expose (D13, T14).
+#
+# source: "fetched"   snippet copied verbatim from `url` on 2026-11-19 (Stack Overflow
+#                     bodies through api.stackexchange.com, CC BY-SA as noted)
+#         "upstream"  snippet copied verbatim from the python-pptx 1.0.2 sdist file in `url`
+#         "recalled"  snippet written from memory; `url` is the thread the recipe is
+#                     known from. Every recalled recipe must carry a check.
+# member.ref: public.json or oxml.json row id (a generated xmlchemy member resolves to
+# its declaring row), "lxml.etree._Element.<name>", or "python:<callable>".
+# absent = true: the recipe uses a member python-pptx 1.0.2 no longer has.
+# check_setup / check_assert: tests/test_recipes.py runs setup, the snippet (doctest
+# prompts stripped), then the assertion, against python-pptx 1.0.2 in a scratch cwd.
+# check_raises = "<builtin exception>: <regex>" is what the snippet must raise instead.
+
+[[recipe]]
+id = "delete_slide"
+title = "Delete slides by dropping their relationship and sldId entry"
+url = "https://github.com/scanny/python-pptx/issues/67"
+source = "fetched"
+owner = "T29"
+snippet = '''
+for i in range(118,22,-1) :
+   rId = prs.slides._sldIdLst[i].rId
+   prs.part.drop_rel(rId)
+   del prs.slides._sldIdLst[i]
+'''
+check_setup = '''
+prs = Presentation()
+for _ in range(119):
+    prs.slides.add_slide(prs.slide_layouts[6])
+'''
+check_assert = '''
+assert len(prs.slides) == 23
+buffer = io.BytesIO()
+prs.save(buffer)
+assert len(Presentation(buffer).slides) == 23
+'''
+member = [
+    { expr = "prs.slides", ref = "pptx.presentation.Presentation.slides" },
+    { expr = "prs.slides._sldIdLst", ref = "pptx.slide.Slides._sldIdLst" },
+    { expr = "_sldIdLst[i]", ref = "lxml.etree._Element.__getitem__" },
+    { expr = "sldId.rId", ref = "pptx.oxml.presentation.CT_SlideId.rId" },
+    { expr = "prs.part", ref = "pptx.shared.PartElementProxy.part" },
+    { expr = "part.drop_rel(rId)", ref = "pptx.opc.package.XmlPart.drop_rel" },
+    { expr = "del _sldIdLst[i]", ref = "lxml.etree._Element.__delitem__" },
+]
+
+[[recipe]]
+id = "reorder_slide"
+title = "Move a slide by moving its sldId element"
+url = "https://github.com/scanny/python-pptx/issues/68"
+source = "fetched"
+owner = "T29"
+snippet = '''
+def move_slide(self, presentation, old_index, new_index):
+        xml_slides = presentation.slides._sldIdLst  # pylint: disable=W0212
+        slides = list(xml_slides)
+        xml_slides.remove(slides[old_index])
+        xml_slides.insert(new_index, slides[old_index])
+'''
+check_setup = '''
+prs = Presentation(corpus("sld-slides.pptx"))
+before = [s.slide_id for s in prs.slides]
+'''
+check_assert = '''
+move_slide(None, prs, 0, 2)
+assert [s.slide_id for s in prs.slides] == before[1:3] + before[:1] + before[3:]
+'''
+member = [
+    { expr = "presentation.slides._sldIdLst", ref = "pptx.slide.Slides._sldIdLst" },
+    { expr = "list(xml_slides)", ref = "lxml.etree._Element.__iter__" },
+    { expr = "xml_slides.remove(...)", ref = "lxml.etree._Element.remove" },
+    { expr = "xml_slides.insert(...)", ref = "lxml.etree._Element.insert" },
+]
+
+[[recipe]]
+id = "duplicate_slide"
+title = "Duplicate a slide: deep-copy shape elements and re-create relationships"
+url = "https://github.com/scanny/python-pptx/issues/132"
+source = "fetched"
+owner = "T29"
+snippet = '''
+def duplicate_slide(pres, index):
+    template = pres.slides[index]
+    blank_slide_layout = pres.slide_layouts[6]
+    copied_slide = pres.slides.add_slide(blank_slide_layout)
+    for shp in template.shapes:
+        el = shp.element
+        newel = copy.deepcopy(el)
+        copied_slide.shapes._spTree.insert_element_before(newel, 'p:extLst')
+    for key, value in six.iteritems(template.part.rels):
+        if not "notesSlide" in value.reltype:
+            copied_slide.part.rels.add_relationship(value.reltype, value._target, value.rId)
+    return copied_slide
+'''
+check_setup = '''
+six = types.SimpleNamespace(iteritems=lambda mapping: mapping.items())
+prs = Presentation(corpus("ph-populated-placeholders.pptx"))
+'''
+check_assert = '''
+duplicate_slide(prs, 0)
+'''
+check_raises = "AttributeError: add_relationship"
+member = [
+    { expr = "pres.slides[index]", ref = "pptx.slide.Slides.__getitem__" },
+    { expr = "pres.slide_layouts", ref = "pptx.presentation.Presentation.slide_layouts" },
+    { expr = "pres.slides.add_slide", ref = "pptx.slide.Slides.add_slide" },
+    { expr = "template.shapes", ref = "pptx.slide.Slide.shapes" },
+    { expr = "shp.element", ref = "pptx.shapes.base.BaseShape.element" },
+    { expr = "copy.deepcopy(el)", ref = "lxml.etree._Element.__deepcopy__" },
+    { expr = "shapes._spTree", ref = "pptx.shapes.shapetree._BaseShapes._spTree" },
+    { expr = "_spTree.insert_element_before", ref = "pptx.oxml.xmlchemy.BaseOxmlElement.insert_element_before" },
+    { expr = "template.part", ref = "pptx.shared.PartElementProxy.part" },
+    { expr = "part.rels", ref = "pptx.opc.package.Part.rels" },
+    { expr = "six.iteritems(rels)", ref = "pptx.opc.package._Relationships.__iter__" },
+    { expr = "value.reltype", ref = "pptx.opc.package._Relationship.reltype" },
+    { expr = "value._target", ref = "pptx.opc.package._Relationship._target" },
+    { expr = "value.rId", ref = "pptx.opc.package._Relationship.rId" },
+    { expr = "rels.add_relationship", ref = "pptx.opc.package._Relationships.add_relationship", absent = true },
+]
+
+[[recipe]]
+id = "duplicate_slide_1_0"
+title = "Re-create a slide's relationships with the 1.0 relationship API"
+url = "https://github.com/scanny/python-pptx/issues/132"
+source = "recalled"
+owner = "T29"
+snippet = '''
+for rel in template.part.rels.values():
+    if "notesSlide" not in rel.reltype:
+        copied_slide.part.rels.get_or_add(rel.reltype, rel._target)
+'''
+check_setup = '''
+prs = Presentation(corpus("test-image-jpg-mime.pptx"))
+template = prs.slides[0]
+copied_slide = prs.slides.add_slide(prs.slide_layouts[6])
+'''
+check_assert = '''
+wanted = {(r.reltype, r._target) for r in template.part.rels.values()
+          if "notesSlide" not in r.reltype}
+have = {(r.reltype, r._target) for r in copied_slide.part.rels.values()}
+assert wanted <= have
+prs.save(io.BytesIO())
+'''
+member = [
+    { expr = "rels.values()", ref = "pptx.opc.package._Relationships.__getitem__" },
+    { expr = "rel._target", ref = "pptx.opc.package._Relationship._target" },
+    { expr = "rels.get_or_add", ref = "pptx.opc.package._Relationships.get_or_add" },
+]
+
+[[recipe]]
+id = "shape_z_order"
+title = "Change a shape's z-order by moving its element in the shape tree"
+url = "https://github.com/scanny/python-pptx/issues/49"
+source = "fetched"
+owner = "T17"
+snippet = '''
+slide.shapes._spTree.remove(picture._element)
+slide.shapes._spTree.insert(2, picture._element)  # use the number that does the appropriate job
+
+cursor_sp = shapes[0]._element
+cursor_sp.addprevious(pic._element)
+'''
+check_setup = '''
+prs = Presentation(corpus("shp-shapes.pptx"))
+slide = prs.slides[0]
+picture = pic = slide.shapes.add_picture(fixture("python-icon.jpeg"), 0, 0)
+shapes = slide.shapes
+'''
+check_assert = '''
+assert slide.shapes[0].shape_id == picture.shape_id
+'''
+member = [
+    { expr = "slide.shapes._spTree", ref = "pptx.shapes.shapetree._BaseShapes._spTree" },
+    { expr = "picture._element", ref = "pptx.shapes.base.BaseShape._element" },
+    { expr = "_spTree.remove", ref = "lxml.etree._Element.remove" },
+    { expr = "_spTree.insert", ref = "lxml.etree._Element.insert" },
+    { expr = "cursor_sp.addprevious", ref = "lxml.etree._Element.addprevious" },
+]
+
+[[recipe]]
+id = "delete_shape"
+title = "Delete a shape by removing its element from its parent (scanny, CC BY-SA 3.0)"
+url = "https://stackoverflow.com/a/39608066"
+source = "fetched"
+owner = "T17"
+snippet = '''
+textbox = shapes[textbox_idx]
+sp = textbox.element
+sp.getparent().remove(sp)
+'''
+check_setup = '''
+prs = Presentation(corpus("shp-shapes.pptx"))
+shapes = prs.slides[0].shapes
+before = len(shapes)
+textbox_idx = 0
+'''
+check_assert = '''
+assert len(shapes) == before - 1
+'''
+member = [
+    { expr = "shapes[textbox_idx]", ref = "pptx.shapes.shapetree._BaseShapes.__getitem__" },
+    { expr = "textbox.element", ref = "pptx.shapes.base.BaseShape.element" },
+    { expr = "sp.getparent()", ref = "lxml.etree._Element.getparent" },
+    { expr = "parent.remove(sp)", ref = "lxml.etree._Element.remove" },
+]
+
+[[recipe]]
+id = "delete_autoshape_sp"
+title = "Delete an autoshape through its private sp element (scanny, CC BY-SA 4.0)"
+url = "https://stackoverflow.com/a/64703085"
+source = "fetched"
+owner = "T17"
+snippet = '''
+sp = shape._sp             # --- get reference to XML element for shape ---
+sp.getparent().remove(sp)  # --- remove that shape element from its tree ---
+'''
+check_setup = '''
+prs = Presentation()
+slide = prs.slides.add_slide(prs.slide_layouts[6])
+shape = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, 100, 100)
+'''
+check_assert = '''
+assert len(slide.shapes) == 0
+'''
+member = [
+    { expr = "shape._sp", ref = "pptx.shapes.autoshape.Shape._sp" },
+    { expr = "sp.getparent()", ref = "lxml.etree._Element.getparent" },
+    { expr = "parent.remove(sp)", ref = "lxml.etree._Element.remove" },
+]
+
+[[recipe]]
+id = "cell_border"
+title = "Table cell borders through get_or_add_tcPr and raw a:lnX children (CC BY-SA 3.0)"
+url = "https://stackoverflow.com/a/48295481"
+source = "fetched"
+owner = "T23"
+snippet = '''
+from pptx.oxml.xmlchemy import OxmlElement
+
+def SubElement(parent, tagname, **kwargs):
+        element = OxmlElement(tagname)
+        element.attrib.update(kwargs)
+        parent.append(element)
+        return element
+
+def _set_cell_border(cell, border_color="000000", border_width='12700'):
+    tc = cell._tc
+    tcPr = tc.get_or_add_tcPr()
+    for lines in ['a:lnL','a:lnR','a:lnT','a:lnB']:
+        ln = SubElement(tcPr, lines, w=border_width, cap='flat', cmpd='sng', algn='ctr')
+        solidFill = SubElement(ln, 'a:solidFill')
+        srgbClr = SubElement(solidFill, 'a:srgbClr', val=border_color)
+        prstDash = SubElement(ln, 'a:prstDash', val='solid')
+        round_ = SubElement(ln, 'a:round')
+        headEnd = SubElement(ln, 'a:headEnd', type='none', w='med', len='med')
+        tailEnd = SubElement(ln, 'a:tailEnd', type='none', w='med', len='med')
+'''
+check_setup = '''
+prs = Presentation(corpus("tbl-cell.pptx"))
+table = next(s for s in prs.slides[0].shapes if s.has_table).table
+'''
+check_assert = '''
+cell = table.cell(0, 0)
+_set_cell_border(cell, "FF0000")
+assert cell._tc.tcPr.xpath("./a:lnL/a:solidFill/a:srgbClr/@val") == ["FF0000"]
+'''
+member = [
+    { expr = "OxmlElement(tagname)", ref = "pptx.oxml.xmlchemy.OxmlElement" },
+    { expr = "element.attrib.update", ref = "lxml.etree._Element.attrib" },
+    { expr = "parent.append", ref = "lxml.etree._Element.append" },
+    { expr = "cell._tc", ref = "pptx.table._Cell._tc" },
+    { expr = "tc.get_or_add_tcPr()", ref = "pptx.oxml.table.CT_TableCell.get_or_add_tcPr" },
+]
+
+[[recipe]]
+id = "cell_border_read"
+title = "Read a cell border colour with xpath on a:tcPr (CC BY-SA 4.0)"
+url = "https://stackoverflow.com/a/67249492"
+source = "fetched"
+owner = "T23"
+snippet = '''
+# Iterate over the rows of the table
+for i, row in enumerate(table.rows):
+    # Iterate over the cells of the row
+    for j, cell in enumerate(row.cells):
+        # Get the table cell properties (tcPr) from the table cell (tc)
+        tcPr = cell._tc.get_or_add_tcPr()
+        # Use XPath to find the color
+        result = tcPr.xpath("./a:lnL/a:solidFill/a:srgbClr/@val")
+        # results is a list
+        # Get the first element if it exists
+        left_line_color = result[0] if result else None
+        print(f"Left line color of cell ({i}, {j}): {left_line_color}")
+'''
+check_setup = '''
+prs = Presentation()
+slide = prs.slides.add_slide(prs.slide_layouts[6])
+table = slide.shapes.add_table(1, 1, 0, 0, 100, 100).table
+lnL = OxmlElement("a:lnL")
+lnL.append(OxmlElement("a:solidFill"))
+lnL[0].append(OxmlElement("a:srgbClr"))
+lnL[0][0].set("val", "FF0000")
+table.cell(0, 0)._tc.get_or_add_tcPr().append(lnL)
+'''
+check_assert = '''
+assert left_line_color == "FF0000"
+'''
+member = [
+    { expr = "table.rows", ref = "pptx.table.Table.rows" },
+    { expr = "row.cells", ref = "pptx.table._Row.cells" },
+    { expr = "cell._tc", ref = "pptx.table._Cell._tc" },
+    { expr = "tc.get_or_add_tcPr()", ref = "pptx.oxml.table.CT_TableCell.get_or_add_tcPr" },
+    { expr = "tcPr.xpath(...)", ref = "pptx.oxml.xmlchemy.BaseOxmlElement.xpath" },
+]
+
+[[recipe]]
+id = "cell_text_rotation"
+title = "Rotate cell text by setting an attribute on a:tcPr (CC BY-SA 4.0)"
+url = "https://stackoverflow.com/a/54860579"
+source = "fetched"
+owner = "T23"
+snippet = '''
+the_cell = temp_table.cell(i,j)# get the cell instance object
+tcpr = the_cell._tc.get_or_add_tcPr()
+tcpr.set('vert','vert270')# setting 'vert' parameter to 'vert270'
+prs.save('test.pptx')
+'''
+check_setup = '''
+prs = Presentation(corpus("tbl-cell.pptx"))
+temp_table = next(s for s in prs.slides[0].shapes if s.has_table).table
+i, j = 0, 0
+'''
+check_assert = '''
+reopened = Presentation("test.pptx")
+cell = next(s for s in reopened.slides[0].shapes if s.has_table).table.cell(0, 0)
+assert cell._tc.tcPr.get("vert") == "vert270"
+'''
+member = [
+    { expr = "temp_table.cell(i,j)", ref = "pptx.table.Table.cell" },
+    { expr = "the_cell._tc", ref = "pptx.table._Cell._tc" },
+    { expr = "get_or_add_tcPr()", ref = "pptx.oxml.table.CT_TableCell.get_or_add_tcPr" },
+    { expr = "tcpr.set", ref = "lxml.etree._Element.set" },
+]
+
+[[recipe]]
+id = "cell_fill_xml"
+title = "Table cell solid fill set directly on a:tcPr"
+url = "https://stackoverflow.com/questions/65072027/python-pptx-table-cell-fill-and-border-colors"
+source = "recalled"
+owner = "T23"
+snippet = '''
+tcPr = cell._tc.get_or_add_tcPr()
+solidFill = tcPr.get_or_change_to_solidFill()
+srgbClr = solidFill.get_or_change_to_srgbClr()
+srgbClr.set("val", "FF0000")
+'''
+check_setup = '''
+prs = Presentation(corpus("tbl-cell.pptx"))
+cell = next(s for s in prs.slides[0].shapes if s.has_table).table.cell(0, 0)
+'''
+check_assert = '''
+assert str(cell.fill.fore_color.rgb) == "FF0000"
+'''
+member = [
+    { expr = "cell._tc", ref = "pptx.table._Cell._tc" },
+    { expr = "tc.get_or_add_tcPr()", ref = "pptx.oxml.table.CT_TableCell.get_or_add_tcPr" },
+    { expr = "tcPr.get_or_change_to_solidFill()", ref = "pptx.oxml.table.CT_TableCellProperties.get_or_change_to_solidFill" },
+    { expr = "solidFill.get_or_change_to_srgbClr()", ref = "pptx.oxml.dml.fill.CT_SolidColorFillProperties.get_or_change_to_srgbClr" },
+    { expr = "srgbClr.set", ref = "lxml.etree._Element.set" },
+]
+
+[[recipe]]
+id = "fill_transparency"
+title = "Shape fill transparency by adding a:alpha under the fill colour (CC BY-SA 4.0)"
+url = "https://stackoverflow.com/a/57258217"
+source = "fetched"
+owner = "T18"
+snippet = '''
+from pptx import Presentation
+from pptx.oxml.xmlchemy import OxmlElement
+from pptx.util import Cm
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.dml.color import RGBColor
+
+def SubElement(parent, tagname, **kwargs):
+        element = OxmlElement(tagname)
+        element.attrib.update(kwargs)
+        parent.append(element)
+        return element
+
+def _set_shape_transparency(shape, alpha):
+    """ Set the transparency (alpha) of a shape"""
+    ts = shape.fill._xPr.solidFill
+    sF = ts.get_or_change_to_srgbClr()
+    sE = SubElement(sF, 'a:alpha', val=str(alpha))
+
+## Create presentation
+prs = Presentation()
+## Add a slide (empty slide layout)
+slide = prs.slides.add_slide(prs.slide_layouts[6])
+##Add a blue box to the slide
+blueBox = slide.shapes.add_shape(autoshape_type_id=MSO_SHAPE.RECTANGLE,
+                         left=Cm(0),
+                         top=Cm(0),
+                         height=Cm(10),
+                         width=Cm(20))
+## Make the box blue
+blueBoxFill = blueBox.fill
+blueBoxFill.solid()
+blueBoxFillColour = blueBoxFill.fore_color
+blueBoxFillColour.rgb = RGBColor(0,176,240)
+## Set the transparency of the blue box to 56%
+_set_shape_transparency(blueBox,44000)
+## Save the presentation
+prs.save(your_path)
+'''
+check_setup = '''
+your_path = io.BytesIO()
+'''
+check_assert = '''
+assert blueBox.fill._xPr.solidFill.srgbClr.xpath("./a:alpha/@val") == ["44000"]
+'''
+member = [
+    { expr = "slide.shapes.add_shape", ref = "pptx.shapes.shapetree._BaseGroupShapes.add_shape" },
+    { expr = "blueBox.fill", ref = "pptx.shapes.autoshape.Shape.fill" },
+    { expr = "fill.solid()", ref = "pptx.dml.fill.FillFormat.solid" },
+    { expr = "fill.fore_color", ref = "pptx.dml.fill.FillFormat.fore_color" },
+    { expr = "fore_color.rgb", ref = "pptx.dml.color.ColorFormat.rgb" },
+    { expr = "shape.fill._xPr", ref = "pptx.dml.fill.FillFormat._xPr" },
+    { expr = "_xPr.solidFill", ref = "pptx.oxml.shapes.shared.CT_ShapeProperties.solidFill" },
+    { expr = "ts.get_or_change_to_srgbClr()", ref = "pptx.oxml.dml.fill.CT_SolidColorFillProperties.get_or_change_to_srgbClr" },
+    { expr = "OxmlElement(tagname)", ref = "pptx.oxml.xmlchemy.OxmlElement" },
+    { expr = "element.attrib.update", ref = "lxml.etree._Element.attrib" },
+    { expr = "parent.append", ref = "lxml.etree._Element.append" },
+]
+
+[[recipe]]
+id = "run_hyperlink"
+title = "Hyperlink on a text run"
+url = "https://python-pptx.readthedocs.io/en/latest/user/text.html"
+source = "fetched"
+owner = "T21"
+snippet = '''
+run.hyperlink.address = 'https://github.com/scanny/python-pptx'
+'''
+check_setup = '''
+prs = Presentation()
+slide = prs.slides.add_slide(prs.slide_layouts[6])
+run = slide.shapes.add_textbox(0, 0, 100, 100).text_frame.paragraphs[0].add_run()
+'''
+check_assert = '''
+assert run.hyperlink.address == "https://github.com/scanny/python-pptx"
+'''
+member = [
+    { expr = "run.hyperlink", ref = "pptx.text.text._Run.hyperlink" },
+    { expr = "hyperlink.address", ref = "pptx.text.text._Hyperlink.address" },
+]
+
+[[recipe]]
+id = "shape_hyperlink"
+title = "Hyperlink on a shape click action"
+url = "features/steps/action.py:56-59 (python-pptx 1.0.2 sdist)"
+source = "upstream"
+owner = "T29"
+snippet = '''
+@when("I assign {value} to click_action.hyperlink.address")
+def when_I_assign_value_to_click_action_hyperlink_address(context, value):
+    value = None if value == "None" else value
+    context.click_action.hyperlink.address = value
+'''
+check_setup = '''
+when = lambda pattern: (lambda function: function)
+prs = Presentation(corpus("act-props.pptm"))
+context = types.SimpleNamespace(click_action=prs.slides[2].shapes[0].click_action)
+'''
+check_assert = '''
+when_I_assign_value_to_click_action_hyperlink_address(context, "https://example.com/")
+assert context.click_action.hyperlink.address == "https://example.com/"
+'''
+member = [
+    { expr = "shape.click_action", ref = "pptx.shapes.base.BaseShape.click_action" },
+    { expr = "click_action.hyperlink", ref = "pptx.action.ActionSetting.hyperlink" },
+    { expr = "hyperlink.address", ref = "pptx.action.Hyperlink.address" },
+]
+
+[[recipe]]
+id = "notes_text"
+title = "Write speaker notes"
+url = "https://python-pptx.readthedocs.io/en/latest/user/notes.html"
+source = "fetched"
+owner = "T29"
+snippet = '''
+>>> notes_slide = slide.notes_slide
+>>> text_frame = notes_slide.notes_text_frame
+>>> text_frame.text = 'foobar'
+'''
+check_setup = '''
+prs = Presentation(corpus("sld-slide.pptx"))
+slide = prs.slides[0]
+'''
+check_assert = '''
+assert slide.notes_slide.notes_text_frame.text == "foobar"
+'''
+member = [
+    { expr = "slide.notes_slide", ref = "pptx.slide.Slide.notes_slide" },
+    { expr = "notes_slide.notes_text_frame", ref = "pptx.slide.NotesSlide.notes_text_frame" },
+    { expr = "text_frame.text", ref = "pptx.text.text.TextFrame.text" },
+]
+
+# Private members the upstream behave steps touch (features/steps/*.py). Generation
+# fails when the steps reach a private name not listed here.
+[[behave_member]]
+ref = "pptx.chart.chart.Chart._workbook"
+
+[[behave_member]]
+ref = "pptx.text.text._Run._r"
+
+[[behave_member]]
+ref = "pptx.text.text.Font._rPr"
+
+[[behave_member]]
+ref = "pptx.opc.package.Part._rels"
+
+[[behave_member]]
+ref = "pptx.shapes.freeform.FreeformBuilder._start_x"
+
+[[behave_member]]
+ref = "pptx.shapes.freeform.FreeformBuilder._start_y"
+
+[[behave_member]]
+ref = "pptx.shapes.freeform.FreeformBuilder._x_scale"
+
+[[behave_member]]
+ref = "pptx.shapes.freeform.FreeformBuilder._y_scale"
+
+[[behave_member]]
+ref = "pptx.shapes.base.BaseShape._element"
+
+[[behave_member]]
+ref = "pptx.oxml.xmlchemy.BaseOxmlElement.xml"

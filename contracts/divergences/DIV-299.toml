@@ -1,0 +1,11 @@
+id = "DIV-299"
+title = "re-entrant package reload exposes an uninitialized eager part"
+input_class = "synthetic"
+owner_task = "T30f"
+approval = "pending"
+due = "T35"
+delta = "In the linked test, a finalizer on the outgoing office-document relationship walks the package as it reloads. python-pptx 1.0.2 has no reachable theme during that walk and returns the constructed custom theme after reload. rusty_pptx exposes a theme wrapper without the constructor's marker during the finalizer and continues to return that wrapper without the marker after reload."
+scope = "A private OpcPackage._load call on an already loaded package that registers a custom theme part and traverses the relationship graph from a finalizer on the outgoing relationship."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_divergences.py::test_div_299_reload_exposes_eager_part_before_registration" },
+]

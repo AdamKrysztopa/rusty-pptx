@@ -1,0 +1,11 @@
+id = "DIV-071"
+title = "assigning an element's tag"
+input_class = "supported"
+owner_task = "T14"
+approval = [{ note = "approved", owner = "owner", date = "2026-12-02" }]
+delta = "After `el.tag` changes on a registered element, `type(el)` and the class name in `repr(el)` still identify the original class in both implementations, and the members xmlchemy generates for that class keep answering on the wrapper, also for a method bound before the change. The conversion of an attribute value assigned through a member, and the members that rusty_pptx's engine runs for a hand-written member (`has_custom_geometry`, `prst`, a `get_or_add_*` method), follow the class of the current tag in rusty_pptx and the original class in python-pptx; a renamed element can therefore answer `AttributeError` where python-pptx answers. A hand-written descriptor reached by `super(Class, el)` still dispatches its native operation by the current tag. A new wrapper uses the class for the new tag in both implementations (`CT_Connector` for `p:cxnSp`). When `el.tag` is assigned an instance of a `str` or `bytes` subclass, reading `el.tag` returns the assigned object in python-pptx and an equal plain `str` or `bytes`, respectively, in rusty_pptx."
+scope = "Code that renames a registered element and then calls a hand-written member, including through `super()`, sets an attribute whose conversion differs between the two classes, or assigns a `str` or `bytes` subclass instance to `element.tag` and checks the type or identity of the value it reads back. The python-pptx API never assigns `element.tag`."
+status_note = "Accepted for the first release. After a registered element is renamed, hand-written methods and attribute conversion use the current tag. Assigned str and bytes subclasses are read back as plain values."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_t14_divergences.py::test_div_071_a_renamed_element_answers_as_the_class_of_its_new_tag" },
+]

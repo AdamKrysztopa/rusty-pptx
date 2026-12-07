@@ -1,0 +1,10 @@
+id = "DIV-323"
+title = "Namespace reconciliation at a split UTF-8 prefix boundary"
+input_class = "synthetic"
+owner_task = "T14"
+approval = "pending"
+due = "T35"
+delta = "A direct libxml2 2.14.6 tree-copy probe recorded by the T30b XML review used the namespace prefix abc followed by ten é characters. When generating a replacement prefix, libxml2 retained twenty bytes from the base, ending in 0xC3. The Rust XML model keeps a valid UTF-8 string and rounds the base down to nineteen bytes."
+scope = "Prefix reconciliation when the twenty-byte base limit falls inside a UTF-8 code point. Evidence for the reference is from the direct libxml2 API."
+refs = []
+pending_test = "pending (owner T14) Public lxml reproduction of the direct libxml2 tree-copy result."

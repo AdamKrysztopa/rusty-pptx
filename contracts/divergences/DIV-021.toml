@@ -1,0 +1,10 @@
+id = "DIV-021"
+title = "XPath variables"
+input_class = "supported"
+owner_task = "T11"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+delta = "rusty_pptx evaluates XPath 1.0 itself by porting libxml2 2.14 and otherwise matches lxml's results and error messages. lxml binds `$variables` from keyword arguments to `xpath()`. rusty_pptx cannot bind a variable, so every reference raises \"Undefined variable\", as lxml does when no value is passed. python-pptx's `BaseOxmlElement.xpath(xpath_str)` takes no variables, so variable binding is unreachable through the upstream API."
+scope = "Code that passes variables to `xpath()`."
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_xpath_differential.py::test_divergence_variables_cannot_be_bound" },
+]

@@ -1,0 +1,11 @@
+id = "DIV-298"
+title = "CPython 3.12 placeholder inheritance C-recursion boundary"
+input_class = "synthetic"
+owner_task = "T20c"
+approval = "pending"
+due = "T35"
+delta = "On CPython 3.12.16 on macOS arm64 at recursion limit 100000, rusty_pptx raises RecursionError for the measured 4993-, 4994- and 4995-link placeholder chains. python-pptx 1.0.2 returns None in those three cases. At 4992 links both return None, and at 4996 links both raise RecursionError."
+scope = "The linked synthetic chain of XML-backed shapes without explicit dimensions, on CPython 3.12.16 on macOS arm64 at recursion limit 100000."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_recursion_py312.py::test_div_298_placeholder_c_recursion_boundary" },
+]

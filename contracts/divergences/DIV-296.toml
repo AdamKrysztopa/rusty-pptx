@@ -1,0 +1,11 @@
+id = "DIV-296"
+title = "Table cell generator frame exposes its guarded source before CPython 3.12"
+input_class = "synthetic"
+owner_task = "T30b"
+approval = "pending"
+due = "T35"
+delta = "On CPython 3.9.25, 3.10.22 and 3.11.18 on macOS arm64, Table.iter_cells() returns a Python generator in both libraries. Its frame local .0 is a generator in python-pptx 1.0.2 and a _GuardedTableSource in rusty_pptx. The native source enters the stack guard before stepping the underlying iterator. On CPython 3.12.16 and 3.13.18, both sources are generators. In the one-cell fixture on all five interpreters, both frames expose the table as self before and after the first yield, and expose the underlying cell element as tc after the first yield."
+scope = "Code inspecting Table.iter_cells().gi_frame.f_locals['.0'] on CPython 3.9 through 3.11. The stack guard's separate deep-chain outcome on CPython 3.9 is recorded in DIV-282."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_ck29_table_generator.py::test_table_iter_cells_frame_source" },
+]

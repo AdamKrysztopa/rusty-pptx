@@ -1,0 +1,1299 @@
+{
+ "allowlist": [
+  {
+   "kind": "lxml",
+   "owner": "T14",
+   "ref": "lxml.etree._Element.__deepcopy__",
+   "row": null,
+   "used_by": [
+    "recipe:duplicate_slide"
+   ]
+  },
+  {
+   "kind": "lxml",
+   "owner": "T14",
+   "ref": "lxml.etree._Element.__delitem__",
+   "row": null,
+   "used_by": [
+    "recipe:delete_slide"
+   ]
+  },
+  {
+   "kind": "lxml",
+   "owner": "T14",
+   "ref": "lxml.etree._Element.__getitem__",
+   "row": null,
+   "used_by": [
+    "recipe:delete_slide"
+   ]
+  },
+  {
+   "kind": "lxml",
+   "owner": "T14",
+   "ref": "lxml.etree._Element.__iter__",
+   "row": null,
+   "used_by": [
+    "recipe:reorder_slide"
+   ]
+  },
+  {
+   "kind": "lxml",
+   "owner": "T14",
+   "ref": "lxml.etree._Element.addprevious",
+   "row": null,
+   "used_by": [
+    "recipe:shape_z_order"
+   ]
+  },
+  {
+   "kind": "lxml",
+   "owner": "T14",
+   "ref": "lxml.etree._Element.append",
+   "row": null,
+   "used_by": [
+    "recipe:cell_border",
+    "recipe:fill_transparency"
+   ]
+  },
+  {
+   "kind": "lxml",
+   "owner": "T14",
+   "ref": "lxml.etree._Element.attrib",
+   "row": null,
+   "used_by": [
+    "recipe:cell_border",
+    "recipe:fill_transparency"
+   ]
+  },
+  {
+   "kind": "lxml",
+   "owner": "T14",
+   "ref": "lxml.etree._Element.getparent",
+   "row": null,
+   "used_by": [
+    "recipe:delete_shape",
+    "recipe:delete_autoshape_sp"
+   ]
+  },
+  {
+   "kind": "lxml",
+   "owner": "T14",
+   "ref": "lxml.etree._Element.insert",
+   "row": null,
+   "used_by": [
+    "recipe:reorder_slide",
+    "recipe:shape_z_order"
+   ]
+  },
+  {
+   "kind": "lxml",
+   "owner": "T14",
+   "ref": "lxml.etree._Element.remove",
+   "row": null,
+   "used_by": [
+    "recipe:reorder_slide",
+    "recipe:shape_z_order",
+    "recipe:delete_shape",
+    "recipe:delete_autoshape_sp"
+   ]
+  },
+  {
+   "kind": "lxml",
+   "owner": "T14",
+   "ref": "lxml.etree._Element.set",
+   "row": null,
+   "used_by": [
+    "recipe:cell_text_rotation",
+    "recipe:cell_fill_xml"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T29",
+   "ref": "pptx.action.ActionSetting.hyperlink",
+   "row": "pptx.action.ActionSetting.hyperlink",
+   "used_by": [
+    "recipe:shape_hyperlink"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T29",
+   "ref": "pptx.action.Hyperlink.address",
+   "row": "pptx.action.Hyperlink.address",
+   "used_by": [
+    "recipe:shape_hyperlink"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T28",
+   "ref": "pptx.chart.chart.Chart._workbook",
+   "row": "pptx.chart.chart.Chart._workbook",
+   "used_by": [
+    "behave:features/steps/chart.py:55",
+    "behave:features/steps/chart.py:372",
+    "behave:features/steps/chart.py:379"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T18",
+   "ref": "pptx.dml.color.ColorFormat.rgb",
+   "row": "pptx.dml.color.ColorFormat.rgb",
+   "used_by": [
+    "recipe:fill_transparency"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T18",
+   "ref": "pptx.dml.fill.FillFormat._xPr",
+   "row": "pptx.dml.fill.FillFormat._xPr",
+   "used_by": [
+    "recipe:fill_transparency"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T18",
+   "ref": "pptx.dml.fill.FillFormat.fore_color",
+   "row": "pptx.dml.fill.FillFormat.fore_color",
+   "used_by": [
+    "recipe:fill_transparency"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T18",
+   "ref": "pptx.dml.fill.FillFormat.solid",
+   "row": "pptx.dml.fill.FillFormat.solid",
+   "used_by": [
+    "recipe:fill_transparency"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T14",
+   "ref": "pptx.opc.package.Part._rels",
+   "row": "pptx.opc.package.Part._rels",
+   "used_by": [
+    "behave:features/steps/presentation.py:189"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T14",
+   "ref": "pptx.opc.package.Part.rels",
+   "row": "pptx.opc.package.Part.rels",
+   "used_by": [
+    "recipe:duplicate_slide"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T14",
+   "ref": "pptx.opc.package.XmlPart.drop_rel",
+   "row": "pptx.opc.package.XmlPart.drop_rel",
+   "used_by": [
+    "recipe:delete_slide"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T14",
+   "ref": "pptx.opc.package._Relationship._target",
+   "row": "pptx.opc.package._Relationship._target",
+   "used_by": [
+    "recipe:duplicate_slide",
+    "recipe:duplicate_slide_1_0"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T14",
+   "ref": "pptx.opc.package._Relationship.rId",
+   "row": "pptx.opc.package._Relationship.rId",
+   "used_by": [
+    "recipe:duplicate_slide"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T14",
+   "ref": "pptx.opc.package._Relationship.reltype",
+   "row": "pptx.opc.package._Relationship.reltype",
+   "used_by": [
+    "recipe:duplicate_slide"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T14",
+   "ref": "pptx.opc.package._Relationships.__getitem__",
+   "row": "pptx.opc.package._Relationships.__getitem__",
+   "used_by": [
+    "recipe:duplicate_slide_1_0"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T14",
+   "ref": "pptx.opc.package._Relationships.__iter__",
+   "row": "pptx.opc.package._Relationships.__iter__",
+   "used_by": [
+    "recipe:duplicate_slide"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T14",
+   "ref": "pptx.opc.package._Relationships.get_or_add",
+   "row": "pptx.opc.package._Relationships.get_or_add",
+   "used_by": [
+    "recipe:duplicate_slide_1_0"
+   ]
+  },
+  {
+   "kind": "oxml-generated",
+   "owner": "T14",
+   "ref": "pptx.oxml.dml.fill.CT_SolidColorFillProperties.get_or_change_to_srgbClr",
+   "row": "pptx.oxml.dml.fill.CT_SolidColorFillProperties.eg_colorChoice",
+   "used_by": [
+    "recipe:cell_fill_xml",
+    "recipe:fill_transparency"
+   ]
+  },
+  {
+   "kind": "oxml",
+   "owner": "T14",
+   "ref": "pptx.oxml.presentation.CT_SlideId.rId",
+   "row": "pptx.oxml.presentation.CT_SlideId.rId",
+   "used_by": [
+    "recipe:delete_slide"
+   ]
+  },
+  {
+   "kind": "oxml-generated",
+   "owner": "T14",
+   "ref": "pptx.oxml.shapes.shared.CT_ShapeProperties.solidFill",
+   "row": "pptx.oxml.shapes.shared.CT_ShapeProperties.eg_fillProperties",
+   "used_by": [
+    "recipe:fill_transparency"
+   ]
+  },
+  {
+   "kind": "oxml-generated",
+   "owner": "T14",
+   "ref": "pptx.oxml.table.CT_TableCell.get_or_add_tcPr",
+   "row": "pptx.oxml.table.CT_TableCell.tcPr",
+   "used_by": [
+    "recipe:cell_border",
+    "recipe:cell_border_read",
+    "recipe:cell_text_rotation",
+    "recipe:cell_fill_xml"
+   ]
+  },
+  {
+   "kind": "oxml-generated",
+   "owner": "T14",
+   "ref": "pptx.oxml.table.CT_TableCellProperties.get_or_change_to_solidFill",
+   "row": "pptx.oxml.table.CT_TableCellProperties.eg_fillProperties",
+   "used_by": [
+    "recipe:cell_fill_xml"
+   ]
+  },
+  {
+   "kind": "oxml",
+   "owner": "T14",
+   "ref": "pptx.oxml.xmlchemy.BaseOxmlElement.insert_element_before",
+   "row": "pptx.oxml.xmlchemy.BaseOxmlElement.insert_element_before",
+   "used_by": [
+    "recipe:duplicate_slide"
+   ]
+  },
+  {
+   "kind": "oxml",
+   "owner": "T14",
+   "ref": "pptx.oxml.xmlchemy.BaseOxmlElement.xml",
+   "row": "pptx.oxml.xmlchemy.BaseOxmlElement.xml",
+   "used_by": [
+    "behave:features/steps/font.py:68",
+    "behave:features/steps/font.py:149"
+   ]
+  },
+  {
+   "kind": "oxml",
+   "owner": "T14",
+   "ref": "pptx.oxml.xmlchemy.BaseOxmlElement.xpath",
+   "row": "pptx.oxml.xmlchemy.BaseOxmlElement.xpath",
+   "used_by": [
+    "recipe:cell_border_read"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T14",
+   "ref": "pptx.oxml.xmlchemy.OxmlElement",
+   "row": "pptx.oxml.xmlchemy.OxmlElement",
+   "used_by": [
+    "recipe:cell_border",
+    "recipe:fill_transparency"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T16",
+   "ref": "pptx.presentation.Presentation.slide_layouts",
+   "row": "pptx.presentation.Presentation.slide_layouts",
+   "used_by": [
+    "recipe:duplicate_slide"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T16",
+   "ref": "pptx.presentation.Presentation.slides",
+   "row": "pptx.presentation.Presentation.slides",
+   "used_by": [
+    "recipe:delete_slide"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T17",
+   "ref": "pptx.shapes.autoshape.Shape._sp",
+   "row": "pptx.shapes.autoshape.Shape._sp",
+   "used_by": [
+    "recipe:delete_autoshape_sp"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T18",
+   "ref": "pptx.shapes.autoshape.Shape.fill",
+   "row": "pptx.shapes.autoshape.Shape.fill",
+   "used_by": [
+    "recipe:fill_transparency"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T17",
+   "ref": "pptx.shapes.base.BaseShape._element",
+   "row": "pptx.shapes.base.BaseShape._element",
+   "used_by": [
+    "recipe:shape_z_order",
+    "behave:features/steps/shapes.py:304",
+    "behave:features/steps/shapes.py:304",
+    "behave:features/steps/shapes.py:305",
+    "behave:features/steps/shapes.py:305",
+    "behave:features/steps/shapes.py:313",
+    "behave:features/steps/shapes.py:313",
+    "behave:features/steps/shapes.py:314",
+    "behave:features/steps/shapes.py:314"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T29",
+   "ref": "pptx.shapes.base.BaseShape.click_action",
+   "row": "pptx.shapes.base.BaseShape.click_action",
+   "used_by": [
+    "recipe:shape_hyperlink"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T17",
+   "ref": "pptx.shapes.base.BaseShape.element",
+   "row": "pptx.shapes.base.BaseShape.element",
+   "used_by": [
+    "recipe:duplicate_slide",
+    "recipe:delete_shape"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T19",
+   "ref": "pptx.shapes.freeform.FreeformBuilder._start_x",
+   "row": "pptx.shapes.freeform.FreeformBuilder._start_x",
+   "used_by": [
+    "behave:features/steps/shape.py:24",
+    "behave:features/steps/shape.py:27",
+    "behave:features/steps/shape.py:346",
+    "behave:features/steps/shape.py:349"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T19",
+   "ref": "pptx.shapes.freeform.FreeformBuilder._start_y",
+   "row": "pptx.shapes.freeform.FreeformBuilder._start_y",
+   "used_by": [
+    "behave:features/steps/shape.py:24",
+    "behave:features/steps/shape.py:27",
+    "behave:features/steps/shape.py:346",
+    "behave:features/steps/shape.py:349"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T19",
+   "ref": "pptx.shapes.freeform.FreeformBuilder._x_scale",
+   "row": "pptx.shapes.freeform.FreeformBuilder._x_scale",
+   "used_by": [
+    "behave:features/steps/shape.py:30",
+    "behave:features/steps/shape.py:33",
+    "behave:features/steps/shape.py:357",
+    "behave:features/steps/shape.py:360"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T19",
+   "ref": "pptx.shapes.freeform.FreeformBuilder._y_scale",
+   "row": "pptx.shapes.freeform.FreeformBuilder._y_scale",
+   "used_by": [
+    "behave:features/steps/shape.py:30",
+    "behave:features/steps/shape.py:33",
+    "behave:features/steps/shape.py:357",
+    "behave:features/steps/shape.py:360"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T17",
+   "ref": "pptx.shapes.shapetree._BaseGroupShapes.add_shape",
+   "row": "pptx.shapes.shapetree._BaseGroupShapes.add_shape",
+   "used_by": [
+    "recipe:fill_transparency"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T17",
+   "ref": "pptx.shapes.shapetree._BaseShapes.__getitem__",
+   "row": "pptx.shapes.shapetree._BaseShapes.__getitem__",
+   "used_by": [
+    "recipe:delete_shape"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T17",
+   "ref": "pptx.shapes.shapetree._BaseShapes._spTree",
+   "row": "pptx.shapes.shapetree._BaseShapes._spTree",
+   "used_by": [
+    "recipe:duplicate_slide",
+    "recipe:shape_z_order"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T17",
+   "ref": "pptx.shared.PartElementProxy.part",
+   "row": "pptx.shared.PartElementProxy.part",
+   "used_by": [
+    "recipe:delete_slide",
+    "recipe:duplicate_slide"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T29",
+   "ref": "pptx.slide.NotesSlide.notes_text_frame",
+   "row": "pptx.slide.NotesSlide.notes_text_frame",
+   "used_by": [
+    "recipe:notes_text"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T29",
+   "ref": "pptx.slide.Slide.notes_slide",
+   "row": "pptx.slide.Slide.notes_slide",
+   "used_by": [
+    "recipe:notes_text"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T16",
+   "ref": "pptx.slide.Slide.shapes",
+   "row": "pptx.slide.Slide.shapes",
+   "used_by": [
+    "recipe:duplicate_slide"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T16",
+   "ref": "pptx.slide.Slides.__getitem__",
+   "row": "pptx.slide.Slides.__getitem__",
+   "used_by": [
+    "recipe:duplicate_slide"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T16",
+   "ref": "pptx.slide.Slides._sldIdLst",
+   "row": "pptx.slide.Slides._sldIdLst",
+   "used_by": [
+    "recipe:delete_slide",
+    "recipe:reorder_slide"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T16",
+   "ref": "pptx.slide.Slides.add_slide",
+   "row": "pptx.slide.Slides.add_slide",
+   "used_by": [
+    "recipe:duplicate_slide"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T23",
+   "ref": "pptx.table.Table.cell",
+   "row": "pptx.table.Table.cell",
+   "used_by": [
+    "recipe:cell_text_rotation"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T23",
+   "ref": "pptx.table.Table.rows",
+   "row": "pptx.table.Table.rows",
+   "used_by": [
+    "recipe:cell_border_read"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T23",
+   "ref": "pptx.table._Cell._tc",
+   "row": "pptx.table._Cell._tc",
+   "used_by": [
+    "recipe:cell_border",
+    "recipe:cell_border_read",
+    "recipe:cell_text_rotation",
+    "recipe:cell_fill_xml"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T23",
+   "ref": "pptx.table._Row.cells",
+   "row": "pptx.table._Row.cells",
+   "used_by": [
+    "recipe:cell_border_read"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T21",
+   "ref": "pptx.text.text.Font._rPr",
+   "row": "pptx.text.text.Font._rPr",
+   "used_by": [
+    "behave:features/steps/font.py:149"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T21",
+   "ref": "pptx.text.text.TextFrame.text",
+   "row": "pptx.text.text.TextFrame.text",
+   "used_by": [
+    "recipe:notes_text"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T21",
+   "ref": "pptx.text.text._Hyperlink.address",
+   "row": "pptx.text.text._Hyperlink.address",
+   "used_by": [
+    "recipe:run_hyperlink"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T21",
+   "ref": "pptx.text.text._Run._r",
+   "row": "pptx.text.text._Run._r",
+   "used_by": [
+    "behave:features/steps/font.py:68"
+   ]
+  },
+  {
+   "kind": "public",
+   "owner": "T21",
+   "ref": "pptx.text.text._Run.hyperlink",
+   "row": "pptx.text.text._Run.hyperlink",
+   "used_by": [
+    "recipe:run_hyperlink"
+   ]
+  }
+ ],
+ "recipes": [
+  {
+   "check_assert": "assert len(prs.slides) == 23\nbuffer = io.BytesIO()\nprs.save(buffer)\nassert len(Presentation(buffer).slides) == 23\n",
+   "check_setup": "prs = Presentation()\nfor _ in range(119):\n    prs.slides.add_slide(prs.slide_layouts[6])\n",
+   "id": "delete_slide",
+   "member": [
+    {
+     "expr": "prs.slides",
+     "kind": "public",
+     "ref": "pptx.presentation.Presentation.slides",
+     "row": "pptx.presentation.Presentation.slides"
+    },
+    {
+     "expr": "prs.slides._sldIdLst",
+     "kind": "public",
+     "ref": "pptx.slide.Slides._sldIdLst",
+     "row": "pptx.slide.Slides._sldIdLst"
+    },
+    {
+     "expr": "_sldIdLst[i]",
+     "kind": "lxml",
+     "ref": "lxml.etree._Element.__getitem__",
+     "row": null
+    },
+    {
+     "expr": "sldId.rId",
+     "kind": "oxml",
+     "ref": "pptx.oxml.presentation.CT_SlideId.rId",
+     "row": "pptx.oxml.presentation.CT_SlideId.rId"
+    },
+    {
+     "expr": "prs.part",
+     "kind": "public",
+     "ref": "pptx.shared.PartElementProxy.part",
+     "row": "pptx.shared.PartElementProxy.part"
+    },
+    {
+     "expr": "part.drop_rel(rId)",
+     "kind": "public",
+     "ref": "pptx.opc.package.XmlPart.drop_rel",
+     "row": "pptx.opc.package.XmlPart.drop_rel"
+    },
+    {
+     "expr": "del _sldIdLst[i]",
+     "kind": "lxml",
+     "ref": "lxml.etree._Element.__delitem__",
+     "row": null
+    }
+   ],
+   "owner": "T29",
+   "snippet": "for i in range(118,22,-1) :\n   rId = prs.slides._sldIdLst[i].rId\n   prs.part.drop_rel(rId)\n   del prs.slides._sldIdLst[i]",
+   "source": "fetched",
+   "title": "Delete slides by dropping their relationship and sldId entry",
+   "url": "https://github.com/scanny/python-pptx/issues/67"
+  },
+  {
+   "check_assert": "move_slide(None, prs, 0, 2)\nassert [s.slide_id for s in prs.slides] == before[1:3] + before[:1] + before[3:]\n",
+   "check_setup": "prs = Presentation(corpus(\"sld-slides.pptx\"))\nbefore = [s.slide_id for s in prs.slides]\n",
+   "id": "reorder_slide",
+   "member": [
+    {
+     "expr": "presentation.slides._sldIdLst",
+     "kind": "public",
+     "ref": "pptx.slide.Slides._sldIdLst",
+     "row": "pptx.slide.Slides._sldIdLst"
+    },
+    {
+     "expr": "list(xml_slides)",
+     "kind": "lxml",
+     "ref": "lxml.etree._Element.__iter__",
+     "row": null
+    },
+    {
+     "expr": "xml_slides.remove(...)",
+     "kind": "lxml",
+     "ref": "lxml.etree._Element.remove",
+     "row": null
+    },
+    {
+     "expr": "xml_slides.insert(...)",
+     "kind": "lxml",
+     "ref": "lxml.etree._Element.insert",
+     "row": null
+    }
+   ],
+   "owner": "T29",
+   "snippet": "def move_slide(self, presentation, old_index, new_index):\n        xml_slides = presentation.slides._sldIdLst  # pylint: disable=W0212\n        slides = list(xml_slides)\n        xml_slides.remove(slides[old_index])\n        xml_slides.insert(new_index, slides[old_index])",
+   "source": "fetched",
+   "title": "Move a slide by moving its sldId element",
+   "url": "https://github.com/scanny/python-pptx/issues/68"
+  },
+  {
+   "check_assert": "duplicate_slide(prs, 0)\n",
+   "check_raises": "AttributeError: add_relationship",
+   "check_setup": "six = types.SimpleNamespace(iteritems=lambda mapping: mapping.items())\nprs = Presentation(corpus(\"ph-populated-placeholders.pptx\"))\n",
+   "id": "duplicate_slide",
+   "member": [
+    {
+     "expr": "pres.slides[index]",
+     "kind": "public",
+     "ref": "pptx.slide.Slides.__getitem__",
+     "row": "pptx.slide.Slides.__getitem__"
+    },
+    {
+     "expr": "pres.slide_layouts",
+     "kind": "public",
+     "ref": "pptx.presentation.Presentation.slide_layouts",
+     "row": "pptx.presentation.Presentation.slide_layouts"
+    },
+    {
+     "expr": "pres.slides.add_slide",
+     "kind": "public",
+     "ref": "pptx.slide.Slides.add_slide",
+     "row": "pptx.slide.Slides.add_slide"
+    },
+    {
+     "expr": "template.shapes",
+     "kind": "public",
+     "ref": "pptx.slide.Slide.shapes",
+     "row": "pptx.slide.Slide.shapes"
+    },
+    {
+     "expr": "shp.element",
+     "kind": "public",
+     "ref": "pptx.shapes.base.BaseShape.element",
+     "row": "pptx.shapes.base.BaseShape.element"
+    },
+    {
+     "expr": "copy.deepcopy(el)",
+     "kind": "lxml",
+     "ref": "lxml.etree._Element.__deepcopy__",
+     "row": null
+    },
+    {
+     "expr": "shapes._spTree",
+     "kind": "public",
+     "ref": "pptx.shapes.shapetree._BaseShapes._spTree",
+     "row": "pptx.shapes.shapetree._BaseShapes._spTree"
+    },
+    {
+     "expr": "_spTree.insert_element_before",
+     "kind": "oxml",
+     "ref": "pptx.oxml.xmlchemy.BaseOxmlElement.insert_element_before",
+     "row": "pptx.oxml.xmlchemy.BaseOxmlElement.insert_element_before"
+    },
+    {
+     "expr": "template.part",
+     "kind": "public",
+     "ref": "pptx.shared.PartElementProxy.part",
+     "row": "pptx.shared.PartElementProxy.part"
+    },
+    {
+     "expr": "part.rels",
+     "kind": "public",
+     "ref": "pptx.opc.package.Part.rels",
+     "row": "pptx.opc.package.Part.rels"
+    },
+    {
+     "expr": "six.iteritems(rels)",
+     "kind": "public",
+     "ref": "pptx.opc.package._Relationships.__iter__",
+     "row": "pptx.opc.package._Relationships.__iter__"
+    },
+    {
+     "expr": "value.reltype",
+     "kind": "public",
+     "ref": "pptx.opc.package._Relationship.reltype",
+     "row": "pptx.opc.package._Relationship.reltype"
+    },
+    {
+     "expr": "value._target",
+     "kind": "public",
+     "ref": "pptx.opc.package._Relationship._target",
+     "row": "pptx.opc.package._Relationship._target"
+    },
+    {
+     "expr": "value.rId",
+     "kind": "public",
+     "ref": "pptx.opc.package._Relationship.rId",
+     "row": "pptx.opc.package._Relationship.rId"
+    },
+    {
+     "absent": true,
+     "expr": "rels.add_relationship",
+     "kind": "absent-in-1.0.2",
+     "ref": "pptx.opc.package._Relationships.add_relationship"
+    }
+   ],
+   "owner": "T29",
+   "snippet": "def duplicate_slide(pres, index):\n    template = pres.slides[index]\n    blank_slide_layout = pres.slide_layouts[6]\n    copied_slide = pres.slides.add_slide(blank_slide_layout)\n    for shp in template.shapes:\n        el = shp.element\n        newel = copy.deepcopy(el)\n        copied_slide.shapes._spTree.insert_element_before(newel, 'p:extLst')\n    for key, value in six.iteritems(template.part.rels):\n        if not \"notesSlide\" in value.reltype:\n            copied_slide.part.rels.add_relationship(value.reltype, value._target, value.rId)\n    return copied_slide",
+   "source": "fetched",
+   "title": "Duplicate a slide: deep-copy shape elements and re-create relationships",
+   "url": "https://github.com/scanny/python-pptx/issues/132"
+  },
+  {
+   "check_assert": "wanted = {(r.reltype, r._target) for r in template.part.rels.values()\n          if \"notesSlide\" not in r.reltype}\nhave = {(r.reltype, r._target) for r in copied_slide.part.rels.values()}\nassert wanted <= have\nprs.save(io.BytesIO())\n",
+   "check_setup": "prs = Presentation(corpus(\"test-image-jpg-mime.pptx\"))\ntemplate = prs.slides[0]\ncopied_slide = prs.slides.add_slide(prs.slide_layouts[6])\n",
+   "id": "duplicate_slide_1_0",
+   "member": [
+    {
+     "expr": "rels.values()",
+     "kind": "public",
+     "ref": "pptx.opc.package._Relationships.__getitem__",
+     "row": "pptx.opc.package._Relationships.__getitem__"
+    },
+    {
+     "expr": "rel._target",
+     "kind": "public",
+     "ref": "pptx.opc.package._Relationship._target",
+     "row": "pptx.opc.package._Relationship._target"
+    },
+    {
+     "expr": "rels.get_or_add",
+     "kind": "public",
+     "ref": "pptx.opc.package._Relationships.get_or_add",
+     "row": "pptx.opc.package._Relationships.get_or_add"
+    }
+   ],
+   "owner": "T29",
+   "snippet": "for rel in template.part.rels.values():\n    if \"notesSlide\" not in rel.reltype:\n        copied_slide.part.rels.get_or_add(rel.reltype, rel._target)",
+   "source": "recalled",
+   "title": "Re-create a slide's relationships with the 1.0 relationship API",
+   "url": "https://github.com/scanny/python-pptx/issues/132"
+  },
+  {
+   "check_assert": "assert slide.shapes[0].shape_id == picture.shape_id\n",
+   "check_setup": "prs = Presentation(corpus(\"shp-shapes.pptx\"))\nslide = prs.slides[0]\npicture = pic = slide.shapes.add_picture(fixture(\"python-icon.jpeg\"), 0, 0)\nshapes = slide.shapes\n",
+   "id": "shape_z_order",
+   "member": [
+    {
+     "expr": "slide.shapes._spTree",
+     "kind": "public",
+     "ref": "pptx.shapes.shapetree._BaseShapes._spTree",
+     "row": "pptx.shapes.shapetree._BaseShapes._spTree"
+    },
+    {
+     "expr": "picture._element",
+     "kind": "public",
+     "ref": "pptx.shapes.base.BaseShape._element",
+     "row": "pptx.shapes.base.BaseShape._element"
+    },
+    {
+     "expr": "_spTree.remove",
+     "kind": "lxml",
+     "ref": "lxml.etree._Element.remove",
+     "row": null
+    },
+    {
+     "expr": "_spTree.insert",
+     "kind": "lxml",
+     "ref": "lxml.etree._Element.insert",
+     "row": null
+    },
+    {
+     "expr": "cursor_sp.addprevious",
+     "kind": "lxml",
+     "ref": "lxml.etree._Element.addprevious",
+     "row": null
+    }
+   ],
+   "owner": "T17",
+   "snippet": "slide.shapes._spTree.remove(picture._element)\nslide.shapes._spTree.insert(2, picture._element)  # use the number that does the appropriate job\n\ncursor_sp = shapes[0]._element\ncursor_sp.addprevious(pic._element)",
+   "source": "fetched",
+   "title": "Change a shape's z-order by moving its element in the shape tree",
+   "url": "https://github.com/scanny/python-pptx/issues/49"
+  },
+  {
+   "check_assert": "assert len(shapes) == before - 1\n",
+   "check_setup": "prs = Presentation(corpus(\"shp-shapes.pptx\"))\nshapes = prs.slides[0].shapes\nbefore = len(shapes)\ntextbox_idx = 0\n",
+   "id": "delete_shape",
+   "member": [
+    {
+     "expr": "shapes[textbox_idx]",
+     "kind": "public",
+     "ref": "pptx.shapes.shapetree._BaseShapes.__getitem__",
+     "row": "pptx.shapes.shapetree._BaseShapes.__getitem__"
+    },
+    {
+     "expr": "textbox.element",
+     "kind": "public",
+     "ref": "pptx.shapes.base.BaseShape.element",
+     "row": "pptx.shapes.base.BaseShape.element"
+    },
+    {
+     "expr": "sp.getparent()",
+     "kind": "lxml",
+     "ref": "lxml.etree._Element.getparent",
+     "row": null
+    },
+    {
+     "expr": "parent.remove(sp)",
+     "kind": "lxml",
+     "ref": "lxml.etree._Element.remove",
+     "row": null
+    }
+   ],
+   "owner": "T17",
+   "snippet": "textbox = shapes[textbox_idx]\nsp = textbox.element\nsp.getparent().remove(sp)",
+   "source": "fetched",
+   "title": "Delete a shape by removing its element from its parent (scanny, CC BY-SA 3.0)",
+   "url": "https://stackoverflow.com/a/39608066"
+  },
+  {
+   "check_assert": "assert len(slide.shapes) == 0\n",
+   "check_setup": "prs = Presentation()\nslide = prs.slides.add_slide(prs.slide_layouts[6])\nshape = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, 100, 100)\n",
+   "id": "delete_autoshape_sp",
+   "member": [
+    {
+     "expr": "shape._sp",
+     "kind": "public",
+     "ref": "pptx.shapes.autoshape.Shape._sp",
+     "row": "pptx.shapes.autoshape.Shape._sp"
+    },
+    {
+     "expr": "sp.getparent()",
+     "kind": "lxml",
+     "ref": "lxml.etree._Element.getparent",
+     "row": null
+    },
+    {
+     "expr": "parent.remove(sp)",
+     "kind": "lxml",
+     "ref": "lxml.etree._Element.remove",
+     "row": null
+    }
+   ],
+   "owner": "T17",
+   "snippet": "sp = shape._sp             # --- get reference to XML element for shape ---\nsp.getparent().remove(sp)  # --- remove that shape element from its tree ---",
+   "source": "fetched",
+   "title": "Delete an autoshape through its private sp element (scanny, CC BY-SA 4.0)",
+   "url": "https://stackoverflow.com/a/64703085"
+  },
+  {
+   "check_assert": "cell = table.cell(0, 0)\n_set_cell_border(cell, \"FF0000\")\nassert cell._tc.tcPr.xpath(\"./a:lnL/a:solidFill/a:srgbClr/@val\") == [\"FF0000\"]\n",
+   "check_setup": "prs = Presentation(corpus(\"tbl-cell.pptx\"))\ntable = next(s for s in prs.slides[0].shapes if s.has_table).table\n",
+   "id": "cell_border",
+   "member": [
+    {
+     "expr": "OxmlElement(tagname)",
+     "kind": "public",
+     "ref": "pptx.oxml.xmlchemy.OxmlElement",
+     "row": "pptx.oxml.xmlchemy.OxmlElement"
+    },
+    {
+     "expr": "element.attrib.update",
+     "kind": "lxml",
+     "ref": "lxml.etree._Element.attrib",
+     "row": null
+    },
+    {
+     "expr": "parent.append",
+     "kind": "lxml",
+     "ref": "lxml.etree._Element.append",
+     "row": null
+    },
+    {
+     "expr": "cell._tc",
+     "kind": "public",
+     "ref": "pptx.table._Cell._tc",
+     "row": "pptx.table._Cell._tc"
+    },
+    {
+     "expr": "tc.get_or_add_tcPr()",
+     "kind": "oxml-generated",
+     "ref": "pptx.oxml.table.CT_TableCell.get_or_add_tcPr",
+     "row": "pptx.oxml.table.CT_TableCell.tcPr"
+    }
+   ],
+   "owner": "T23",
+   "snippet": "from pptx.oxml.xmlchemy import OxmlElement\n\ndef SubElement(parent, tagname, **kwargs):\n        element = OxmlElement(tagname)\n        element.attrib.update(kwargs)\n        parent.append(element)\n        return element\n\ndef _set_cell_border(cell, border_color=\"000000\", border_width='12700'):\n    tc = cell._tc\n    tcPr = tc.get_or_add_tcPr()\n    for lines in ['a:lnL','a:lnR','a:lnT','a:lnB']:\n        ln = SubElement(tcPr, lines, w=border_width, cap='flat', cmpd='sng', algn='ctr')\n        solidFill = SubElement(ln, 'a:solidFill')\n        srgbClr = SubElement(solidFill, 'a:srgbClr', val=border_color)\n        prstDash = SubElement(ln, 'a:prstDash', val='solid')\n        round_ = SubElement(ln, 'a:round')\n        headEnd = SubElement(ln, 'a:headEnd', type='none', w='med', len='med')\n        tailEnd = SubElement(ln, 'a:tailEnd', type='none', w='med', len='med')",
+   "source": "fetched",
+   "title": "Table cell borders through get_or_add_tcPr and raw a:lnX children (CC BY-SA 3.0)",
+   "url": "https://stackoverflow.com/a/48295481"
+  },
+  {
+   "check_assert": "assert left_line_color == \"FF0000\"\n",
+   "check_setup": "prs = Presentation()\nslide = prs.slides.add_slide(prs.slide_layouts[6])\ntable = slide.shapes.add_table(1, 1, 0, 0, 100, 100).table\nlnL = OxmlElement(\"a:lnL\")\nlnL.append(OxmlElement(\"a:solidFill\"))\nlnL[0].append(OxmlElement(\"a:srgbClr\"))\nlnL[0][0].set(\"val\", \"FF0000\")\ntable.cell(0, 0)._tc.get_or_add_tcPr().append(lnL)\n",
+   "id": "cell_border_read",
+   "member": [
+    {
+     "expr": "table.rows",
+     "kind": "public",
+     "ref": "pptx.table.Table.rows",
+     "row": "pptx.table.Table.rows"
+    },
+    {
+     "expr": "row.cells",
+     "kind": "public",
+     "ref": "pptx.table._Row.cells",
+     "row": "pptx.table._Row.cells"
+    },
+    {
+     "expr": "cell._tc",
+     "kind": "public",
+     "ref": "pptx.table._Cell._tc",
+     "row": "pptx.table._Cell._tc"
+    },
+    {
+     "expr": "tc.get_or_add_tcPr()",
+     "kind": "oxml-generated",
+     "ref": "pptx.oxml.table.CT_TableCell.get_or_add_tcPr",
+     "row": "pptx.oxml.table.CT_TableCell.tcPr"
+    },
+    {
+     "expr": "tcPr.xpath(...)",
+     "kind": "oxml",
+     "ref": "pptx.oxml.xmlchemy.BaseOxmlElement.xpath",
+     "row": "pptx.oxml.xmlchemy.BaseOxmlElement.xpath"
+    }
+   ],
+   "owner": "T23",
+   "snippet": "# Iterate over the rows of the table\nfor i, row in enumerate(table.rows):\n    # Iterate over the cells of the row\n    for j, cell in enumerate(row.cells):\n        # Get the table cell properties (tcPr) from the table cell (tc)\n        tcPr = cell._tc.get_or_add_tcPr()\n        # Use XPath to find the color\n        result = tcPr.xpath(\"./a:lnL/a:solidFill/a:srgbClr/@val\")\n        # results is a list\n        # Get the first element if it exists\n        left_line_color = result[0] if result else None\n        print(f\"Left line color of cell ({i}, {j}): {left_line_color}\")",
+   "source": "fetched",
+   "title": "Read a cell border colour with xpath on a:tcPr (CC BY-SA 4.0)",
+   "url": "https://stackoverflow.com/a/67249492"
+  },
+  {
+   "check_assert": "reopened = Presentation(\"test.pptx\")\ncell = next(s for s in reopened.slides[0].shapes if s.has_table).table.cell(0, 0)\nassert cell._tc.tcPr.get(\"vert\") == \"vert270\"\n",
+   "check_setup": "prs = Presentation(corpus(\"tbl-cell.pptx\"))\ntemp_table = next(s for s in prs.slides[0].shapes if s.has_table).table\ni, j = 0, 0\n",
+   "id": "cell_text_rotation",
+   "member": [
+    {
+     "expr": "temp_table.cell(i,j)",
+     "kind": "public",
+     "ref": "pptx.table.Table.cell",
+     "row": "pptx.table.Table.cell"
+    },
+    {
+     "expr": "the_cell._tc",
+     "kind": "public",
+     "ref": "pptx.table._Cell._tc",
+     "row": "pptx.table._Cell._tc"
+    },
+    {
+     "expr": "get_or_add_tcPr()",
+     "kind": "oxml-generated",
+     "ref": "pptx.oxml.table.CT_TableCell.get_or_add_tcPr",
+     "row": "pptx.oxml.table.CT_TableCell.tcPr"
+    },
+    {
+     "expr": "tcpr.set",
+     "kind": "lxml",
+     "ref": "lxml.etree._Element.set",
+     "row": null
+    }
+   ],
+   "owner": "T23",
+   "snippet": "the_cell = temp_table.cell(i,j)# get the cell instance object\ntcpr = the_cell._tc.get_or_add_tcPr()\ntcpr.set('vert','vert270')# setting 'vert' parameter to 'vert270'\nprs.save('test.pptx')",
+   "source": "fetched",
+   "title": "Rotate cell text by setting an attribute on a:tcPr (CC BY-SA 4.0)",
+   "url": "https://stackoverflow.com/a/54860579"
+  },
+  {
+   "check_assert": "assert str(cell.fill.fore_color.rgb) == \"FF0000\"\n",
+   "check_setup": "prs = Presentation(corpus(\"tbl-cell.pptx\"))\ncell = next(s for s in prs.slides[0].shapes if s.has_table).table.cell(0, 0)\n",
+   "id": "cell_fill_xml",
+   "member": [
+    {
+     "expr": "cell._tc",
+     "kind": "public",
+     "ref": "pptx.table._Cell._tc",
+     "row": "pptx.table._Cell._tc"
+    },
+    {
+     "expr": "tc.get_or_add_tcPr()",
+     "kind": "oxml-generated",
+     "ref": "pptx.oxml.table.CT_TableCell.get_or_add_tcPr",
+     "row": "pptx.oxml.table.CT_TableCell.tcPr"
+    },
+    {
+     "expr": "tcPr.get_or_change_to_solidFill()",
+     "kind": "oxml-generated",
+     "ref": "pptx.oxml.table.CT_TableCellProperties.get_or_change_to_solidFill",
+     "row": "pptx.oxml.table.CT_TableCellProperties.eg_fillProperties"
+    },
+    {
+     "expr": "solidFill.get_or_change_to_srgbClr()",
+     "kind": "oxml-generated",
+     "ref": "pptx.oxml.dml.fill.CT_SolidColorFillProperties.get_or_change_to_srgbClr",
+     "row": "pptx.oxml.dml.fill.CT_SolidColorFillProperties.eg_colorChoice"
+    },
+    {
+     "expr": "srgbClr.set",
+     "kind": "lxml",
+     "ref": "lxml.etree._Element.set",
+     "row": null
+    }
+   ],
+   "owner": "T23",
+   "snippet": "tcPr = cell._tc.get_or_add_tcPr()\nsolidFill = tcPr.get_or_change_to_solidFill()\nsrgbClr = solidFill.get_or_change_to_srgbClr()\nsrgbClr.set(\"val\", \"FF0000\")",
+   "source": "recalled",
+   "title": "Table cell solid fill set directly on a:tcPr",
+   "url": "https://stackoverflow.com/questions/65072027/python-pptx-table-cell-fill-and-border-colors"
+  },
+  {
+   "check_assert": "assert blueBox.fill._xPr.solidFill.srgbClr.xpath(\"./a:alpha/@val\") == [\"44000\"]\n",
+   "check_setup": "your_path = io.BytesIO()\n",
+   "id": "fill_transparency",
+   "member": [
+    {
+     "expr": "slide.shapes.add_shape",
+     "kind": "public",
+     "ref": "pptx.shapes.shapetree._BaseGroupShapes.add_shape",
+     "row": "pptx.shapes.shapetree._BaseGroupShapes.add_shape"
+    },
+    {
+     "expr": "blueBox.fill",
+     "kind": "public",
+     "ref": "pptx.shapes.autoshape.Shape.fill",
+     "row": "pptx.shapes.autoshape.Shape.fill"
+    },
+    {
+     "expr": "fill.solid()",
+     "kind": "public",
+     "ref": "pptx.dml.fill.FillFormat.solid",
+     "row": "pptx.dml.fill.FillFormat.solid"
+    },
+    {
+     "expr": "fill.fore_color",
+     "kind": "public",
+     "ref": "pptx.dml.fill.FillFormat.fore_color",
+     "row": "pptx.dml.fill.FillFormat.fore_color"
+    },
+    {
+     "expr": "fore_color.rgb",
+     "kind": "public",
+     "ref": "pptx.dml.color.ColorFormat.rgb",
+     "row": "pptx.dml.color.ColorFormat.rgb"
+    },
+    {
+     "expr": "shape.fill._xPr",
+     "kind": "public",
+     "ref": "pptx.dml.fill.FillFormat._xPr",
+     "row": "pptx.dml.fill.FillFormat._xPr"
+    },
+    {
+     "expr": "_xPr.solidFill",
+     "kind": "oxml-generated",
+     "ref": "pptx.oxml.shapes.shared.CT_ShapeProperties.solidFill",
+     "row": "pptx.oxml.shapes.shared.CT_ShapeProperties.eg_fillProperties"
+    },
+    {
+     "expr": "ts.get_or_change_to_srgbClr()",
+     "kind": "oxml-generated",
+     "ref": "pptx.oxml.dml.fill.CT_SolidColorFillProperties.get_or_change_to_srgbClr",
+     "row": "pptx.oxml.dml.fill.CT_SolidColorFillProperties.eg_colorChoice"
+    },
+    {
+     "expr": "OxmlElement(tagname)",
+     "kind": "public",
+     "ref": "pptx.oxml.xmlchemy.OxmlElement",
+     "row": "pptx.oxml.xmlchemy.OxmlElement"
+    },
+    {
+     "expr": "element.attrib.update",
+     "kind": "lxml",
+     "ref": "lxml.etree._Element.attrib",
+     "row": null
+    },
+    {
+     "expr": "parent.append",
+     "kind": "lxml",
+     "ref": "lxml.etree._Element.append",
+     "row": null
+    }
+   ],
+   "owner": "T18",
+   "snippet": "from pptx import Presentation\nfrom pptx.oxml.xmlchemy import OxmlElement\nfrom pptx.util import Cm\nfrom pptx.enum.shapes import MSO_SHAPE\nfrom pptx.dml.color import RGBColor\n\ndef SubElement(parent, tagname, **kwargs):\n        element = OxmlElement(tagname)\n        element.attrib.update(kwargs)\n        parent.append(element)\n        return element\n\ndef _set_shape_transparency(shape, alpha):\n    \"\"\" Set the transparency (alpha) of a shape\"\"\"\n    ts = shape.fill._xPr.solidFill\n    sF = ts.get_or_change_to_srgbClr()\n    sE = SubElement(sF, 'a:alpha', val=str(alpha))\n\n## Create presentation\nprs = Presentation()\n## Add a slide (empty slide layout)\nslide = prs.slides.add_slide(prs.slide_layouts[6])\n##Add a blue box to the slide\nblueBox = slide.shapes.add_shape(autoshape_type_id=MSO_SHAPE.RECTANGLE,\n                         left=Cm(0),\n                         top=Cm(0),\n                         height=Cm(10),\n                         width=Cm(20))\n## Make the box blue\nblueBoxFill = blueBox.fill\nblueBoxFill.solid()\nblueBoxFillColour = blueBoxFill.fore_color\nblueBoxFillColour.rgb = RGBColor(0,176,240)\n## Set the transparency of the blue box to 56%\n_set_shape_transparency(blueBox,44000)\n## Save the presentation\nprs.save(your_path)",
+   "source": "fetched",
+   "title": "Shape fill transparency by adding a:alpha under the fill colour (CC BY-SA 4.0)",
+   "url": "https://stackoverflow.com/a/57258217"
+  },
+  {
+   "check_assert": "assert run.hyperlink.address == \"https://github.com/scanny/python-pptx\"\n",
+   "check_setup": "prs = Presentation()\nslide = prs.slides.add_slide(prs.slide_layouts[6])\nrun = slide.shapes.add_textbox(0, 0, 100, 100).text_frame.paragraphs[0].add_run()\n",
+   "id": "run_hyperlink",
+   "member": [
+    {
+     "expr": "run.hyperlink",
+     "kind": "public",
+     "ref": "pptx.text.text._Run.hyperlink",
+     "row": "pptx.text.text._Run.hyperlink"
+    },
+    {
+     "expr": "hyperlink.address",
+     "kind": "public",
+     "ref": "pptx.text.text._Hyperlink.address",
+     "row": "pptx.text.text._Hyperlink.address"
+    }
+   ],
+   "owner": "T21",
+   "snippet": "run.hyperlink.address = 'https://github.com/scanny/python-pptx'",
+   "source": "fetched",
+   "title": "Hyperlink on a text run",
+   "url": "https://python-pptx.readthedocs.io/en/latest/user/text.html"
+  },
+  {
+   "check_assert": "when_I_assign_value_to_click_action_hyperlink_address(context, \"https://example.com/\")\nassert context.click_action.hyperlink.address == \"https://example.com/\"\n",
+   "check_setup": "when = lambda pattern: (lambda function: function)\nprs = Presentation(corpus(\"act-props.pptm\"))\ncontext = types.SimpleNamespace(click_action=prs.slides[2].shapes[0].click_action)\n",
+   "id": "shape_hyperlink",
+   "member": [
+    {
+     "expr": "shape.click_action",
+     "kind": "public",
+     "ref": "pptx.shapes.base.BaseShape.click_action",
+     "row": "pptx.shapes.base.BaseShape.click_action"
+    },
+    {
+     "expr": "click_action.hyperlink",
+     "kind": "public",
+     "ref": "pptx.action.ActionSetting.hyperlink",
+     "row": "pptx.action.ActionSetting.hyperlink"
+    },
+    {
+     "expr": "hyperlink.address",
+     "kind": "public",
+     "ref": "pptx.action.Hyperlink.address",
+     "row": "pptx.action.Hyperlink.address"
+    }
+   ],
+   "owner": "T29",
+   "snippet": "@when(\"I assign {value} to click_action.hyperlink.address\")\ndef when_I_assign_value_to_click_action_hyperlink_address(context, value):\n    value = None if value == \"None\" else value\n    context.click_action.hyperlink.address = value",
+   "source": "upstream",
+   "title": "Hyperlink on a shape click action",
+   "url": "features/steps/action.py:56-59 (python-pptx 1.0.2 sdist)"
+  },
+  {
+   "check_assert": "assert slide.notes_slide.notes_text_frame.text == \"foobar\"\n",
+   "check_setup": "prs = Presentation(corpus(\"sld-slide.pptx\"))\nslide = prs.slides[0]\n",
+   "id": "notes_text",
+   "member": [
+    {
+     "expr": "slide.notes_slide",
+     "kind": "public",
+     "ref": "pptx.slide.Slide.notes_slide",
+     "row": "pptx.slide.Slide.notes_slide"
+    },
+    {
+     "expr": "notes_slide.notes_text_frame",
+     "kind": "public",
+     "ref": "pptx.slide.NotesSlide.notes_text_frame",
+     "row": "pptx.slide.NotesSlide.notes_text_frame"
+    },
+    {
+     "expr": "text_frame.text",
+     "kind": "public",
+     "ref": "pptx.text.text.TextFrame.text",
+     "row": "pptx.text.text.TextFrame.text"
+    }
+   ],
+   "owner": "T29",
+   "snippet": ">>> notes_slide = slide.notes_slide\n>>> text_frame = notes_slide.notes_text_frame\n>>> text_frame.text = 'foobar'",
+   "source": "fetched",
+   "title": "Write speaker notes",
+   "url": "https://python-pptx.readthedocs.io/en/latest/user/notes.html"
+  }
+ ]
+}

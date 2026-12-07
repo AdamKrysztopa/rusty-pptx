@@ -1,0 +1,11 @@
+id = "DIV-301"
+title = "Class-form XML method receiver errors"
+input_class = "synthetic"
+owner_task = "T14"
+approval = "pending"
+due = "T35"
+delta = "Calling CT_SlideIdList.add_sldId(None, 'rId1') raises AttributeError naming _add_sldId in python-pptx. It raises TypeError about a str where an _Element is required in rusty_pptx."
+scope = "A class-form call of the hand-written slide ID list method with an explicit None receiver."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_fix6_residuals.py::test_unbound_hand_method_reports_a_different_receiver_error" },
+]

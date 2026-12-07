@@ -1,0 +1,11 @@
+id = "DIV-286"
+title = "Follow-on XML diagnostics without lxml"
+input_class = "supported"
+owner_task = "T30"
+approval = "pending"
+due = "T35"
+delta = "For the truncated start tag `<r a`, python-pptx raises XMLSyntaxError with three error log entries (codes 41, 65 and 73). Without lxml installed, rusty_pptx raises XMLSyntaxError and records the first entry, code 41 at line 1, column 5. The native parser stops on that error. libxml2 continues parsing the malformed start tag to report two more diagnostics."
+scope = "The native XMLSyntaxError fallback when lxml is unavailable. The demonstrated difference is the follow-on error log entries for a truncated start tag with an incomplete attribute."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_elemspeed_residuals.py::test_div_286_fallback_omits_follow_on_syntax_diagnostics" },
+]

@@ -1,0 +1,25 @@
+# Python files under python/rusty_pptx allowed to hold `def`: verbatim copies of upstream
+# value types (Length family, lazyproperty, RGBColor, enum modules, PackURI, read-side
+# chart Category, CaseInsensitiveDict). Paths are relative to python/rusty_pptx.
+# tests/test_value_type_copies.py checks each against the pinned sdist.
+util.py
+exc.py
+enum/__init__.py
+enum/action.py
+enum/base.py
+enum/chart.py
+enum/dml.py
+enum/lang.py
+enum/shapes.py
+enum/text.py
+opc/packuri.py
+opc/shared.py
+dml/color.py  # partial: RGBColor
+chart/category.py  # partial: Category
+oxml/ns.py  # partial: NamespacePrefixedTag
+oxml/xmlchemy.py  # partial: XmlString
+oxml/simpletypes.py
+opc/constants.py
+opc/spec.py
+# patch: <old> -> <new> names the one import line that differs from upstream.
+types.py  # patch: typing_extensions -> typing (DIV-220)

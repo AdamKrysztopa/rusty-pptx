@@ -1,0 +1,11 @@
+id = "DIV-289"
+title = "Encoding mismatch warning without lxml"
+input_class = "synthetic"
+owner_task = "T30"
+approval = "pending"
+due = "T35"
+delta = "A UTF-8 BOM followed by an ISO-8859-1 declaration and an ASCII root parses successfully in both libraries. The next XMLSyntaxError in python-pptx carries WAR_ENCODING_MISMATCH before its fatal diagnostic. The native fallback records only the fatal diagnostic."
+scope = "The later error log for the measured BOM and declaration mismatch when lxml is unavailable."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_elemspeed_residuals.py::test_fallback_diagnostic_differences_are_measured_against_lxml[encoding]" },
+]

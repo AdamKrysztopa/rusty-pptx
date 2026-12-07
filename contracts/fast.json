@@ -1,0 +1,1381 @@
+{
+ "meta": {
+  "generator": "scripts/gen_fast_schema.py",
+  "module": "rusty_pptx.fast"
+ },
+ "schema_version": 1,
+ "aliases": {
+  "_Addr": "tuple[int, int, tuple[int, ...]]",
+  "_Key": "tuple[_Addr | None, _Addr | None]",
+  "_Value": "str | int | float | None",
+  "_Source": "str | PathLike[str] | bytes | bytearray | memoryview | BinaryIO",
+  "LinkDrop": "tuple[int, str, str, str]"
+ },
+ "source": "str | PathLike[str] | bytes | bytearray | memoryview | BinaryIO",
+ "classes": [
+  {
+   "name": "Deck",
+   "fields": [
+    {
+     "name": "schema_version",
+     "type": "int"
+    },
+    {
+     "name": "slide_width",
+     "type": "int | None"
+    },
+    {
+     "name": "slide_height",
+     "type": "int | None"
+    },
+    {
+     "name": "core_properties",
+     "type": "CoreProperties | None"
+    },
+    {
+     "name": "slides",
+     "type": "tuple[Slide, ...]"
+    },
+    {
+     "name": "parts",
+     "type": "tuple[Part, ...]"
+    },
+    {
+     "name": "relationships",
+     "type": "tuple[Relationship, ...]"
+    },
+    {
+     "name": "diagnostics",
+     "type": "tuple[Diagnostic, ...]"
+    }
+   ],
+   "methods": [
+    {
+     "name": "to_dict",
+     "returns": "dict[str, Any]"
+    },
+    {
+     "name": "to_json",
+     "returns": "bytes"
+    }
+   ]
+  },
+  {
+   "name": "SlideText",
+   "fields": [
+    {
+     "name": "index",
+     "type": "int"
+    },
+    {
+     "name": "slide_id",
+     "type": "int"
+    },
+    {
+     "name": "title",
+     "type": "str | None"
+    },
+    {
+     "name": "text",
+     "type": "str"
+    },
+    {
+     "name": "notes",
+     "type": "str | None"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "CoreProperties",
+   "fields": [
+    {
+     "name": "title",
+     "type": "str"
+    },
+    {
+     "name": "subject",
+     "type": "str"
+    },
+    {
+     "name": "author",
+     "type": "str"
+    },
+    {
+     "name": "keywords",
+     "type": "str"
+    },
+    {
+     "name": "comments",
+     "type": "str"
+    },
+    {
+     "name": "category",
+     "type": "str"
+    },
+    {
+     "name": "last_modified_by",
+     "type": "str"
+    },
+    {
+     "name": "content_status",
+     "type": "str"
+    },
+    {
+     "name": "identifier",
+     "type": "str"
+    },
+    {
+     "name": "language",
+     "type": "str"
+    },
+    {
+     "name": "version",
+     "type": "str"
+    },
+    {
+     "name": "revision",
+     "type": "int"
+    },
+    {
+     "name": "created",
+     "type": "datetime | None"
+    },
+    {
+     "name": "modified",
+     "type": "datetime | None"
+    },
+    {
+     "name": "last_printed",
+     "type": "datetime | None"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "Part",
+   "fields": [
+    {
+     "name": "partname",
+     "type": "str"
+    },
+    {
+     "name": "content_type",
+     "type": "str | None"
+    },
+    {
+     "name": "relationships",
+     "type": "tuple[Relationship, ...]"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "Relationship",
+   "fields": [
+    {
+     "name": "r_id",
+     "type": "str"
+    },
+    {
+     "name": "reltype",
+     "type": "str"
+    },
+    {
+     "name": "target",
+     "type": "str"
+    },
+    {
+     "name": "is_external",
+     "type": "bool"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "Slide",
+   "fields": [
+    {
+     "name": "index",
+     "type": "int"
+    },
+    {
+     "name": "slide_id",
+     "type": "int"
+    },
+    {
+     "name": "partname",
+     "type": "str"
+    },
+    {
+     "name": "name",
+     "type": "str"
+    },
+    {
+     "name": "layout_partname",
+     "type": "str | None"
+    },
+    {
+     "name": "layout_name",
+     "type": "str | None"
+    },
+    {
+     "name": "shapes",
+     "type": "tuple[Shape, ...]"
+    },
+    {
+     "name": "notes",
+     "type": "Notes | None"
+    },
+    {
+     "name": "relationships",
+     "type": "tuple[Relationship, ...]"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "Notes",
+   "fields": [
+    {
+     "name": "partname",
+     "type": "str"
+    },
+    {
+     "name": "text_frame",
+     "type": "TextFrame | None"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "Shape",
+   "fields": [
+    {
+     "name": "slide_index",
+     "type": "int"
+    },
+    {
+     "name": "slide_id",
+     "type": "int"
+    },
+    {
+     "name": "path",
+     "type": "tuple[int, ...]"
+    },
+    {
+     "name": "shape_id",
+     "type": "int"
+    },
+    {
+     "name": "name",
+     "type": "str"
+    },
+    {
+     "name": "kind",
+     "type": "str"
+    },
+    {
+     "name": "left",
+     "type": "int | None"
+    },
+    {
+     "name": "top",
+     "type": "int | None"
+    },
+    {
+     "name": "width",
+     "type": "int | None"
+    },
+    {
+     "name": "height",
+     "type": "int | None"
+    },
+    {
+     "name": "rotation",
+     "type": "float"
+    },
+    {
+     "name": "placeholder",
+     "type": "Placeholder | None"
+    },
+    {
+     "name": "text_frame",
+     "type": "TextFrame | None"
+    },
+    {
+     "name": "table",
+     "type": "Table | None"
+    },
+    {
+     "name": "chart",
+     "type": "Chart | None"
+    },
+    {
+     "name": "picture",
+     "type": "Picture | None"
+    },
+    {
+     "name": "shapes",
+     "type": "tuple[Shape, ...]"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "Placeholder",
+   "fields": [
+    {
+     "name": "type",
+     "type": "str"
+    },
+    {
+     "name": "idx",
+     "type": "int"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "TextFrame",
+   "fields": [
+    {
+     "name": "paragraphs",
+     "type": "tuple[Paragraph, ...]"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "Paragraph",
+   "fields": [
+    {
+     "name": "slide_index",
+     "type": "int"
+    },
+    {
+     "name": "slide_id",
+     "type": "int"
+    },
+    {
+     "name": "path",
+     "type": "tuple[int, ...]"
+    },
+    {
+     "name": "level",
+     "type": "int"
+    },
+    {
+     "name": "text",
+     "type": "str"
+    },
+    {
+     "name": "runs",
+     "type": "tuple[Run, ...]"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "Run",
+   "fields": [
+    {
+     "name": "slide_index",
+     "type": "int"
+    },
+    {
+     "name": "slide_id",
+     "type": "int"
+    },
+    {
+     "name": "path",
+     "type": "tuple[int, ...]"
+    },
+    {
+     "name": "text",
+     "type": "str"
+    },
+    {
+     "name": "bold",
+     "type": "bool | None"
+    },
+    {
+     "name": "italic",
+     "type": "bool | None"
+    },
+    {
+     "name": "underline",
+     "type": "bool | str | None"
+    },
+    {
+     "name": "size",
+     "type": "int | None"
+    },
+    {
+     "name": "font_name",
+     "type": "str | None"
+    },
+    {
+     "name": "hyperlink",
+     "type": "str | None"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "Table",
+   "fields": [
+    {
+     "name": "column_widths",
+     "type": "tuple[int, ...]"
+    },
+    {
+     "name": "rows",
+     "type": "tuple[Row, ...]"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "Row",
+   "fields": [
+    {
+     "name": "height",
+     "type": "int"
+    },
+    {
+     "name": "cells",
+     "type": "tuple[Cell, ...]"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "Cell",
+   "fields": [
+    {
+     "name": "slide_index",
+     "type": "int"
+    },
+    {
+     "name": "slide_id",
+     "type": "int"
+    },
+    {
+     "name": "path",
+     "type": "tuple[int, ...]"
+    },
+    {
+     "name": "text_frame",
+     "type": "TextFrame | None"
+    },
+    {
+     "name": "is_merge_origin",
+     "type": "bool"
+    },
+    {
+     "name": "is_spanned",
+     "type": "bool"
+    },
+    {
+     "name": "span_height",
+     "type": "int"
+    },
+    {
+     "name": "span_width",
+     "type": "int"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "Picture",
+   "fields": [
+    {
+     "name": "r_id",
+     "type": "str | None"
+    },
+    {
+     "name": "partname",
+     "type": "str | None"
+    },
+    {
+     "name": "content_type",
+     "type": "str | None"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "Chart",
+   "fields": [
+    {
+     "name": "partname",
+     "type": "str"
+    },
+    {
+     "name": "chart_type",
+     "type": "str | None"
+    },
+    {
+     "name": "plots",
+     "type": "tuple[Plot, ...]"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "ChartData",
+   "fields": [
+    {
+     "name": "slide_index",
+     "type": "int"
+    },
+    {
+     "name": "slide_id",
+     "type": "int"
+    },
+    {
+     "name": "path",
+     "type": "tuple[int, ...]"
+    },
+    {
+     "name": "partname",
+     "type": "str"
+    },
+    {
+     "name": "chart_type",
+     "type": "str | None"
+    },
+    {
+     "name": "plots",
+     "type": "tuple[Plot, ...]"
+    },
+    {
+     "name": "number_formats",
+     "type": "tuple[ChartNumberFormat, ...]"
+    },
+    {
+     "name": "diagnostics",
+     "type": "tuple[Diagnostic, ...]"
+    }
+   ],
+   "methods": [
+    {
+     "name": "to_csv",
+     "returns": "str"
+    }
+   ]
+  },
+  {
+   "name": "ChartNumberFormat",
+   "fields": [
+    {
+     "name": "path",
+     "type": "tuple[int, ...]"
+    },
+    {
+     "name": "source",
+     "type": "str"
+    },
+    {
+     "name": "code",
+     "type": "str"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "Plot",
+   "fields": [
+    {
+     "name": "slide_index",
+     "type": "int"
+    },
+    {
+     "name": "slide_id",
+     "type": "int"
+    },
+    {
+     "name": "path",
+     "type": "tuple[int, ...]"
+    },
+    {
+     "name": "kind",
+     "type": "str"
+    },
+    {
+     "name": "categories",
+     "type": "Categories"
+    },
+    {
+     "name": "series",
+     "type": "tuple[Series, ...]"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "Categories",
+   "fields": [
+    {
+     "name": "labels",
+     "type": "tuple[str, ...]"
+    },
+    {
+     "name": "depth",
+     "type": "int"
+    },
+    {
+     "name": "flattened_labels",
+     "type": "tuple[tuple[str, ...], ...]"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "Series",
+   "fields": [
+    {
+     "name": "slide_index",
+     "type": "int"
+    },
+    {
+     "name": "slide_id",
+     "type": "int"
+    },
+    {
+     "name": "path",
+     "type": "tuple[int, ...]"
+    },
+    {
+     "name": "name",
+     "type": "str"
+    },
+    {
+     "name": "index",
+     "type": "int"
+    },
+    {
+     "name": "values",
+     "type": "tuple[float | None, ...]"
+    },
+    {
+     "name": "x_values",
+     "type": "tuple[float | None, ...] | None"
+    },
+    {
+     "name": "bubble_sizes",
+     "type": "tuple[float | None, ...] | None"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "Diagnostic",
+   "fields": [
+    {
+     "name": "code",
+     "type": "str"
+    },
+    {
+     "name": "message",
+     "type": "str"
+    },
+    {
+     "name": "partname",
+     "type": "str | None"
+    },
+    {
+     "name": "slide_index",
+     "type": "int | None"
+    },
+    {
+     "name": "path",
+     "type": "tuple[int, ...] | None"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "DeckDiff",
+   "fields": [
+    {
+     "name": "added_slides",
+     "type": "tuple[SlideRef, ...]"
+    },
+    {
+     "name": "removed_slides",
+     "type": "tuple[SlideRef, ...]"
+    },
+    {
+     "name": "moved_slides",
+     "type": "tuple[SlideMove, ...]"
+    },
+    {
+     "name": "shape_changes",
+     "type": "tuple[tuple[_Key, ShapeChange], ...]"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "SlideRef",
+   "fields": [
+    {
+     "name": "index",
+     "type": "int"
+    },
+    {
+     "name": "slide_id",
+     "type": "int"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "SlideMove",
+   "fields": [
+    {
+     "name": "before",
+     "type": "SlideRef"
+    },
+    {
+     "name": "after",
+     "type": "SlideRef"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "ShapeChange",
+   "fields": [
+    {
+     "name": "kind",
+     "type": "Literal['added', 'removed', 'modified']"
+    },
+    {
+     "name": "before_shape_id",
+     "type": "int | None"
+    },
+    {
+     "name": "after_shape_id",
+     "type": "int | None"
+    },
+    {
+     "name": "before_name",
+     "type": "str | None"
+    },
+    {
+     "name": "after_name",
+     "type": "str | None"
+    },
+    {
+     "name": "fields",
+     "type": "tuple[tuple[str, _Value, _Value], ...]"
+    },
+    {
+     "name": "text_changes",
+     "type": "tuple[TextChange, ...]"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "TextChange",
+   "fields": [
+    {
+     "name": "cell",
+     "type": "tuple[int, int] | None"
+    },
+    {
+     "name": "before_present",
+     "type": "bool"
+    },
+    {
+     "name": "after_present",
+     "type": "bool"
+    },
+    {
+     "name": "coarse",
+     "type": "bool"
+    },
+    {
+     "name": "spans",
+     "type": "tuple[TextSpan, ...]"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "TextSpan",
+   "fields": [
+    {
+     "name": "before_start",
+     "type": "int"
+    },
+    {
+     "name": "before_end",
+     "type": "int"
+    },
+    {
+     "name": "after_start",
+     "type": "int"
+    },
+    {
+     "name": "after_end",
+     "type": "int"
+    },
+    {
+     "name": "before_text",
+     "type": "str"
+    },
+    {
+     "name": "after_text",
+     "type": "str"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "ReplaceReport",
+   "fields": [
+    {
+     "name": "replacements",
+     "type": "int"
+    },
+    {
+     "name": "per_slide_counts",
+     "type": "tuple[int, ...]"
+    },
+    {
+     "name": "addresses_touched",
+     "type": "tuple[tuple[int, int, str, tuple[int, ...]], ...]"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "FillReport",
+   "fields": [
+    {
+     "name": "replacements",
+     "type": "int"
+    },
+    {
+     "name": "row_templates_expanded",
+     "type": "int"
+    },
+    {
+     "name": "rows_inserted",
+     "type": "int"
+    },
+    {
+     "name": "charts_updated",
+     "type": "int"
+    },
+    {
+     "name": "missing_keys",
+     "type": "tuple[str, ...]"
+    },
+    {
+     "name": "changed_parts",
+     "type": "tuple[str, ...]"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "Inventory",
+   "fields": [
+    {
+     "name": "slide_count",
+     "type": "int"
+    },
+    {
+     "name": "slide_width",
+     "type": "int | None"
+    },
+    {
+     "name": "slide_height",
+     "type": "int | None"
+    },
+    {
+     "name": "layouts_used",
+     "type": "tuple[tuple[str, str], ...]"
+    },
+    {
+     "name": "fonts_used",
+     "type": "tuple[str, ...]"
+    },
+    {
+     "name": "shape_counts",
+     "type": "tuple[tuple[str, int], ...]"
+    },
+    {
+     "name": "media",
+     "type": "tuple[MediaItem, ...]"
+    },
+    {
+     "name": "external_links",
+     "type": "tuple[str, ...]"
+    },
+    {
+     "name": "has_notes_count",
+     "type": "int"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "MediaItem",
+   "fields": [
+    {
+     "name": "partname",
+     "type": "str"
+    },
+    {
+     "name": "content_type",
+     "type": "str | None"
+    },
+    {
+     "name": "compressed_size",
+     "type": "int"
+    },
+    {
+     "name": "stored_size",
+     "type": "int"
+    },
+    {
+     "name": "output_name",
+     "type": "str | None"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "Hit",
+   "fields": [
+    {
+     "name": "source",
+     "type": "int"
+    },
+    {
+     "name": "slide_index",
+     "type": "int"
+    },
+    {
+     "name": "slide_id",
+     "type": "int"
+    },
+    {
+     "name": "path",
+     "type": "tuple[int, ...]"
+    },
+    {
+     "name": "start",
+     "type": "int"
+    },
+    {
+     "name": "end",
+     "type": "int"
+    },
+    {
+     "name": "text",
+     "type": "str"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "SelectReport",
+   "fields": [
+    {
+     "name": "dst",
+     "type": "str"
+    },
+    {
+     "name": "indices",
+     "type": "tuple[int, ...]"
+    },
+    {
+     "name": "slide_ids",
+     "type": "tuple[int, ...]"
+    },
+    {
+     "name": "dropped_links",
+     "type": "tuple[LinkDrop, ...]"
+    },
+    {
+     "name": "omitted_metadata",
+     "type": "tuple[str, ...]"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "SplitReport",
+   "fields": [
+    {
+     "name": "outputs",
+     "type": "tuple[SelectReport, ...]"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "MergeReport",
+   "fields": [
+    {
+     "name": "dst",
+     "type": "str"
+    },
+    {
+     "name": "source_slide_counts",
+     "type": "tuple[int, ...]"
+    },
+    {
+     "name": "slide_count",
+     "type": "int"
+    },
+    {
+     "name": "masters_reused",
+     "type": "int"
+    },
+    {
+     "name": "layouts_reused",
+     "type": "int"
+    },
+    {
+     "name": "dropped_links",
+     "type": "tuple[LinkDrop, ...]"
+    },
+    {
+     "name": "omitted_metadata",
+     "type": "tuple[str, ...]"
+    }
+   ],
+   "methods": []
+  }
+ ],
+ "functions": [
+  {
+   "name": "parse",
+   "positional": [
+    "src"
+   ],
+   "keywords": [
+    {
+     "name": "strict",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "effective",
+     "type": "bool",
+     "default": false
+    }
+   ],
+   "returns": "Deck"
+  },
+  {
+   "name": "chart_data",
+   "positional": [
+    "src"
+   ],
+   "keywords": [],
+   "returns": "tuple[ChartData, ...]"
+  },
+  {
+   "name": "diff",
+   "positional": [
+    "a",
+    "b"
+   ],
+   "keywords": [
+    {
+     "name": "by",
+     "type": "Literal['slide_id', 'index']",
+     "default": "slide_id"
+    }
+   ],
+   "returns": "DeckDiff"
+  },
+  {
+   "name": "to_json",
+   "positional": [
+    "src"
+   ],
+   "keywords": [
+    {
+     "name": "indent",
+     "type": "int | None",
+     "default": null
+    }
+   ],
+   "returns": "bytes"
+  },
+  {
+   "name": "to_markdown",
+   "positional": [
+    "src"
+   ],
+   "keywords": [
+    {
+     "name": "notes",
+     "type": "bool",
+     "default": true
+    },
+    {
+     "name": "tables",
+     "type": "bool",
+     "default": true
+    }
+   ],
+   "returns": "str"
+  },
+  {
+   "name": "extract_text",
+   "positional": [
+    "src"
+   ],
+   "keywords": [
+    {
+     "name": "notes",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "tables",
+     "type": "bool",
+     "default": true
+    }
+   ],
+   "returns": "tuple[SlideText, ...]"
+  },
+  {
+   "name": "search",
+   "positional": [
+    "sources",
+    "pattern"
+   ],
+   "keywords": [
+    {
+     "name": "regex",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "ignore_case",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "notes",
+     "type": "bool",
+     "default": true
+    },
+    {
+     "name": "workers",
+     "type": "int | None",
+     "default": null
+    }
+   ],
+   "returns": "list[Hit]"
+  },
+  {
+   "name": "parse_many",
+   "positional": [
+    "sources"
+   ],
+   "keywords": [
+    {
+     "name": "workers",
+     "type": "int | None",
+     "default": null
+    },
+    {
+     "name": "on_error",
+     "type": "Literal['raise', 'return']",
+     "default": "raise"
+    }
+   ],
+   "returns": "list[Deck | ParseError]"
+  },
+  {
+   "name": "to_json_many",
+   "positional": [
+    "sources"
+   ],
+   "keywords": [
+    {
+     "name": "indent",
+     "type": "int | None",
+     "default": null
+    },
+    {
+     "name": "workers",
+     "type": "int | None",
+     "default": null
+    },
+    {
+     "name": "on_error",
+     "type": "Literal['raise', 'return']",
+     "default": "raise"
+    }
+   ],
+   "returns": "list[bytes | ParseError]"
+  },
+  {
+   "name": "extract_text_many",
+   "positional": [
+    "sources"
+   ],
+   "keywords": [
+    {
+     "name": "notes",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "tables",
+     "type": "bool",
+     "default": true
+    },
+    {
+     "name": "workers",
+     "type": "int | None",
+     "default": null
+    },
+    {
+     "name": "on_error",
+     "type": "Literal['raise', 'return']",
+     "default": "raise"
+    }
+   ],
+   "returns": "list[tuple[SlideText, ...] | ParseError]"
+  },
+  {
+   "name": "inventory",
+   "positional": [
+    "src"
+   ],
+   "keywords": [],
+   "returns": "Inventory"
+  },
+  {
+   "name": "metadata",
+   "positional": [
+    "src"
+   ],
+   "keywords": [],
+   "returns": "CoreProperties"
+  },
+  {
+   "name": "thumbnail",
+   "positional": [
+    "src"
+   ],
+   "keywords": [],
+   "returns": "bytes | None"
+  },
+  {
+   "name": "extract_media",
+   "positional": [
+    "src",
+    "dest_dir"
+   ],
+   "keywords": [
+    {
+     "name": "workers",
+     "type": "int | None",
+     "default": null
+    }
+   ],
+   "returns": "tuple[MediaItem, ...]"
+  },
+  {
+   "name": "replace_text",
+   "positional": [
+    "src",
+    "dst",
+    "mapping"
+   ],
+   "keywords": [
+    {
+     "name": "regex",
+     "type": "bool",
+     "default": false
+    },
+    {
+     "name": "match_case",
+     "type": "bool",
+     "default": true
+    },
+    {
+     "name": "scope",
+     "type": "Literal['all', 'slides', 'notes']",
+     "default": "all"
+    }
+   ],
+   "returns": "ReplaceReport"
+  },
+  {
+   "name": "set_core_properties",
+   "positional": [
+    "src",
+    "dst"
+   ],
+   "keywords": [],
+   "returns": "None",
+   "var_keyword": [
+    "props",
+    "object"
+   ]
+  },
+  {
+   "name": "fill_template",
+   "positional": [
+    "template",
+    "dst",
+    "data"
+   ],
+   "keywords": [
+    {
+     "name": "missing",
+     "type": "Literal['error', 'keep', 'empty']",
+     "default": "error"
+    }
+   ],
+   "returns": "FillReport"
+  },
+  {
+   "name": "select_slides",
+   "positional": [
+    "src",
+    "dst",
+    "indices"
+   ],
+   "keywords": [],
+   "returns": "SelectReport"
+  },
+  {
+   "name": "split",
+   "positional": [
+    "src",
+    "dest_dir"
+   ],
+   "keywords": [],
+   "returns": "SplitReport"
+  },
+  {
+   "name": "merge",
+   "positional": [
+    "sources",
+    "dst"
+   ],
+   "keywords": [],
+   "returns": "MergeReport"
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+id = "DIV-282"
+title = "guarded table iterator chain reaches recursion limit on CPython 3.9"
+input_class = "synthetic"
+delta = "For the crash-matrix table-iterators case deep10000/direct/100000 on CPython 3.9, python-pptx returns and rusty_pptx raises RecursionError with its native stack guard active."
+scope = "Only the measured CPython 3.9 deep10000/direct/100000 table-iterators outcome pair. Crashes, hangs and memory verdicts are never waived."
+owner_task = "T30b"
+approval = [{ note = "approved", owner = "lead", date = "2026-12-02" }]
+status_note = "Accepted under the owner-delegated correctness rule. Keep the stack guard and its documented RecursionError for the single measured direct iterator case. The exception applies solely to the documented outcome pair."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/crash/test_waivers.py::test_div_282_waives_only_the_measured_table_cell" },
+]

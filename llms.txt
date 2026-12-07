@@ -1,0 +1,26 @@
+# rusty-pptx
+
+> Python library for reading and writing PowerPoint .pptx files, with a Rust core. `rusty_pptx` follows the python-pptx 1.0.2 API; `rusty_pptx.fast` runs whole jobs (parse, text and JSON export, search, replace, template filling, split and merge, inventory, diff) in Rust.
+
+Install with `pip install rusty-pptx` and import `rusty_pptx`. `rusty_pptx.fast` objects are read-only values. There are no runtime dependencies.
+
+## Docs
+
+- [README](https://raw.githubusercontent.com/AdamKrysztopa/rusty-pptx/HEAD/README.md): install, both APIs with tested examples, performance, platforms
+- [Skill for coding agents](https://raw.githubusercontent.com/AdamKrysztopa/rusty-pptx/HEAD/docs/agents/rusty-pptx/SKILL.md): which API to pick, recipes, pitfalls and limits
+
+## API reference
+
+- [rusty_pptx.fast stubs](https://raw.githubusercontent.com/AdamKrysztopa/rusty-pptx/HEAD/python/rusty_pptx/fast/__init__.pyi): every FAST function and result type
+- [rusty_pptx stubs](https://raw.githubusercontent.com/AdamKrysztopa/rusty-pptx/HEAD/python/rusty_pptx/__init__.pyi): the entry point of the python-pptx API; the other `.pyi` files sit beside it
+- [FAST diff](https://raw.githubusercontent.com/AdamKrysztopa/rusty-pptx/HEAD/docs/fast-diff.md): what `fast.diff` compares and how it matches slides and shapes
+- [FAST edit](https://raw.githubusercontent.com/AdamKrysztopa/rusty-pptx/HEAD/docs/fast-edit.md): `fast.replace_text` and `fast.set_core_properties`
+
+## Compatibility
+
+- [Compatibility](https://raw.githubusercontent.com/AdamKrysztopa/rusty-pptx/HEAD/docs/compatibility.md): platforms, limits of the Rust API, robustness
+- [Divergences](https://raw.githubusercontent.com/AdamKrysztopa/rusty-pptx/HEAD/docs/divergences.md): every known difference from python-pptx
+
+## Optional
+
+- [llms-full.txt](https://raw.githubusercontent.com/AdamKrysztopa/rusty-pptx/HEAD/llms-full.txt): the README, the FAST stubs and the docs above in one file

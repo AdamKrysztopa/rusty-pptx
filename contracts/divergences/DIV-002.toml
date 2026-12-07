@@ -1,0 +1,10 @@
+id = "DIV-002"
+title = "fit_text with Pillow's RAQM layout"
+input_class = "supported"
+owner_task = "T22"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-26" }]
+delta = "`TextFrame.fit_text()` implements the BASIC layout profile (Skrifa hinted metrics with kerning). When Pillow uses RAQM layout (libraqm and FriBiDi found at runtime), python-pptx can choose a different size. For `\"AV AV\"` in the 47 x 15 box from probe P4, BASIC gives 17 pt and RAQM gives 18 pt."
+scope = "Oracle environments where Pillow has RAQM available."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_t22g_raqm.py::test_raqm_layout_fits_av_av_one_point_larger" },
+]

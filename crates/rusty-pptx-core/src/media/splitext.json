@@ -1,0 +1,1682 @@
+[
+{
+"name": "",
+"posix": "",
+"nt": ""
+},
+{
+"name": "/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": "a",
+"posix": "",
+"nt": ""
+},
+{
+"name": "a/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "a\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".a",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".a/",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".a\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": "..a",
+"posix": "",
+"nt": ""
+},
+{
+"name": "..a/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "..a\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": "a.",
+"posix": "",
+"nt": ""
+},
+{
+"name": "a./",
+"posix": "",
+"nt": ""
+},
+{
+"name": "a.\\",
+"posix": "\\",
+"nt": ""
+},
+{
+"name": "a..",
+"posix": "",
+"nt": ""
+},
+{
+"name": "a../",
+"posix": "",
+"nt": ""
+},
+{
+"name": "a..\\",
+"posix": "\\",
+"nt": ""
+},
+{
+"name": ".",
+"posix": "",
+"nt": ""
+},
+{
+"name": "./",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": "..",
+"posix": "",
+"nt": ""
+},
+{
+"name": "../",
+"posix": "",
+"nt": ""
+},
+{
+"name": "..\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": "...",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".../",
+"posix": "",
+"nt": ""
+},
+{
+"name": "...\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": "a.b",
+"posix": "b",
+"nt": "b"
+},
+{
+"name": "a.b/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "a.b\\",
+"posix": "b\\",
+"nt": ""
+},
+{
+"name": "a.b.c",
+"posix": "c",
+"nt": "c"
+},
+{
+"name": "a.b.c/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "a.b.c\\",
+"posix": "c\\",
+"nt": ""
+},
+{
+"name": ".a.b",
+"posix": "b",
+"nt": "b"
+},
+{
+"name": ".a.b/",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".a.b\\",
+"posix": "b\\",
+"nt": ""
+},
+{
+"name": "a. b",
+"posix": " b",
+"nt": " b"
+},
+{
+"name": "a. b/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "a. b\\",
+"posix": " b\\",
+"nt": ""
+},
+{
+"name": "\u00e9.\u00fc",
+"posix": "\u00fc",
+"nt": "\u00fc"
+},
+{
+"name": "\u00e9.\u00fc/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "\u00e9.\u00fc\\",
+"posix": "\u00fc\\",
+"nt": ""
+},
+{
+"name": "d/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d//",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/a",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/a/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/a\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/.a",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/.a/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/.a\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/..a",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/..a/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/..a\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/a.",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/a./",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/a.\\",
+"posix": "\\",
+"nt": ""
+},
+{
+"name": "d/a..",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/a../",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/a..\\",
+"posix": "\\",
+"nt": ""
+},
+{
+"name": "d/.",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/./",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/.\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/..",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/../",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/..\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/...",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/.../",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/...\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/a.b",
+"posix": "b",
+"nt": "b"
+},
+{
+"name": "d/a.b/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/a.b\\",
+"posix": "b\\",
+"nt": ""
+},
+{
+"name": "d/a.b.c",
+"posix": "c",
+"nt": "c"
+},
+{
+"name": "d/a.b.c/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/a.b.c\\",
+"posix": "c\\",
+"nt": ""
+},
+{
+"name": "d/.a.b",
+"posix": "b",
+"nt": "b"
+},
+{
+"name": "d/.a.b/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/.a.b\\",
+"posix": "b\\",
+"nt": ""
+},
+{
+"name": "d/a. b",
+"posix": " b",
+"nt": " b"
+},
+{
+"name": "d/a. b/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/a. b\\",
+"posix": " b\\",
+"nt": ""
+},
+{
+"name": "d/\u00e9.\u00fc",
+"posix": "\u00fc",
+"nt": "\u00fc"
+},
+{
+"name": "d/\u00e9.\u00fc/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d/\u00e9.\u00fc\\",
+"posix": "\u00fc\\",
+"nt": ""
+},
+{
+"name": "d.e/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e//",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/a",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/a/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/a\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/.a",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/.a/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/.a\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/..a",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/..a/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/..a\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/a.",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/a./",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/a.\\",
+"posix": "\\",
+"nt": ""
+},
+{
+"name": "d.e/a..",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/a../",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/a..\\",
+"posix": "\\",
+"nt": ""
+},
+{
+"name": "d.e/.",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/./",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/.\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/..",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/../",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/..\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/...",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/.../",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/...\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/a.b",
+"posix": "b",
+"nt": "b"
+},
+{
+"name": "d.e/a.b/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/a.b\\",
+"posix": "b\\",
+"nt": ""
+},
+{
+"name": "d.e/a.b.c",
+"posix": "c",
+"nt": "c"
+},
+{
+"name": "d.e/a.b.c/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/a.b.c\\",
+"posix": "c\\",
+"nt": ""
+},
+{
+"name": "d.e/.a.b",
+"posix": "b",
+"nt": "b"
+},
+{
+"name": "d.e/.a.b/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/.a.b\\",
+"posix": "b\\",
+"nt": ""
+},
+{
+"name": "d.e/a. b",
+"posix": " b",
+"nt": " b"
+},
+{
+"name": "d.e/a. b/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/a. b\\",
+"posix": " b\\",
+"nt": ""
+},
+{
+"name": "d.e/\u00e9.\u00fc",
+"posix": "\u00fc",
+"nt": "\u00fc"
+},
+{
+"name": "d.e/\u00e9.\u00fc/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e/\u00e9.\u00fc\\",
+"posix": "\u00fc\\",
+"nt": ""
+},
+{
+"name": "d\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d\\/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d\\\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d\\a",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d\\a/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d\\a\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d\\.a",
+"posix": "a",
+"nt": ""
+},
+{
+"name": "d\\.a/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d\\.a\\",
+"posix": "a\\",
+"nt": ""
+},
+{
+"name": "d\\..a",
+"posix": "a",
+"nt": ""
+},
+{
+"name": "d\\..a/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d\\..a\\",
+"posix": "a\\",
+"nt": ""
+},
+{
+"name": "d\\a.",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d\\a./",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d\\a.\\",
+"posix": "\\",
+"nt": ""
+},
+{
+"name": "d\\a..",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d\\a../",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d\\a..\\",
+"posix": "\\",
+"nt": ""
+},
+{
+"name": "d\\.",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d\\./",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d\\.\\",
+"posix": "\\",
+"nt": ""
+},
+{
+"name": "d\\..",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d\\../",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d\\..\\",
+"posix": "\\",
+"nt": ""
+},
+{
+"name": "d\\...",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d\\.../",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d\\...\\",
+"posix": "\\",
+"nt": ""
+},
+{
+"name": "d\\a.b",
+"posix": "b",
+"nt": "b"
+},
+{
+"name": "d\\a.b/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d\\a.b\\",
+"posix": "b\\",
+"nt": ""
+},
+{
+"name": "d\\a.b.c",
+"posix": "c",
+"nt": "c"
+},
+{
+"name": "d\\a.b.c/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d\\a.b.c\\",
+"posix": "c\\",
+"nt": ""
+},
+{
+"name": "d\\.a.b",
+"posix": "b",
+"nt": "b"
+},
+{
+"name": "d\\.a.b/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d\\.a.b\\",
+"posix": "b\\",
+"nt": ""
+},
+{
+"name": "d\\a. b",
+"posix": " b",
+"nt": " b"
+},
+{
+"name": "d\\a. b/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d\\a. b\\",
+"posix": " b\\",
+"nt": ""
+},
+{
+"name": "d\\\u00e9.\u00fc",
+"posix": "\u00fc",
+"nt": "\u00fc"
+},
+{
+"name": "d\\\u00e9.\u00fc/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d\\\u00e9.\u00fc\\",
+"posix": "\u00fc\\",
+"nt": ""
+},
+{
+"name": "d.e\\",
+"posix": "e\\",
+"nt": ""
+},
+{
+"name": "d.e\\/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e\\\\",
+"posix": "e\\\\",
+"nt": ""
+},
+{
+"name": "d.e\\a",
+"posix": "e\\a",
+"nt": ""
+},
+{
+"name": "d.e\\a/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e\\a\\",
+"posix": "e\\a\\",
+"nt": ""
+},
+{
+"name": "d.e\\.a",
+"posix": "a",
+"nt": ""
+},
+{
+"name": "d.e\\.a/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e\\.a\\",
+"posix": "a\\",
+"nt": ""
+},
+{
+"name": "d.e\\..a",
+"posix": "a",
+"nt": ""
+},
+{
+"name": "d.e\\..a/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e\\..a\\",
+"posix": "a\\",
+"nt": ""
+},
+{
+"name": "d.e\\a.",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e\\a./",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e\\a.\\",
+"posix": "\\",
+"nt": ""
+},
+{
+"name": "d.e\\a..",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e\\a../",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e\\a..\\",
+"posix": "\\",
+"nt": ""
+},
+{
+"name": "d.e\\.",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e\\./",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e\\.\\",
+"posix": "\\",
+"nt": ""
+},
+{
+"name": "d.e\\..",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e\\../",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e\\..\\",
+"posix": "\\",
+"nt": ""
+},
+{
+"name": "d.e\\...",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e\\.../",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e\\...\\",
+"posix": "\\",
+"nt": ""
+},
+{
+"name": "d.e\\a.b",
+"posix": "b",
+"nt": "b"
+},
+{
+"name": "d.e\\a.b/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e\\a.b\\",
+"posix": "b\\",
+"nt": ""
+},
+{
+"name": "d.e\\a.b.c",
+"posix": "c",
+"nt": "c"
+},
+{
+"name": "d.e\\a.b.c/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e\\a.b.c\\",
+"posix": "c\\",
+"nt": ""
+},
+{
+"name": "d.e\\.a.b",
+"posix": "b",
+"nt": "b"
+},
+{
+"name": "d.e\\.a.b/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e\\.a.b\\",
+"posix": "b\\",
+"nt": ""
+},
+{
+"name": "d.e\\a. b",
+"posix": " b",
+"nt": " b"
+},
+{
+"name": "d.e\\a. b/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e\\a. b\\",
+"posix": " b\\",
+"nt": ""
+},
+{
+"name": "d.e\\\u00e9.\u00fc",
+"posix": "\u00fc",
+"nt": "\u00fc"
+},
+{
+"name": "d.e\\\u00e9.\u00fc/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "d.e\\\u00e9.\u00fc\\",
+"posix": "\u00fc\\",
+"nt": ""
+},
+{
+"name": ".d/",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d//",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/a",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/a/",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/a\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/.a",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/.a/",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/.a\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/..a",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/..a/",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/..a\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/a.",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/a./",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/a.\\",
+"posix": "\\",
+"nt": ""
+},
+{
+"name": ".d/a..",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/a../",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/a..\\",
+"posix": "\\",
+"nt": ""
+},
+{
+"name": ".d/.",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/./",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/.\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/..",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/../",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/..\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/...",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/.../",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/...\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/a.b",
+"posix": "b",
+"nt": "b"
+},
+{
+"name": ".d/a.b/",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/a.b\\",
+"posix": "b\\",
+"nt": ""
+},
+{
+"name": ".d/a.b.c",
+"posix": "c",
+"nt": "c"
+},
+{
+"name": ".d/a.b.c/",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/a.b.c\\",
+"posix": "c\\",
+"nt": ""
+},
+{
+"name": ".d/.a.b",
+"posix": "b",
+"nt": "b"
+},
+{
+"name": ".d/.a.b/",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/.a.b\\",
+"posix": "b\\",
+"nt": ""
+},
+{
+"name": ".d/a. b",
+"posix": " b",
+"nt": " b"
+},
+{
+"name": ".d/a. b/",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/a. b\\",
+"posix": " b\\",
+"nt": ""
+},
+{
+"name": ".d/\u00e9.\u00fc",
+"posix": "\u00fc",
+"nt": "\u00fc"
+},
+{
+"name": ".d/\u00e9.\u00fc/",
+"posix": "",
+"nt": ""
+},
+{
+"name": ".d/\u00e9.\u00fc\\",
+"posix": "\u00fc\\",
+"nt": ""
+},
+{
+"name": "C:\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:\\/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:\\\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:\\a",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:\\a/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:\\a\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:\\.a",
+"posix": "a",
+"nt": ""
+},
+{
+"name": "C:\\.a/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:\\.a\\",
+"posix": "a\\",
+"nt": ""
+},
+{
+"name": "C:\\..a",
+"posix": "a",
+"nt": ""
+},
+{
+"name": "C:\\..a/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:\\..a\\",
+"posix": "a\\",
+"nt": ""
+},
+{
+"name": "C:\\a.",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:\\a./",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:\\a.\\",
+"posix": "\\",
+"nt": ""
+},
+{
+"name": "C:\\a..",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:\\a../",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:\\a..\\",
+"posix": "\\",
+"nt": ""
+},
+{
+"name": "C:\\.",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:\\./",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:\\.\\",
+"posix": "\\",
+"nt": ""
+},
+{
+"name": "C:\\..",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:\\../",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:\\..\\",
+"posix": "\\",
+"nt": ""
+},
+{
+"name": "C:\\...",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:\\.../",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:\\...\\",
+"posix": "\\",
+"nt": ""
+},
+{
+"name": "C:\\a.b",
+"posix": "b",
+"nt": "b"
+},
+{
+"name": "C:\\a.b/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:\\a.b\\",
+"posix": "b\\",
+"nt": ""
+},
+{
+"name": "C:\\a.b.c",
+"posix": "c",
+"nt": "c"
+},
+{
+"name": "C:\\a.b.c/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:\\a.b.c\\",
+"posix": "c\\",
+"nt": ""
+},
+{
+"name": "C:\\.a.b",
+"posix": "b",
+"nt": "b"
+},
+{
+"name": "C:\\.a.b/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:\\.a.b\\",
+"posix": "b\\",
+"nt": ""
+},
+{
+"name": "C:\\a. b",
+"posix": " b",
+"nt": " b"
+},
+{
+"name": "C:\\a. b/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:\\a. b\\",
+"posix": " b\\",
+"nt": ""
+},
+{
+"name": "C:\\\u00e9.\u00fc",
+"posix": "\u00fc",
+"nt": "\u00fc"
+},
+{
+"name": "C:\\\u00e9.\u00fc/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:\\\u00e9.\u00fc\\",
+"posix": "\u00fc\\",
+"nt": ""
+},
+{
+"name": "C:",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:a",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:a/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:a\\",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:.a",
+"posix": "a",
+"nt": "a"
+},
+{
+"name": "C:.a/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:.a\\",
+"posix": "a\\",
+"nt": ""
+},
+{
+"name": "C:..a",
+"posix": "a",
+"nt": "a"
+},
+{
+"name": "C:..a/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:..a\\",
+"posix": "a\\",
+"nt": ""
+},
+{
+"name": "C:a.",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:a./",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:a.\\",
+"posix": "\\",
+"nt": ""
+},
+{
+"name": "C:a..",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:a../",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:a..\\",
+"posix": "\\",
+"nt": ""
+},
+{
+"name": "C:.",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:./",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:.\\",
+"posix": "\\",
+"nt": ""
+},
+{
+"name": "C:..",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:../",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:..\\",
+"posix": "\\",
+"nt": ""
+},
+{
+"name": "C:...",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:.../",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:...\\",
+"posix": "\\",
+"nt": ""
+},
+{
+"name": "C:a.b",
+"posix": "b",
+"nt": "b"
+},
+{
+"name": "C:a.b/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:a.b\\",
+"posix": "b\\",
+"nt": ""
+},
+{
+"name": "C:a.b.c",
+"posix": "c",
+"nt": "c"
+},
+{
+"name": "C:a.b.c/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:a.b.c\\",
+"posix": "c\\",
+"nt": ""
+},
+{
+"name": "C:.a.b",
+"posix": "b",
+"nt": "b"
+},
+{
+"name": "C:.a.b/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:.a.b\\",
+"posix": "b\\",
+"nt": ""
+},
+{
+"name": "C:a. b",
+"posix": " b",
+"nt": " b"
+},
+{
+"name": "C:a. b/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:a. b\\",
+"posix": " b\\",
+"nt": ""
+},
+{
+"name": "C:\u00e9.\u00fc",
+"posix": "\u00fc",
+"nt": "\u00fc"
+},
+{
+"name": "C:\u00e9.\u00fc/",
+"posix": "",
+"nt": ""
+},
+{
+"name": "C:\u00e9.\u00fc\\",
+"posix": "\u00fc\\",
+"nt": ""
+}
+]

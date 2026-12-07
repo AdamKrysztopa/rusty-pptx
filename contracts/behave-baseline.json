@@ -1,0 +1,15 @@
+{
+  "behave": "1.3.3",
+  "case_ids_sha256": "780f396afaebee159c2012f03204884c84203cfa131a94da89f69c9cc5e5bb36",
+  "failed": 0,
+  "passed": 973,
+  "python_pptx": "1.0.2",
+  "total": 973,
+  "without_fixture": {
+    "failed": [
+      "features/prs-coreprops.feature:12",
+      "features/prs-coreprops.feature:16"
+    ],
+    "path": "tests/test_files/no-core-props.pptx"
+  }
+}

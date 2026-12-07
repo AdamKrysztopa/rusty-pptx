@@ -1,0 +1,10 @@
+id = "DIV-012"
+title = "item assignment of an ancestor or of the element itself"
+input_class = "safety"
+owner_task = "T10"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+delta = "In lxml, `parent[i] = node` performs no cycle check: if `node` is `parent` or an ancestor of it, lxml links a cycle. If `node` is already `parent[i]`, lxml frees the node's tail text and then reads it (a use-after-free). rusty_pptx raises ValueError(\"cannot append parent to itself\") for an ancestor, before changing anything. When `node` is already `parent[i]`, it removes the node's tail, which is what lxml removes before the freed memory is read, and changes nothing else."
+scope = "`element[index] = value` with `value` being the element, an ancestor of it, or the child already at that index."
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_tree_differential.py::test_divergence_item_assignment_of_ancestor_or_self" },
+]

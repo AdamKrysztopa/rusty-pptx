@@ -1,0 +1,7253 @@
+{
+ "instances": {
+  "pptx.action.ActionSetting": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.base.BaseShape.click_action",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "click_action"
+    ]
+   ]
+  },
+  "pptx.action.Hyperlink": {
+   "root": {
+    "new": true
+   },
+   "rows": [
+    "pptx.action.ActionSetting.hyperlink",
+    "pptx.dml.fill.FillFormat.gradient",
+    "pptx.presentation.Presentation.slide_layouts",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.autoshape.Shape.fill",
+    "pptx.shapes.base.BaseShape.click_action",
+    "pptx.shapes.shapetree._BaseGroupShapes.add_shape",
+    "pptx.slide.Slide.shapes",
+    "pptx.slide.Slides.add_slide"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "call",
+     "add_slide",
+     [
+      {
+       "ref": [
+        [
+         "attr",
+         "slide_layouts"
+        ],
+        [
+         "item",
+         6
+        ]
+       ]
+      }
+     ]
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "call",
+     "add_shape",
+     [
+      {
+       "get": "enum.shapes.MSO_SHAPE.RECTANGLE"
+      },
+      0,
+      0,
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      },
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      }
+     ]
+    ],
+    [
+     "with",
+     [
+      [
+       "attr",
+       "fill"
+      ],
+      [
+       "call",
+       "gradient",
+       []
+      ]
+     ]
+    ],
+    [
+     "attr",
+     "click_action"
+    ],
+    [
+     "attr",
+     "hyperlink"
+    ]
+   ]
+  },
+  "pptx.chart.axis.AxisTitle": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.axis._BaseAxis.axis_title",
+    "pptx.chart.chart.Chart.category_axis",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "category_axis"
+    ],
+    [
+     "attr",
+     "axis_title"
+    ]
+   ]
+  },
+  "pptx.chart.axis.CategoryAxis": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.category_axis",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "category_axis"
+    ]
+   ]
+  },
+  "pptx.chart.axis.DateAxis": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.category_axis",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     6
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "category_axis"
+    ]
+   ]
+  },
+  "pptx.chart.axis.MajorGridlines": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.axis._BaseAxis.major_gridlines",
+    "pptx.chart.chart.Chart.category_axis",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "category_axis"
+    ],
+    [
+     "attr",
+     "major_gridlines"
+    ]
+   ]
+  },
+  "pptx.chart.axis.TickLabels": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.axis._BaseAxis.tick_labels",
+    "pptx.chart.chart.Chart.category_axis",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "category_axis"
+    ],
+    [
+     "attr",
+     "tick_labels"
+    ]
+   ]
+  },
+  "pptx.chart.axis.ValueAxis": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.value_axis",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "value_axis"
+    ]
+   ]
+  },
+  "pptx.chart.category.Categories": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.plots",
+    "pptx.chart.plot._BasePlot.categories",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "plots"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "categories"
+    ]
+   ]
+  },
+  "pptx.chart.category.Category": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.plots",
+    "pptx.chart.plot._BasePlot.categories",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "plots"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "categories"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.chart.category.CategoryLevel": {
+   "root": {
+    "open": "cht-category-access.pptx"
+   },
+   "rows": [
+    "pptx.chart.category.Categories.levels",
+    "pptx.chart.chart.Chart.plots",
+    "pptx.chart.plot._BasePlot.categories",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     1
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "plots"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "categories"
+    ],
+    [
+     "attr",
+     "levels"
+    ],
+    [
+     "item",
+     0
+    ]
+   ]
+  },
+  "pptx.chart.chart.Chart": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ]
+   ]
+  },
+  "pptx.chart.chart.ChartTitle": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.chart_title",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "chart_title"
+    ]
+   ]
+  },
+  "pptx.chart.chart._Plots": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.plots",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "plots"
+    ]
+   ]
+  },
+  "pptx.chart.data.BubbleChartData": {
+   "root": {
+    "args": [],
+    "call": "chart.data.BubbleChartData"
+   },
+   "rows": [
+    "pptx.chart.data.BubbleChartData.add_series",
+    "pptx.chart.data.BubbleSeriesData.add_data_point"
+   ],
+   "steps": [
+    [
+     "with",
+     [
+      [
+       "call",
+       "add_series",
+       [
+        "s"
+       ]
+      ],
+      [
+       "call",
+       "add_data_point",
+       [
+        1,
+        2,
+        3
+       ]
+      ]
+     ]
+    ]
+   ]
+  },
+  "pptx.chart.data.BubbleDataPoint": {
+   "root": {
+    "args": [],
+    "call": "chart.data.BubbleChartData"
+   },
+   "rows": [
+    "pptx.chart.data.BubbleChartData.add_series",
+    "pptx.chart.data.BubbleSeriesData.add_data_point"
+   ],
+   "steps": [
+    [
+     "with",
+     [
+      [
+       "call",
+       "add_series",
+       [
+        "s"
+       ]
+      ],
+      [
+       "call",
+       "add_data_point",
+       [
+        1,
+        2,
+        3
+       ]
+      ]
+     ]
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.chart.data.BubbleSeriesData": {
+   "root": {
+    "args": [],
+    "call": "chart.data.BubbleChartData"
+   },
+   "rows": [
+    "pptx.chart.data.BubbleChartData.add_series",
+    "pptx.chart.data.BubbleSeriesData.add_data_point"
+   ],
+   "steps": [
+    [
+     "with",
+     [
+      [
+       "call",
+       "add_series",
+       [
+        "s"
+       ]
+      ],
+      [
+       "call",
+       "add_data_point",
+       [
+        1,
+        2,
+        3
+       ]
+      ]
+     ]
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.chart.data.Categories": {
+   "root": {
+    "args": [],
+    "call": "chart.data.ChartData"
+   },
+   "rows": [
+    "pptx.chart.data.CategoryChartData.categories"
+   ],
+   "steps": [
+    [
+     "attr",
+     "categories"
+    ]
+   ]
+  },
+  "pptx.chart.data.Category": {
+   "root": {
+    "args": [],
+    "call": "chart.data.CategoryChartData"
+   },
+   "rows": [
+    "pptx.chart.data.CategoryChartData.add_series",
+    "pptx.chart.data.CategoryChartData.categories"
+   ],
+   "steps": [
+    [
+     "set",
+     "categories",
+     [
+      "a",
+      "b"
+     ]
+    ],
+    [
+     "with",
+     [
+      [
+       "call",
+       "add_series",
+       [
+        "s",
+        {
+         "tuple": [
+          1,
+          2
+         ]
+        }
+       ]
+      ]
+     ]
+    ],
+    [
+     "attr",
+     "categories"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.chart.data.CategoryChartData": {
+   "root": {
+    "args": [],
+    "call": "chart.data.CategoryChartData"
+   },
+   "rows": [
+    "pptx.chart.data.CategoryChartData.add_series",
+    "pptx.chart.data.CategoryChartData.categories"
+   ],
+   "steps": [
+    [
+     "set",
+     "categories",
+     [
+      "a",
+      "b"
+     ]
+    ],
+    [
+     "with",
+     [
+      [
+       "call",
+       "add_series",
+       [
+        "s",
+        {
+         "tuple": [
+          1,
+          2
+         ]
+        }
+       ]
+      ]
+     ]
+    ]
+   ]
+  },
+  "pptx.chart.data.CategoryDataPoint": {
+   "root": {
+    "args": [],
+    "call": "chart.data.CategoryChartData"
+   },
+   "rows": [
+    "pptx.chart.data.CategoryChartData.add_series",
+    "pptx.chart.data.CategoryChartData.categories"
+   ],
+   "steps": [
+    [
+     "set",
+     "categories",
+     [
+      "a",
+      "b"
+     ]
+    ],
+    [
+     "with",
+     [
+      [
+       "call",
+       "add_series",
+       [
+        "s",
+        {
+         "tuple": [
+          1,
+          2
+         ]
+        }
+       ]
+      ]
+     ]
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.chart.data.CategorySeriesData": {
+   "root": {
+    "args": [],
+    "call": "chart.data.CategoryChartData"
+   },
+   "rows": [
+    "pptx.chart.data.CategoryChartData.add_series",
+    "pptx.chart.data.CategoryChartData.categories"
+   ],
+   "steps": [
+    [
+     "set",
+     "categories",
+     [
+      "a",
+      "b"
+     ]
+    ],
+    [
+     "with",
+     [
+      [
+       "call",
+       "add_series",
+       [
+        "s",
+        {
+         "tuple": [
+          1,
+          2
+         ]
+        }
+       ]
+      ]
+     ]
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.chart.data.ChartData": {
+   "root": {
+    "args": [],
+    "call": "chart.data.ChartData"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.chart.data.XyChartData": {
+   "root": {
+    "args": [],
+    "call": "chart.data.XyChartData"
+   },
+   "rows": [
+    "pptx.chart.data.XyChartData.add_series",
+    "pptx.chart.data.XySeriesData.add_data_point"
+   ],
+   "steps": [
+    [
+     "with",
+     [
+      [
+       "call",
+       "add_series",
+       [
+        "s"
+       ]
+      ],
+      [
+       "call",
+       "add_data_point",
+       [
+        1,
+        2
+       ]
+      ]
+     ]
+    ]
+   ]
+  },
+  "pptx.chart.data.XyDataPoint": {
+   "root": {
+    "args": [],
+    "call": "chart.data.XyChartData"
+   },
+   "rows": [
+    "pptx.chart.data.XyChartData.add_series",
+    "pptx.chart.data.XySeriesData.add_data_point"
+   ],
+   "steps": [
+    [
+     "with",
+     [
+      [
+       "call",
+       "add_series",
+       [
+        "s"
+       ]
+      ],
+      [
+       "call",
+       "add_data_point",
+       [
+        1,
+        2
+       ]
+      ]
+     ]
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.chart.data.XySeriesData": {
+   "root": {
+    "args": [],
+    "call": "chart.data.XyChartData"
+   },
+   "rows": [
+    "pptx.chart.data.XyChartData.add_series",
+    "pptx.chart.data.XySeriesData.add_data_point"
+   ],
+   "steps": [
+    [
+     "with",
+     [
+      [
+       "call",
+       "add_series",
+       [
+        "s"
+       ]
+      ],
+      [
+       "call",
+       "add_data_point",
+       [
+        1,
+        2
+       ]
+      ]
+     ]
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.chart.datalabel.DataLabel": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.series",
+    "pptx.chart.point.Point.data_label",
+    "pptx.chart.series._BaseCategorySeries.points",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "series"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "points"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "data_label"
+    ]
+   ]
+  },
+  "pptx.chart.datalabel.DataLabels": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.plots",
+    "pptx.chart.plot._BasePlot.data_labels",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "plots"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "data_labels"
+    ]
+   ]
+  },
+  "pptx.chart.legend.Legend": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.legend",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "legend"
+    ]
+   ]
+  },
+  "pptx.chart.marker.Marker": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.series",
+    "pptx.chart.series._MarkerMixin.marker",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     2
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "series"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "marker"
+    ]
+   ]
+  },
+  "pptx.chart.plot.Area3DPlot": {
+   "root": {
+    "open": "cht-chart-type.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.plots",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     3
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "plots"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.chart.plot.AreaPlot": {
+   "root": {
+    "open": "cht-chart-type.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.plots",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "plots"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.chart.plot.BarPlot": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.plots",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "plots"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.chart.plot.BubblePlot": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.plots",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     3
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "plots"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.chart.plot.DoughnutPlot": {
+   "root": {
+    "open": "cht-datalabels.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.plots",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     3
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "plots"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.chart.plot.LinePlot": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.plots",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     6
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "plots"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.chart.plot.PiePlot": {
+   "root": {
+    "open": "cht-datalabels.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.plots",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     4
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "plots"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.chart.plot.RadarPlot": {
+   "root": {
+    "open": "cht-chart-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.plots",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "plots"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.chart.plot.XyPlot": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.plots",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     2
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "plots"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.chart.point.BubblePoints": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.series",
+    "pptx.chart.series.BubbleSeries.points",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     3
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "series"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "points"
+    ]
+   ]
+  },
+  "pptx.chart.point.CategoryPoints": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.series",
+    "pptx.chart.series._BaseCategorySeries.points",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "series"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "points"
+    ]
+   ]
+  },
+  "pptx.chart.point.Point": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.series",
+    "pptx.chart.series._BaseCategorySeries.points",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "series"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "points"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.chart.point.XyPoints": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.series",
+    "pptx.chart.series.XySeries.points",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     2
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "series"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "points"
+    ]
+   ]
+  },
+  "pptx.chart.series.AreaSeries": {
+   "root": {
+    "open": "cht-chart-type.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.series",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "series"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.chart.series.BarSeries": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.series",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "series"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.chart.series.BubbleSeries": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.series",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     3
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "series"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.chart.series.LineSeries": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.series",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     6
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "series"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.chart.series.PieSeries": {
+   "root": {
+    "open": "cht-datalabels.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.series",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     3
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "series"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.chart.series.RadarSeries": {
+   "root": {
+    "open": "cht-chart-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.series",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "series"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.chart.series.SeriesCollection": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.series",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "series"
+    ]
+   ]
+  },
+  "pptx.chart.series.XySeries": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.series",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     2
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "series"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.chart.xlsx.BubbleWorkbookWriter": {
+   "root": {
+    "args": [
+     {
+      "build": {
+       "root": {
+        "args": [],
+        "call": "chart.data.BubbleChartData"
+       },
+       "steps": [
+        [
+         "with",
+         [
+          [
+           "call",
+           "add_series",
+           [
+            "s"
+           ]
+          ],
+          [
+           "call",
+           "add_data_point",
+           [
+            1,
+            2,
+            3
+           ]
+          ]
+         ]
+        ]
+       ]
+      }
+     }
+    ],
+    "call": "chart.xlsx.BubbleWorkbookWriter"
+   },
+   "rows": [
+    "pptx.chart.data.BubbleChartData.add_series",
+    "pptx.chart.data.BubbleSeriesData.add_data_point"
+   ],
+   "steps": []
+  },
+  "pptx.chart.xlsx.CategoryWorkbookWriter": {
+   "root": {
+    "args": [
+     {
+      "build": {
+       "root": {
+        "args": [],
+        "call": "chart.data.CategoryChartData"
+       },
+       "steps": [
+        [
+         "set",
+         "categories",
+         [
+          "a",
+          "b"
+         ]
+        ],
+        [
+         "with",
+         [
+          [
+           "call",
+           "add_series",
+           [
+            "s",
+            {
+             "tuple": [
+              1,
+              2
+             ]
+            }
+           ]
+          ]
+         ]
+        ]
+       ]
+      }
+     }
+    ],
+    "call": "chart.xlsx.CategoryWorkbookWriter"
+   },
+   "rows": [
+    "pptx.chart.data.CategoryChartData.add_series",
+    "pptx.chart.data.CategoryChartData.categories"
+   ],
+   "steps": []
+  },
+  "pptx.chart.xlsx.XyWorkbookWriter": {
+   "root": {
+    "args": [
+     {
+      "build": {
+       "root": {
+        "args": [],
+        "call": "chart.data.XyChartData"
+       },
+       "steps": [
+        [
+         "with",
+         [
+          [
+           "call",
+           "add_series",
+           [
+            "s"
+           ]
+          ],
+          [
+           "call",
+           "add_data_point",
+           [
+            1,
+            2
+           ]
+          ]
+         ]
+        ]
+       ]
+      }
+     }
+    ],
+    "call": "chart.xlsx.XyWorkbookWriter"
+   },
+   "rows": [
+    "pptx.chart.data.XyChartData.add_series",
+    "pptx.chart.data.XySeriesData.add_data_point"
+   ],
+   "steps": []
+  },
+  "pptx.chart.xmlwriter._AreaChartXmlWriter": {
+   "root": {
+    "args": [
+     {
+      "get": "enum.chart.XL_CHART_TYPE.AREA"
+     },
+     {
+      "build": {
+       "root": {
+        "args": [],
+        "call": "chart.data.CategoryChartData"
+       },
+       "steps": [
+        [
+         "set",
+         "categories",
+         [
+          "a",
+          "b"
+         ]
+        ],
+        [
+         "with",
+         [
+          [
+           "call",
+           "add_series",
+           [
+            "s",
+            {
+             "tuple": [
+              1,
+              2
+             ]
+            }
+           ]
+          ]
+         ]
+        ]
+       ]
+      }
+     }
+    ],
+    "call": "chart.xmlwriter.ChartXmlWriter"
+   },
+   "rows": [
+    "pptx.chart.data.CategoryChartData.add_series",
+    "pptx.chart.data.CategoryChartData.categories"
+   ],
+   "steps": []
+  },
+  "pptx.chart.xmlwriter._BarChartXmlWriter": {
+   "root": {
+    "args": [
+     {
+      "get": "enum.chart.XL_CHART_TYPE.BAR_CLUSTERED"
+     },
+     {
+      "build": {
+       "root": {
+        "args": [],
+        "call": "chart.data.CategoryChartData"
+       },
+       "steps": [
+        [
+         "set",
+         "categories",
+         [
+          "a",
+          "b"
+         ]
+        ],
+        [
+         "with",
+         [
+          [
+           "call",
+           "add_series",
+           [
+            "s",
+            {
+             "tuple": [
+              1,
+              2
+             ]
+            }
+           ]
+          ]
+         ]
+        ]
+       ]
+      }
+     }
+    ],
+    "call": "chart.xmlwriter.ChartXmlWriter"
+   },
+   "rows": [
+    "pptx.chart.data.CategoryChartData.add_series",
+    "pptx.chart.data.CategoryChartData.categories"
+   ],
+   "steps": []
+  },
+  "pptx.chart.xmlwriter._BubbleChartXmlWriter": {
+   "root": {
+    "args": [
+     {
+      "get": "enum.chart.XL_CHART_TYPE.BUBBLE"
+     },
+     {
+      "build": {
+       "root": {
+        "args": [],
+        "call": "chart.data.BubbleChartData"
+       },
+       "steps": [
+        [
+         "with",
+         [
+          [
+           "call",
+           "add_series",
+           [
+            "s"
+           ]
+          ],
+          [
+           "call",
+           "add_data_point",
+           [
+            1,
+            2,
+            3
+           ]
+          ]
+         ]
+        ]
+       ]
+      }
+     }
+    ],
+    "call": "chart.xmlwriter.ChartXmlWriter"
+   },
+   "rows": [
+    "pptx.chart.data.BubbleChartData.add_series",
+    "pptx.chart.data.BubbleSeriesData.add_data_point"
+   ],
+   "steps": []
+  },
+  "pptx.chart.xmlwriter._BubbleSeriesXmlRewriter": {
+   "root": {
+    "args": [
+     {
+      "get": "enum.chart.XL_CHART_TYPE.BUBBLE"
+     },
+     {
+      "build": {
+       "root": {
+        "args": [],
+        "call": "chart.data.BubbleChartData"
+       },
+       "steps": [
+        [
+         "with",
+         [
+          [
+           "call",
+           "add_series",
+           [
+            "s"
+           ]
+          ],
+          [
+           "call",
+           "add_data_point",
+           [
+            1,
+            2,
+            3
+           ]
+          ]
+         ]
+        ]
+       ]
+      }
+     }
+    ],
+    "call": "chart.xmlwriter.SeriesXmlRewriterFactory"
+   },
+   "rows": [
+    "pptx.chart.data.BubbleChartData.add_series",
+    "pptx.chart.data.BubbleSeriesData.add_data_point"
+   ],
+   "steps": []
+  },
+  "pptx.chart.xmlwriter._CategorySeriesXmlRewriter": {
+   "root": {
+    "args": [
+     {
+      "get": "enum.chart.XL_CHART_TYPE.AREA"
+     },
+     {
+      "build": {
+       "root": {
+        "args": [],
+        "call": "chart.data.CategoryChartData"
+       },
+       "steps": [
+        [
+         "set",
+         "categories",
+         [
+          "a",
+          "b"
+         ]
+        ],
+        [
+         "with",
+         [
+          [
+           "call",
+           "add_series",
+           [
+            "s",
+            {
+             "tuple": [
+              1,
+              2
+             ]
+            }
+           ]
+          ]
+         ]
+        ]
+       ]
+      }
+     }
+    ],
+    "call": "chart.xmlwriter.SeriesXmlRewriterFactory"
+   },
+   "rows": [
+    "pptx.chart.data.CategoryChartData.add_series",
+    "pptx.chart.data.CategoryChartData.categories"
+   ],
+   "steps": []
+  },
+  "pptx.chart.xmlwriter._DoughnutChartXmlWriter": {
+   "root": {
+    "args": [
+     {
+      "get": "enum.chart.XL_CHART_TYPE.DOUGHNUT"
+     },
+     {
+      "build": {
+       "root": {
+        "args": [],
+        "call": "chart.data.CategoryChartData"
+       },
+       "steps": [
+        [
+         "set",
+         "categories",
+         [
+          "a",
+          "b"
+         ]
+        ],
+        [
+         "with",
+         [
+          [
+           "call",
+           "add_series",
+           [
+            "s",
+            {
+             "tuple": [
+              1,
+              2
+             ]
+            }
+           ]
+          ]
+         ]
+        ]
+       ]
+      }
+     }
+    ],
+    "call": "chart.xmlwriter.ChartXmlWriter"
+   },
+   "rows": [
+    "pptx.chart.data.CategoryChartData.add_series",
+    "pptx.chart.data.CategoryChartData.categories"
+   ],
+   "steps": []
+  },
+  "pptx.chart.xmlwriter._LineChartXmlWriter": {
+   "root": {
+    "args": [
+     {
+      "get": "enum.chart.XL_CHART_TYPE.LINE"
+     },
+     {
+      "build": {
+       "root": {
+        "args": [],
+        "call": "chart.data.CategoryChartData"
+       },
+       "steps": [
+        [
+         "set",
+         "categories",
+         [
+          "a",
+          "b"
+         ]
+        ],
+        [
+         "with",
+         [
+          [
+           "call",
+           "add_series",
+           [
+            "s",
+            {
+             "tuple": [
+              1,
+              2
+             ]
+            }
+           ]
+          ]
+         ]
+        ]
+       ]
+      }
+     }
+    ],
+    "call": "chart.xmlwriter.ChartXmlWriter"
+   },
+   "rows": [
+    "pptx.chart.data.CategoryChartData.add_series",
+    "pptx.chart.data.CategoryChartData.categories"
+   ],
+   "steps": []
+  },
+  "pptx.chart.xmlwriter._PieChartXmlWriter": {
+   "root": {
+    "args": [
+     {
+      "get": "enum.chart.XL_CHART_TYPE.PIE"
+     },
+     {
+      "build": {
+       "root": {
+        "args": [],
+        "call": "chart.data.CategoryChartData"
+       },
+       "steps": [
+        [
+         "set",
+         "categories",
+         [
+          "a",
+          "b"
+         ]
+        ],
+        [
+         "with",
+         [
+          [
+           "call",
+           "add_series",
+           [
+            "s",
+            {
+             "tuple": [
+              1,
+              2
+             ]
+            }
+           ]
+          ]
+         ]
+        ]
+       ]
+      }
+     }
+    ],
+    "call": "chart.xmlwriter.ChartXmlWriter"
+   },
+   "rows": [
+    "pptx.chart.data.CategoryChartData.add_series",
+    "pptx.chart.data.CategoryChartData.categories"
+   ],
+   "steps": []
+  },
+  "pptx.chart.xmlwriter._RadarChartXmlWriter": {
+   "root": {
+    "args": [
+     {
+      "get": "enum.chart.XL_CHART_TYPE.RADAR"
+     },
+     {
+      "build": {
+       "root": {
+        "args": [],
+        "call": "chart.data.CategoryChartData"
+       },
+       "steps": [
+        [
+         "set",
+         "categories",
+         [
+          "a",
+          "b"
+         ]
+        ],
+        [
+         "with",
+         [
+          [
+           "call",
+           "add_series",
+           [
+            "s",
+            {
+             "tuple": [
+              1,
+              2
+             ]
+            }
+           ]
+          ]
+         ]
+        ]
+       ]
+      }
+     }
+    ],
+    "call": "chart.xmlwriter.ChartXmlWriter"
+   },
+   "rows": [
+    "pptx.chart.data.CategoryChartData.add_series",
+    "pptx.chart.data.CategoryChartData.categories"
+   ],
+   "steps": []
+  },
+  "pptx.chart.xmlwriter._XyChartXmlWriter": {
+   "root": {
+    "args": [
+     {
+      "get": "enum.chart.XL_CHART_TYPE.XY_SCATTER"
+     },
+     {
+      "build": {
+       "root": {
+        "args": [],
+        "call": "chart.data.XyChartData"
+       },
+       "steps": [
+        [
+         "with",
+         [
+          [
+           "call",
+           "add_series",
+           [
+            "s"
+           ]
+          ],
+          [
+           "call",
+           "add_data_point",
+           [
+            1,
+            2
+           ]
+          ]
+         ]
+        ]
+       ]
+      }
+     }
+    ],
+    "call": "chart.xmlwriter.ChartXmlWriter"
+   },
+   "rows": [
+    "pptx.chart.data.XyChartData.add_series",
+    "pptx.chart.data.XySeriesData.add_data_point"
+   ],
+   "steps": []
+  },
+  "pptx.chart.xmlwriter._XySeriesXmlRewriter": {
+   "root": {
+    "args": [
+     {
+      "get": "enum.chart.XL_CHART_TYPE.XY_SCATTER"
+     },
+     {
+      "build": {
+       "root": {
+        "args": [],
+        "call": "chart.data.XyChartData"
+       },
+       "steps": [
+        [
+         "with",
+         [
+          [
+           "call",
+           "add_series",
+           [
+            "s"
+           ]
+          ],
+          [
+           "call",
+           "add_data_point",
+           [
+            1,
+            2
+           ]
+          ]
+         ]
+        ]
+       ]
+      }
+     }
+    ],
+    "call": "chart.xmlwriter.SeriesXmlRewriterFactory"
+   },
+   "rows": [
+    "pptx.chart.data.XyChartData.add_series",
+    "pptx.chart.data.XySeriesData.add_data_point"
+   ],
+   "steps": []
+  },
+  "pptx.dml.chtfmt.ChartFormat": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.axis._BaseAxis.format",
+    "pptx.chart.chart.Chart.category_axis",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "category_axis"
+    ],
+    [
+     "attr",
+     "format"
+    ]
+   ]
+  },
+  "pptx.dml.color.ColorFormat": {
+   "root": {
+    "new": true
+   },
+   "rows": [
+    "pptx.dml.fill.FillFormat.gradient",
+    "pptx.dml.line.LineFormat.color",
+    "pptx.presentation.Presentation.slide_layouts",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.autoshape.Shape.fill",
+    "pptx.shapes.autoshape.Shape.line",
+    "pptx.shapes.shapetree._BaseGroupShapes.add_shape",
+    "pptx.slide.Slide.shapes",
+    "pptx.slide.Slides.add_slide"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "call",
+     "add_slide",
+     [
+      {
+       "ref": [
+        [
+         "attr",
+         "slide_layouts"
+        ],
+        [
+         "item",
+         6
+        ]
+       ]
+      }
+     ]
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "call",
+     "add_shape",
+     [
+      {
+       "get": "enum.shapes.MSO_SHAPE.RECTANGLE"
+      },
+      0,
+      0,
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      },
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      }
+     ]
+    ],
+    [
+     "with",
+     [
+      [
+       "attr",
+       "fill"
+      ],
+      [
+       "call",
+       "gradient",
+       []
+      ]
+     ]
+    ],
+    [
+     "attr",
+     "line"
+    ],
+    [
+     "attr",
+     "color"
+    ]
+   ]
+  },
+  "pptx.dml.color.RGBColor": {
+   "root": {
+    "args": [
+     1,
+     2,
+     3
+    ],
+    "call": "dml.color.RGBColor"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.dml.effect.ShadowFormat": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.base.BaseShape.shadow",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shadow"
+    ]
+   ]
+  },
+  "pptx.dml.fill.FillFormat": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slide_master",
+    "pptx.slide._Background.fill",
+    "pptx.slide._BaseSlide.background"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slide_master"
+    ],
+    [
+     "attr",
+     "background"
+    ],
+    [
+     "attr",
+     "fill"
+    ]
+   ]
+  },
+  "pptx.dml.fill._GradientStop": {
+   "root": {
+    "new": true
+   },
+   "rows": [
+    "pptx.dml.fill.FillFormat.gradient",
+    "pptx.dml.fill.FillFormat.gradient_stops",
+    "pptx.presentation.Presentation.slide_layouts",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.autoshape.Shape.fill",
+    "pptx.shapes.shapetree._BaseGroupShapes.add_shape",
+    "pptx.slide.Slide.shapes",
+    "pptx.slide.Slides.add_slide"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "call",
+     "add_slide",
+     [
+      {
+       "ref": [
+        [
+         "attr",
+         "slide_layouts"
+        ],
+        [
+         "item",
+         6
+        ]
+       ]
+      }
+     ]
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "call",
+     "add_shape",
+     [
+      {
+       "get": "enum.shapes.MSO_SHAPE.RECTANGLE"
+      },
+      0,
+      0,
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      },
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      }
+     ]
+    ],
+    [
+     "with",
+     [
+      [
+       "attr",
+       "fill"
+      ],
+      [
+       "call",
+       "gradient",
+       []
+      ]
+     ]
+    ],
+    [
+     "attr",
+     "fill"
+    ],
+    [
+     "attr",
+     "gradient_stops"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.dml.fill._GradientStops": {
+   "root": {
+    "new": true
+   },
+   "rows": [
+    "pptx.dml.fill.FillFormat.gradient",
+    "pptx.dml.fill.FillFormat.gradient_stops",
+    "pptx.presentation.Presentation.slide_layouts",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.autoshape.Shape.fill",
+    "pptx.shapes.shapetree._BaseGroupShapes.add_shape",
+    "pptx.slide.Slide.shapes",
+    "pptx.slide.Slides.add_slide"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "call",
+     "add_slide",
+     [
+      {
+       "ref": [
+        [
+         "attr",
+         "slide_layouts"
+        ],
+        [
+         "item",
+         6
+        ]
+       ]
+      }
+     ]
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "call",
+     "add_shape",
+     [
+      {
+       "get": "enum.shapes.MSO_SHAPE.RECTANGLE"
+      },
+      0,
+      0,
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      },
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      }
+     ]
+    ],
+    [
+     "with",
+     [
+      [
+       "attr",
+       "fill"
+      ],
+      [
+       "call",
+       "gradient",
+       []
+      ]
+     ]
+    ],
+    [
+     "attr",
+     "fill"
+    ],
+    [
+     "attr",
+     "gradient_stops"
+    ]
+   ]
+  },
+  "pptx.dml.line.LineFormat": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.autoshape.Shape.line",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "line"
+    ]
+   ]
+  },
+  "pptx.enum.action.PP_ACTION_TYPE": {
+   "root": {
+    "new": true
+   },
+   "rows": [
+    "pptx.action.ActionSetting.action",
+    "pptx.dml.fill.FillFormat.gradient",
+    "pptx.presentation.Presentation.slide_layouts",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.autoshape.Shape.fill",
+    "pptx.shapes.base.BaseShape.click_action",
+    "pptx.shapes.shapetree._BaseGroupShapes.add_shape",
+    "pptx.slide.Slide.shapes",
+    "pptx.slide.Slides.add_slide"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "call",
+     "add_slide",
+     [
+      {
+       "ref": [
+        [
+         "attr",
+         "slide_layouts"
+        ],
+        [
+         "item",
+         6
+        ]
+       ]
+      }
+     ]
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "call",
+     "add_shape",
+     [
+      {
+       "get": "enum.shapes.MSO_SHAPE.RECTANGLE"
+      },
+      0,
+      0,
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      },
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      }
+     ]
+    ],
+    [
+     "with",
+     [
+      [
+       "attr",
+       "fill"
+      ],
+      [
+       "call",
+       "gradient",
+       []
+      ]
+     ]
+    ],
+    [
+     "attr",
+     "click_action"
+    ],
+    [
+     "attr",
+     "action"
+    ]
+   ]
+  },
+  "pptx.enum.chart.XL_AXIS_CROSSES": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.axis.ValueAxis.crosses",
+    "pptx.chart.chart.Chart.value_axis",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "value_axis"
+    ],
+    [
+     "attr",
+     "crosses"
+    ]
+   ]
+  },
+  "pptx.enum.chart.XL_CATEGORY_TYPE": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.axis.CategoryAxis.category_type",
+    "pptx.chart.chart.Chart.category_axis",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "category_axis"
+    ],
+    [
+     "attr",
+     "category_type"
+    ]
+   ]
+  },
+  "pptx.enum.chart.XL_CHART_TYPE": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.chart_type",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "chart_type"
+    ]
+   ]
+  },
+  "pptx.enum.chart.XL_DATA_LABEL_POSITION": {
+   "root": {
+    "open": "cht-datalabels.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.plots",
+    "pptx.chart.datalabel.DataLabels.position",
+    "pptx.chart.plot._BasePlot.data_labels",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     1
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "plots"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "data_labels"
+    ],
+    [
+     "attr",
+     "position"
+    ]
+   ]
+  },
+  "pptx.enum.chart.XL_LEGEND_POSITION": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.legend",
+    "pptx.chart.legend.Legend.position",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "legend"
+    ],
+    [
+     "attr",
+     "position"
+    ]
+   ]
+  },
+  "pptx.enum.chart.XL_MARKER_STYLE": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.chart.Chart.series",
+    "pptx.chart.marker.Marker.style",
+    "pptx.chart.series._MarkerMixin.marker",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     6
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "series"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "marker"
+    ],
+    [
+     "attr",
+     "style"
+    ]
+   ]
+  },
+  "pptx.enum.chart.XL_TICK_LABEL_POSITION": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.axis._BaseAxis.tick_label_position",
+    "pptx.chart.chart.Chart.category_axis",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "category_axis"
+    ],
+    [
+     "attr",
+     "tick_label_position"
+    ]
+   ]
+  },
+  "pptx.enum.chart.XL_TICK_MARK": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.chart.axis._BaseAxis.major_tick_mark",
+    "pptx.chart.chart.Chart.category_axis",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart"
+    ],
+    [
+     "attr",
+     "category_axis"
+    ],
+    [
+     "attr",
+     "major_tick_mark"
+    ]
+   ]
+  },
+  "pptx.enum.dml.MSO_COLOR_TYPE": {
+   "root": {
+    "new": true
+   },
+   "rows": [
+    "pptx.dml.color.ColorFormat.type",
+    "pptx.dml.fill.FillFormat.gradient",
+    "pptx.dml.fill.FillFormat.gradient_stops",
+    "pptx.dml.fill._GradientStop.color",
+    "pptx.presentation.Presentation.slide_layouts",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.autoshape.Shape.fill",
+    "pptx.shapes.shapetree._BaseGroupShapes.add_shape",
+    "pptx.slide.Slide.shapes",
+    "pptx.slide.Slides.add_slide"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "call",
+     "add_slide",
+     [
+      {
+       "ref": [
+        [
+         "attr",
+         "slide_layouts"
+        ],
+        [
+         "item",
+         6
+        ]
+       ]
+      }
+     ]
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "call",
+     "add_shape",
+     [
+      {
+       "get": "enum.shapes.MSO_SHAPE.RECTANGLE"
+      },
+      0,
+      0,
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      },
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      }
+     ]
+    ],
+    [
+     "with",
+     [
+      [
+       "attr",
+       "fill"
+      ],
+      [
+       "call",
+       "gradient",
+       []
+      ]
+     ]
+    ],
+    [
+     "attr",
+     "fill"
+    ],
+    [
+     "attr",
+     "gradient_stops"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "color"
+    ],
+    [
+     "attr",
+     "type"
+    ]
+   ]
+  },
+  "pptx.enum.dml.MSO_FILL_TYPE": {
+   "root": {
+    "new": true
+   },
+   "rows": [
+    "pptx.dml.fill.FillFormat.gradient",
+    "pptx.dml.fill.FillFormat.type",
+    "pptx.presentation.Presentation.slide_layouts",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.autoshape.Shape.fill",
+    "pptx.shapes.shapetree._BaseGroupShapes.add_shape",
+    "pptx.slide.Slide.shapes",
+    "pptx.slide.Slides.add_slide"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "call",
+     "add_slide",
+     [
+      {
+       "ref": [
+        [
+         "attr",
+         "slide_layouts"
+        ],
+        [
+         "item",
+         6
+        ]
+       ]
+      }
+     ]
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "call",
+     "add_shape",
+     [
+      {
+       "get": "enum.shapes.MSO_SHAPE.RECTANGLE"
+      },
+      0,
+      0,
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      },
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      }
+     ]
+    ],
+    [
+     "with",
+     [
+      [
+       "attr",
+       "fill"
+      ],
+      [
+       "call",
+       "gradient",
+       []
+      ]
+     ]
+    ],
+    [
+     "attr",
+     "fill"
+    ],
+    [
+     "attr",
+     "type"
+    ]
+   ]
+  },
+  "pptx.enum.dml.MSO_LINE_DASH_STYLE": {
+   "root": {
+    "get": "enum.dml.MSO_LINE_DASH_STYLE.DASH"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.enum.dml.MSO_PATTERN_TYPE": {
+   "root": {
+    "get": "enum.dml.MSO_PATTERN_TYPE.CROSS"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.enum.dml.MSO_THEME_COLOR_INDEX": {
+   "root": {
+    "new": true
+   },
+   "rows": [
+    "pptx.dml.color.ColorFormat.theme_color",
+    "pptx.dml.fill.FillFormat.gradient",
+    "pptx.dml.fill.FillFormat.gradient_stops",
+    "pptx.dml.fill._GradientStop.color",
+    "pptx.presentation.Presentation.slide_layouts",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.autoshape.Shape.fill",
+    "pptx.shapes.shapetree._BaseGroupShapes.add_shape",
+    "pptx.slide.Slide.shapes",
+    "pptx.slide.Slides.add_slide"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "call",
+     "add_slide",
+     [
+      {
+       "ref": [
+        [
+         "attr",
+         "slide_layouts"
+        ],
+        [
+         "item",
+         6
+        ]
+       ]
+      }
+     ]
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "call",
+     "add_shape",
+     [
+      {
+       "get": "enum.shapes.MSO_SHAPE.RECTANGLE"
+      },
+      0,
+      0,
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      },
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      }
+     ]
+    ],
+    [
+     "with",
+     [
+      [
+       "attr",
+       "fill"
+      ],
+      [
+       "call",
+       "gradient",
+       []
+      ]
+     ]
+    ],
+    [
+     "attr",
+     "fill"
+    ],
+    [
+     "attr",
+     "gradient_stops"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "color"
+    ],
+    [
+     "attr",
+     "theme_color"
+    ]
+   ]
+  },
+  "pptx.enum.lang.MSO_LANGUAGE_ID": {
+   "root": {
+    "new": true
+   },
+   "rows": [
+    "pptx.dml.fill.FillFormat.gradient",
+    "pptx.presentation.Presentation.slide_layouts",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.autoshape.Shape.fill",
+    "pptx.shapes.autoshape.Shape.text_frame",
+    "pptx.shapes.shapetree._BaseGroupShapes.add_shape",
+    "pptx.slide.Slide.shapes",
+    "pptx.slide.Slides.add_slide",
+    "pptx.text.text.Font.language_id",
+    "pptx.text.text.TextFrame.paragraphs",
+    "pptx.text.text._Paragraph.font"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "call",
+     "add_slide",
+     [
+      {
+       "ref": [
+        [
+         "attr",
+         "slide_layouts"
+        ],
+        [
+         "item",
+         6
+        ]
+       ]
+      }
+     ]
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "call",
+     "add_shape",
+     [
+      {
+       "get": "enum.shapes.MSO_SHAPE.RECTANGLE"
+      },
+      0,
+      0,
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      },
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      }
+     ]
+    ],
+    [
+     "with",
+     [
+      [
+       "attr",
+       "fill"
+      ],
+      [
+       "call",
+       "gradient",
+       []
+      ]
+     ]
+    ],
+    [
+     "attr",
+     "text_frame"
+    ],
+    [
+     "attr",
+     "paragraphs"
+    ],
+    [
+     "item",
+     0
+    ],
+    [
+     "attr",
+     "font"
+    ],
+    [
+     "attr",
+     "language_id"
+    ]
+   ]
+  },
+  "pptx.enum.shapes.MSO_AUTO_SHAPE_TYPE": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.autoshape.Shape.auto_shape_type",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     2
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "auto_shape_type"
+    ]
+   ]
+  },
+  "pptx.enum.shapes.MSO_CONNECTOR_TYPE": {
+   "root": {
+    "get": "enum.shapes.MSO_CONNECTOR_TYPE.CURVE"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.enum.shapes.MSO_SHAPE_TYPE": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.autoshape.Shape.shape_type",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shape_type"
+    ]
+   ]
+  },
+  "pptx.enum.shapes.PP_MEDIA_TYPE": {
+   "root": {
+    "get": "enum.shapes.PP_MEDIA_TYPE.MIXED"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.enum.shapes.PP_PLACEHOLDER_TYPE": {
+   "root": {
+    "new": true
+   },
+   "rows": [
+    "pptx.dml.fill.FillFormat.gradient",
+    "pptx.parts.slide.SlidePart.slide_layout",
+    "pptx.presentation.Presentation.slide_layouts",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.autoshape.Shape.fill",
+    "pptx.shapes.base.BaseShape.part",
+    "pptx.shapes.base.BaseShape.placeholder_format",
+    "pptx.shapes.base._PlaceholderFormat.type",
+    "pptx.shapes.shapetree._BaseGroupShapes.add_shape",
+    "pptx.slide.Slide.shapes",
+    "pptx.slide.SlideLayout.placeholders",
+    "pptx.slide.Slides.add_slide"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "call",
+     "add_slide",
+     [
+      {
+       "ref": [
+        [
+         "attr",
+         "slide_layouts"
+        ],
+        [
+         "item",
+         6
+        ]
+       ]
+      }
+     ]
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "call",
+     "add_shape",
+     [
+      {
+       "get": "enum.shapes.MSO_SHAPE.RECTANGLE"
+      },
+      0,
+      0,
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      },
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      }
+     ]
+    ],
+    [
+     "with",
+     [
+      [
+       "attr",
+       "fill"
+      ],
+      [
+       "call",
+       "gradient",
+       []
+      ]
+     ]
+    ],
+    [
+     "attr",
+     "part"
+    ],
+    [
+     "attr",
+     "slide_layout"
+    ],
+    [
+     "attr",
+     "placeholders"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "placeholder_format"
+    ],
+    [
+     "attr",
+     "type"
+    ]
+   ]
+  },
+  "pptx.enum.shapes.PROG_ID": {
+   "root": {
+    "get": "enum.shapes.PROG_ID.DOCX"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.enum.text.MSO_AUTO_SIZE": {
+   "root": {
+    "get": "enum.text.MSO_AUTO_SIZE.MIXED"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.enum.text.MSO_TEXT_UNDERLINE_TYPE": {
+   "root": {
+    "get": "enum.text.MSO_TEXT_UNDERLINE_TYPE.DASH_HEAVY_LINE"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.enum.text.MSO_VERTICAL_ANCHOR": {
+   "root": {
+    "new": true
+   },
+   "rows": [
+    "pptx.dml.fill.FillFormat.gradient",
+    "pptx.presentation.Presentation.slide_layouts",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.autoshape.Shape.fill",
+    "pptx.shapes.autoshape.Shape.text_frame",
+    "pptx.shapes.shapetree._BaseGroupShapes.add_shape",
+    "pptx.slide.Slide.shapes",
+    "pptx.slide.Slides.add_slide",
+    "pptx.text.text.TextFrame.vertical_anchor"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "call",
+     "add_slide",
+     [
+      {
+       "ref": [
+        [
+         "attr",
+         "slide_layouts"
+        ],
+        [
+         "item",
+         6
+        ]
+       ]
+      }
+     ]
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "call",
+     "add_shape",
+     [
+      {
+       "get": "enum.shapes.MSO_SHAPE.RECTANGLE"
+      },
+      0,
+      0,
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      },
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      }
+     ]
+    ],
+    [
+     "with",
+     [
+      [
+       "attr",
+       "fill"
+      ],
+      [
+       "call",
+       "gradient",
+       []
+      ]
+     ]
+    ],
+    [
+     "attr",
+     "text_frame"
+    ],
+    [
+     "attr",
+     "vertical_anchor"
+    ]
+   ]
+  },
+  "pptx.enum.text.PP_PARAGRAPH_ALIGNMENT": {
+   "root": {
+    "new": true
+   },
+   "rows": [
+    "pptx.dml.fill.FillFormat.gradient",
+    "pptx.presentation.Presentation.slide_layouts",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.autoshape.Shape.fill",
+    "pptx.shapes.autoshape.Shape.text_frame",
+    "pptx.shapes.shapetree._BaseGroupShapes.add_shape",
+    "pptx.slide.Slide.shapes",
+    "pptx.slide.Slides.add_slide",
+    "pptx.text.text.TextFrame.paragraphs",
+    "pptx.text.text._Paragraph.alignment"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "call",
+     "add_slide",
+     [
+      {
+       "ref": [
+        [
+         "attr",
+         "slide_layouts"
+        ],
+        [
+         "item",
+         6
+        ]
+       ]
+      }
+     ]
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "call",
+     "add_shape",
+     [
+      {
+       "get": "enum.shapes.MSO_SHAPE.RECTANGLE"
+      },
+      0,
+      0,
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      },
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      }
+     ]
+    ],
+    [
+     "with",
+     [
+      [
+       "attr",
+       "fill"
+      ],
+      [
+       "call",
+       "gradient",
+       []
+      ]
+     ]
+    ],
+    [
+     "attr",
+     "text_frame"
+    ],
+    [
+     "attr",
+     "paragraphs"
+    ],
+    [
+     "item",
+     0
+    ],
+    [
+     "attr",
+     "alignment"
+    ]
+   ]
+  },
+  "pptx.exc.InvalidXmlError": {
+   "root": {
+    "args": [
+     "x"
+    ],
+    "call": "exc.InvalidXmlError"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.exc.PackageNotFoundError": {
+   "root": {
+    "args": [
+     "x"
+    ],
+    "call": "exc.PackageNotFoundError"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.exc.PythonPptxError": {
+   "root": {
+    "args": [
+     "x"
+    ],
+    "call": "exc.PythonPptxError"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.media.Video": {
+   "root": {
+    "args": [
+     {
+      "bytes": "\u0000\u0000\u0000 ftypmp42"
+     },
+     "video/mp4"
+    ],
+    "call": "media.Video.from_blob"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.opc.package.Part": {
+   "root": {
+    "args": [
+     {
+      "args": [
+       "/ppt/media/x.bin"
+      ],
+      "call": "opc.packuri.PackURI"
+     },
+     "application/octet-stream",
+     null,
+     {
+      "bytes": "payload"
+     }
+    ],
+    "call": "opc.package.Part"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.opc.package.XmlPart": {
+   "root": {
+    "args": [
+     {
+      "args": [
+       "/ppt/x.xml"
+      ],
+      "call": "opc.packuri.PackURI"
+     },
+     "application/xml",
+     null,
+     {
+      "args": [
+       "<a/>"
+      ],
+      "call": "oxml.parse_xml"
+     }
+    ],
+    "call": "opc.package.XmlPart"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.opc.package._Relationship": {
+   "root": {
+    "args": [
+     "/ppt",
+     "rId1",
+     "http://example.com/rt",
+     "External",
+     "http://example.com"
+    ],
+    "call": "opc.package._Relationship"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.opc.package._Relationships": {
+   "root": {
+    "args": [
+     "/ppt"
+    ],
+    "call": "opc.package._Relationships"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.opc.packuri.PackURI": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.opc.package.Part.partname",
+    "pptx.presentation.Presentation.core_properties"
+   ],
+   "steps": [
+    [
+     "attr",
+     "core_properties"
+    ],
+    [
+     "attr",
+     "partname"
+    ]
+   ]
+  },
+  "pptx.opc.serialized.PackageReader": {
+   "root": {
+    "args": [
+     {
+      "fixture": "minimal.pptx"
+     }
+    ],
+    "call": "opc.serialized.PackageReader"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.opc.shared.CaseInsensitiveDict": {
+   "root": {
+    "args": [],
+    "call": "opc.shared.CaseInsensitiveDict"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.package.Package": {
+   "root": {
+    "args": [
+     {
+      "fixture": "minimal.pptx"
+     }
+    ],
+    "call": "package.Package.open"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.parts.chart.ChartPart": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart_part",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart_part"
+    ]
+   ]
+  },
+  "pptx.parts.chart.ChartWorkbook": {
+   "root": {
+    "open": "cht-axis-props.pptx"
+   },
+   "rows": [
+    "pptx.parts.chart.ChartPart.chart_workbook",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart_part",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "chart_part"
+    ],
+    [
+     "attr",
+     "chart_workbook"
+    ]
+   ]
+  },
+  "pptx.parts.coreprops.CorePropertiesPart": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.core_properties"
+   ],
+   "steps": [
+    [
+     "attr",
+     "core_properties"
+    ]
+   ]
+  },
+  "pptx.parts.embeddedpackage.EmbeddedDocxPart": {
+   "root": {
+    "args": [
+     {
+      "bytes": "PK"
+     },
+     {
+      "build": {
+       "root": {
+        "new": true
+       },
+       "steps": [
+        [
+         "attr",
+         "part"
+        ],
+        [
+         "attr",
+         "package"
+        ]
+       ]
+      }
+     }
+    ],
+    "call": "parts.embeddedpackage.EmbeddedDocxPart.new"
+   },
+   "rows": [
+    "pptx.opc.package.Part.package",
+    "pptx.shared.PartElementProxy.part"
+   ],
+   "steps": []
+  },
+  "pptx.parts.embeddedpackage.EmbeddedPptxPart": {
+   "root": {
+    "args": [
+     {
+      "bytes": "PK"
+     },
+     {
+      "build": {
+       "root": {
+        "new": true
+       },
+       "steps": [
+        [
+         "attr",
+         "part"
+        ],
+        [
+         "attr",
+         "package"
+        ]
+       ]
+      }
+     }
+    ],
+    "call": "parts.embeddedpackage.EmbeddedPptxPart.new"
+   },
+   "rows": [
+    "pptx.opc.package.Part.package",
+    "pptx.shared.PartElementProxy.part"
+   ],
+   "steps": []
+  },
+  "pptx.parts.embeddedpackage.EmbeddedXlsxPart": {
+   "root": {
+    "new": true
+   },
+   "rows": [
+    "pptx.chart.data.CategoryChartData.add_series",
+    "pptx.chart.data.CategoryChartData.categories",
+    "pptx.parts.chart.ChartPart.chart_workbook",
+    "pptx.parts.chart.ChartWorkbook.xlsx_part",
+    "pptx.presentation.Presentation.slide_layouts",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.chart_part",
+    "pptx.shapes.shapetree._BaseGroupShapes.add_chart",
+    "pptx.slide.Slide.shapes",
+    "pptx.slide.Slides.add_slide"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "call",
+     "add_slide",
+     [
+      {
+       "ref": [
+        [
+         "attr",
+         "slide_layouts"
+        ],
+        [
+         "item",
+         6
+        ]
+       ]
+      }
+     ]
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "call",
+     "add_chart",
+     [
+      {
+       "get": "enum.chart.XL_CHART_TYPE.LINE_MARKERS"
+      },
+      0,
+      0,
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      },
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      },
+      {
+       "build": {
+        "root": {
+         "args": [],
+         "call": "chart.data.CategoryChartData"
+        },
+        "steps": [
+         [
+          "set",
+          "categories",
+          [
+           "a",
+           "b"
+          ]
+         ],
+         [
+          "with",
+          [
+           [
+            "call",
+            "add_series",
+            [
+             "s",
+             {
+              "tuple": [
+               1,
+               2
+              ]
+             }
+            ]
+           ]
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    ],
+    [
+     "attr",
+     "chart_part"
+    ],
+    [
+     "attr",
+     "chart_workbook"
+    ],
+    [
+     "attr",
+     "xlsx_part"
+    ]
+   ]
+  },
+  "pptx.parts.image.Image": {
+   "root": {
+    "args": [
+     {
+      "bytes": "\u0089PNG\r\n\u001a\n\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000\u0003\u0000\u0000\u0000\u0002\b\u0002\u0000\u0000\u0000\u0012\u0016\u00f1M\u0000\u0000\u0000\u0010IDATx\u009cc\u0010P0\u0080 \u00068\u000b\u0000\u0015\u00d4\u0002A4\u0084m\n\u0000\u0000\u0000\u0000IEND\u00aeB`\u0082"
+     },
+     "x.png"
+    ],
+    "call": "parts.image.Image.from_blob"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.parts.image.ImagePart": {
+   "root": {
+    "args": [
+     {
+      "args": [
+       "/ppt/media/image1.png"
+      ],
+      "call": "opc.packuri.PackURI"
+     },
+     "image/png",
+     null,
+     {
+      "bytes": "\u0089PNG\r\n\u001a\n\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000\u0003\u0000\u0000\u0000\u0002\b\u0002\u0000\u0000\u0000\u0012\u0016\u00f1M\u0000\u0000\u0000\u0010IDATx\u009cc\u0010P0\u0080 \u00068\u000b\u0000\u0015\u00d4\u0002A4\u0084m\n\u0000\u0000\u0000\u0000IEND\u00aeB`\u0082"
+     },
+     "x.png"
+    ],
+    "call": "parts.image.ImagePart"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.parts.media.MediaPart": {
+   "root": {
+    "args": [
+     {
+      "build": {
+       "root": {
+        "new": true
+       },
+       "steps": [
+        [
+         "attr",
+         "part"
+        ],
+        [
+         "attr",
+         "package"
+        ]
+       ]
+      }
+     },
+     {
+      "build": {
+       "root": {
+        "args": [
+         {
+          "bytes": "\u0000\u0000\u0000 ftypmp42"
+         },
+         "video/mp4"
+        ],
+        "call": "media.Video.from_blob"
+       },
+       "steps": []
+      }
+     }
+    ],
+    "call": "parts.media.MediaPart.new"
+   },
+   "rows": [
+    "pptx.opc.package.Part.package",
+    "pptx.shared.PartElementProxy.part"
+   ],
+   "steps": []
+  },
+  "pptx.parts.presentation.PresentationPart": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.shared.PartElementProxy.part"
+   ],
+   "steps": [
+    [
+     "attr",
+     "part"
+    ]
+   ]
+  },
+  "pptx.parts.slide.BaseSlidePart": {
+   "root": {
+    "args": [
+     {
+      "args": [
+       "/ppt/slides/slide1.xml"
+      ],
+      "call": "opc.packuri.PackURI"
+     },
+     "application/vnd.openxmlformats-officedocument.presentationml.slide+xml",
+     null,
+     {
+      "args": [
+       "<a/>"
+      ],
+      "call": "oxml.parse_xml"
+     }
+    ],
+    "call": "parts.slide.BaseSlidePart"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.parts.slide.NotesMasterPart": {
+   "root": {
+    "new": true
+   },
+   "rows": [
+    "pptx.dml.fill.FillFormat.gradient",
+    "pptx.opc.package.OpcPackage.main_document_part",
+    "pptx.opc.package.Part.package",
+    "pptx.parts.presentation.PresentationPart.notes_master_part",
+    "pptx.presentation.Presentation.slide_layouts",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.autoshape.Shape.fill",
+    "pptx.shapes.base.BaseShape.part",
+    "pptx.shapes.shapetree._BaseGroupShapes.add_shape",
+    "pptx.slide.Slide.shapes",
+    "pptx.slide.Slides.add_slide"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "call",
+     "add_slide",
+     [
+      {
+       "ref": [
+        [
+         "attr",
+         "slide_layouts"
+        ],
+        [
+         "item",
+         6
+        ]
+       ]
+      }
+     ]
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "call",
+     "add_shape",
+     [
+      {
+       "get": "enum.shapes.MSO_SHAPE.RECTANGLE"
+      },
+      0,
+      0,
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      },
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      }
+     ]
+    ],
+    [
+     "with",
+     [
+      [
+       "attr",
+       "fill"
+      ],
+      [
+       "call",
+       "gradient",
+       []
+      ]
+     ]
+    ],
+    [
+     "attr",
+     "part"
+    ],
+    [
+     "attr",
+     "package"
+    ],
+    [
+     "attr",
+     "main_document_part"
+    ],
+    [
+     "attr",
+     "notes_master_part"
+    ]
+   ]
+  },
+  "pptx.parts.slide.NotesSlidePart": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.shared.PartElementProxy.part",
+    "pptx.slide.Slide.notes_slide"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "notes_slide"
+    ],
+    [
+     "attr",
+     "part"
+    ]
+   ]
+  },
+  "pptx.parts.slide.SlideLayoutPart": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slide_layouts",
+    "pptx.shared.PartElementProxy.part"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slide_layouts"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "part"
+    ]
+   ]
+  },
+  "pptx.parts.slide.SlideMasterPart": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slide_layouts",
+    "pptx.shared.ParentedElementProxy.part"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slide_layouts"
+    ],
+    [
+     "attr",
+     "part"
+    ]
+   ]
+  },
+  "pptx.parts.slide.SlidePart": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.shared.PartElementProxy.part"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "part"
+    ]
+   ]
+  },
+  "pptx.presentation.Presentation": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.shapes.autoshape.Adjustment": {
+   "root": {
+    "args": [
+     "adj",
+     16667
+    ],
+    "call": "shapes.autoshape.Adjustment"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.shapes.autoshape.AdjustmentCollection": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.autoshape.Shape.adjustments",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "adjustments"
+    ]
+   ]
+  },
+  "pptx.shapes.autoshape.AutoShapeType": {
+   "root": {
+    "args": [
+     1
+    ],
+    "call": "shapes.autoshape.AutoShapeType"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.shapes.autoshape.Shape": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.shapes.base._PlaceholderFormat": {
+   "root": {
+    "open": "dml-fill.pptx"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slide_layouts",
+    "pptx.shapes.base.BaseShape.placeholder_format",
+    "pptx.slide.SlideLayout.placeholders"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slide_layouts"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "placeholders"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "placeholder_format"
+    ]
+   ]
+  },
+  "pptx.shapes.connector.Connector": {
+   "root": {
+    "open": "shp-common-props.pptx"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     4
+    ]
+   ]
+  },
+  "pptx.shapes.freeform.FreeformBuilder": {
+   "root": {
+    "new": true
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slide_layouts",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.freeform.FreeformBuilder.add_line_segments",
+    "pptx.shapes.freeform.FreeformBuilder.move_to",
+    "pptx.shapes.shapetree._BaseGroupShapes.build_freeform",
+    "pptx.slide.Slide.shapes",
+    "pptx.slide.Slides.add_slide"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "call",
+     "add_slide",
+     [
+      {
+       "ref": [
+        [
+         "attr",
+         "slide_layouts"
+        ],
+        [
+         "item",
+         6
+        ]
+       ]
+      }
+     ]
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "call",
+     "build_freeform",
+     [
+      0,
+      0
+     ]
+    ],
+    [
+     "with",
+     [
+      [
+       "call",
+       "add_line_segments",
+       [
+        [
+         {
+          "tuple": [
+           1,
+           1
+          ]
+         }
+        ],
+        true
+       ]
+      ]
+     ]
+    ],
+    [
+     "with",
+     [
+      [
+       "call",
+       "move_to",
+       [
+        2,
+        2
+       ]
+      ]
+     ]
+    ]
+   ]
+  },
+  "pptx.shapes.freeform._Close": {
+   "root": {
+    "new": true
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slide_layouts",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.freeform.FreeformBuilder.add_line_segments",
+    "pptx.shapes.freeform.FreeformBuilder.move_to",
+    "pptx.shapes.shapetree._BaseGroupShapes.build_freeform",
+    "pptx.slide.Slide.shapes",
+    "pptx.slide.Slides.add_slide"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "call",
+     "add_slide",
+     [
+      {
+       "ref": [
+        [
+         "attr",
+         "slide_layouts"
+        ],
+        [
+         "item",
+         6
+        ]
+       ]
+      }
+     ]
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "call",
+     "build_freeform",
+     [
+      0,
+      0
+     ]
+    ],
+    [
+     "with",
+     [
+      [
+       "call",
+       "add_line_segments",
+       [
+        [
+         {
+          "tuple": [
+           1,
+           1
+          ]
+         }
+        ],
+        true
+       ]
+      ]
+     ]
+    ],
+    [
+     "with",
+     [
+      [
+       "call",
+       "move_to",
+       [
+        2,
+        2
+       ]
+      ]
+     ]
+    ],
+    [
+     "nth",
+     1
+    ]
+   ]
+  },
+  "pptx.shapes.freeform._LineSegment": {
+   "root": {
+    "new": true
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slide_layouts",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.freeform.FreeformBuilder.add_line_segments",
+    "pptx.shapes.freeform.FreeformBuilder.move_to",
+    "pptx.shapes.shapetree._BaseGroupShapes.build_freeform",
+    "pptx.slide.Slide.shapes",
+    "pptx.slide.Slides.add_slide"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "call",
+     "add_slide",
+     [
+      {
+       "ref": [
+        [
+         "attr",
+         "slide_layouts"
+        ],
+        [
+         "item",
+         6
+        ]
+       ]
+      }
+     ]
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "call",
+     "build_freeform",
+     [
+      0,
+      0
+     ]
+    ],
+    [
+     "with",
+     [
+      [
+       "call",
+       "add_line_segments",
+       [
+        [
+         {
+          "tuple": [
+           1,
+           1
+          ]
+         }
+        ],
+        true
+       ]
+      ]
+     ]
+    ],
+    [
+     "with",
+     [
+      [
+       "call",
+       "move_to",
+       [
+        2,
+        2
+       ]
+      ]
+     ]
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.shapes.freeform._MoveTo": {
+   "root": {
+    "new": true
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slide_layouts",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.freeform.FreeformBuilder.add_line_segments",
+    "pptx.shapes.freeform.FreeformBuilder.move_to",
+    "pptx.shapes.shapetree._BaseGroupShapes.build_freeform",
+    "pptx.slide.Slide.shapes",
+    "pptx.slide.Slides.add_slide"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "call",
+     "add_slide",
+     [
+      {
+       "ref": [
+        [
+         "attr",
+         "slide_layouts"
+        ],
+        [
+         "item",
+         6
+        ]
+       ]
+      }
+     ]
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "call",
+     "build_freeform",
+     [
+      0,
+      0
+     ]
+    ],
+    [
+     "with",
+     [
+      [
+       "call",
+       "add_line_segments",
+       [
+        [
+         {
+          "tuple": [
+           1,
+           1
+          ]
+         }
+        ],
+        true
+       ]
+      ]
+     ]
+    ],
+    [
+     "with",
+     [
+      [
+       "call",
+       "move_to",
+       [
+        2,
+        2
+       ]
+      ]
+     ]
+    ],
+    [
+     "nth",
+     2
+    ]
+   ]
+  },
+  "pptx.shapes.graphfrm.GraphicFrame": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     2
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     12
+    ]
+   ]
+  },
+  "pptx.shapes.graphfrm._OleFormat": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.ole_format",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     2
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     12
+    ],
+    [
+     "attr",
+     "ole_format"
+    ]
+   ]
+  },
+  "pptx.shapes.group.GroupShape": {
+   "root": {
+    "open": "shp-common-props.pptx"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     3
+    ]
+   ]
+  },
+  "pptx.shapes.picture.Movie": {
+   "root": {
+    "open": "shp-movie-props.pptx"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.shapes.picture.Picture": {
+   "root": {
+    "open": "mst-placeholders.pptx"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slide_master",
+    "pptx.slide._BaseMaster.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slide_master"
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     2
+    ]
+   ]
+  },
+  "pptx.shapes.picture._MediaFormat": {
+   "root": {
+    "open": "shp-movie-props.pptx"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.picture.Movie.media_format",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "media_format"
+    ]
+   ]
+  },
+  "pptx.shapes.placeholder.ChartPlaceholder": {
+   "root": {
+    "open": "ph-unpopulated-placeholders.pptx"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.slide.Slide.placeholders"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     3
+    ],
+    [
+     "attr",
+     "placeholders"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.shapes.placeholder.LayoutPlaceholder": {
+   "root": {
+    "open": "dml-fill.pptx"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slide_layouts",
+    "pptx.slide.SlideLayout.placeholders"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slide_layouts"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "placeholders"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.shapes.placeholder.MasterPlaceholder": {
+   "root": {
+    "open": "dml-fill.pptx"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slide_master",
+    "pptx.slide._BaseMaster.placeholders"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slide_master"
+    ],
+    [
+     "attr",
+     "placeholders"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.shapes.placeholder.NotesSlidePlaceholder": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.slide.NotesSlide.notes_placeholder",
+    "pptx.slide.Slide.notes_slide"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "notes_slide"
+    ],
+    [
+     "attr",
+     "notes_placeholder"
+    ]
+   ]
+  },
+  "pptx.shapes.placeholder.PicturePlaceholder": {
+   "root": {
+    "open": "ph-unpopulated-placeholders.pptx"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.slide.Slide.placeholders"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     7
+    ],
+    [
+     "attr",
+     "placeholders"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.shapes.placeholder.PlaceholderGraphicFrame": {
+   "root": {
+    "open": "ph-populated-placeholders.pptx"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.slide.Slide.placeholders"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     2
+    ],
+    [
+     "attr",
+     "placeholders"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.shapes.placeholder.PlaceholderPicture": {
+   "root": {
+    "open": "ph-populated-placeholders.pptx"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.slide.Slide.placeholders"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "placeholders"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.shapes.placeholder.SlidePlaceholder": {
+   "root": {
+    "open": "ph-inherit-props.pptx"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.slide.Slide.placeholders"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "placeholders"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.shapes.placeholder.TablePlaceholder": {
+   "root": {
+    "open": "ph-unpopulated-placeholders.pptx"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.slide.Slide.placeholders"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     4
+    ],
+    [
+     "attr",
+     "placeholders"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.shapes.shapetree.GroupShapes": {
+   "root": {
+    "open": "shp-common-props.pptx"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.group.GroupShape.shapes",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     3
+    ],
+    [
+     "attr",
+     "shapes"
+    ]
+   ]
+  },
+  "pptx.shapes.shapetree.LayoutPlaceholders": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slide_layouts",
+    "pptx.slide.SlideLayout.placeholders"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slide_layouts"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "placeholders"
+    ]
+   ]
+  },
+  "pptx.shapes.shapetree.LayoutShapes": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slide_layouts",
+    "pptx.slide.SlideLayout.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slide_layouts"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ]
+   ]
+  },
+  "pptx.shapes.shapetree.MasterPlaceholders": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slide_master",
+    "pptx.slide._BaseMaster.placeholders"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slide_master"
+    ],
+    [
+     "attr",
+     "placeholders"
+    ]
+   ]
+  },
+  "pptx.shapes.shapetree.MasterShapes": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slide_master",
+    "pptx.slide._BaseMaster.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slide_master"
+    ],
+    [
+     "attr",
+     "shapes"
+    ]
+   ]
+  },
+  "pptx.shapes.shapetree.NotesSlidePlaceholders": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.slide.NotesSlide.placeholders",
+    "pptx.slide.Slide.notes_slide"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "notes_slide"
+    ],
+    [
+     "attr",
+     "placeholders"
+    ]
+   ]
+  },
+  "pptx.shapes.shapetree.NotesSlideShapes": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.slide.NotesSlide.shapes",
+    "pptx.slide.Slide.notes_slide"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "notes_slide"
+    ],
+    [
+     "attr",
+     "shapes"
+    ]
+   ]
+  },
+  "pptx.shapes.shapetree.SlidePlaceholders": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.slide.Slide.placeholders"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "placeholders"
+    ]
+   ]
+  },
+  "pptx.shapes.shapetree.SlideShapes": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ]
+   ]
+  },
+  "pptx.shared.ElementProxy": {
+   "root": {
+    "args": [
+     {
+      "args": [
+       "<a/>"
+      ],
+      "call": "oxml.parse_xml"
+     }
+    ],
+    "call": "shared.ElementProxy"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.slide.NotesMaster": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.notes_master"
+   ],
+   "steps": [
+    [
+     "attr",
+     "notes_master"
+    ]
+   ]
+  },
+  "pptx.slide.NotesSlide": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.slide.Slide.notes_slide"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "notes_slide"
+    ]
+   ]
+  },
+  "pptx.slide.Slide": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.slide.SlideLayout": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slide_layouts"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slide_layouts"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.slide.SlideLayouts": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slide_layouts"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slide_layouts"
+    ]
+   ]
+  },
+  "pptx.slide.SlideMaster": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slide_master"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slide_master"
+    ]
+   ]
+  },
+  "pptx.slide.SlideMasters": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slide_masters"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slide_masters"
+    ]
+   ]
+  },
+  "pptx.slide.Slides": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ]
+   ]
+  },
+  "pptx.slide._Background": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slide_master",
+    "pptx.slide._BaseSlide.background"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slide_master"
+    ],
+    [
+     "attr",
+     "background"
+    ]
+   ]
+  },
+  "pptx.table.Table": {
+   "root": {
+    "open": "ph-populated-placeholders.pptx"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.table",
+    "pptx.slide.Slide.placeholders"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     2
+    ],
+    [
+     "attr",
+     "placeholders"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "table"
+    ]
+   ]
+  },
+  "pptx.table._Cell": {
+   "root": {
+    "open": "ph-populated-placeholders.pptx"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.table",
+    "pptx.slide.Slide.placeholders",
+    "pptx.table.Table.rows",
+    "pptx.table._Row.cells"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     2
+    ],
+    [
+     "attr",
+     "placeholders"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "table"
+    ],
+    [
+     "attr",
+     "rows"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "cells"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.table._CellCollection": {
+   "root": {
+    "open": "ph-populated-placeholders.pptx"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.table",
+    "pptx.slide.Slide.placeholders",
+    "pptx.table.Table.rows",
+    "pptx.table._Row.cells"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     2
+    ],
+    [
+     "attr",
+     "placeholders"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "table"
+    ],
+    [
+     "attr",
+     "rows"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "cells"
+    ]
+   ]
+  },
+  "pptx.table._Column": {
+   "root": {
+    "open": "ph-populated-placeholders.pptx"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.table",
+    "pptx.slide.Slide.placeholders",
+    "pptx.table.Table.columns"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     2
+    ],
+    [
+     "attr",
+     "placeholders"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "table"
+    ],
+    [
+     "attr",
+     "columns"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.table._ColumnCollection": {
+   "root": {
+    "open": "ph-populated-placeholders.pptx"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.table",
+    "pptx.slide.Slide.placeholders",
+    "pptx.table.Table.columns"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     2
+    ],
+    [
+     "attr",
+     "placeholders"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "table"
+    ],
+    [
+     "attr",
+     "columns"
+    ]
+   ]
+  },
+  "pptx.table._Row": {
+   "root": {
+    "open": "ph-populated-placeholders.pptx"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.table",
+    "pptx.slide.Slide.placeholders",
+    "pptx.table.Table.rows"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     2
+    ],
+    [
+     "attr",
+     "placeholders"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "table"
+    ],
+    [
+     "attr",
+     "rows"
+    ],
+    [
+     "nth",
+     0
+    ]
+   ]
+  },
+  "pptx.table._RowCollection": {
+   "root": {
+    "open": "ph-populated-placeholders.pptx"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.graphfrm.GraphicFrame.table",
+    "pptx.slide.Slide.placeholders",
+    "pptx.table.Table.rows"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     2
+    ],
+    [
+     "attr",
+     "placeholders"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "table"
+    ],
+    [
+     "attr",
+     "rows"
+    ]
+   ]
+  },
+  "pptx.text.text.Font": {
+   "root": {
+    "args": [
+     {
+      "build": {
+       "root": {
+        "new": true
+       },
+       "steps": [
+        [
+         "attr",
+         "slides"
+        ],
+        [
+         "call",
+         "add_slide",
+         [
+          {
+           "ref": [
+            [
+             "attr",
+             "slide_layouts"
+            ],
+            [
+             "item",
+             6
+            ]
+           ]
+          }
+         ]
+        ],
+        [
+         "attr",
+         "shapes"
+        ],
+        [
+         "call",
+         "add_textbox",
+         [
+          0,
+          0,
+          {
+           "args": [
+            1
+           ],
+           "call": "util.Inches"
+          },
+          {
+           "args": [
+            1
+           ],
+           "call": "util.Inches"
+          }
+         ]
+        ],
+        [
+         "attr",
+         "text_frame"
+        ],
+        [
+         "attr",
+         "paragraphs"
+        ],
+        [
+         "item",
+         0
+        ],
+        [
+         "attr",
+         "font"
+        ],
+        [
+         "attr",
+         "_rPr"
+        ]
+       ]
+      }
+     }
+    ],
+    "call": "text.text.Font"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slide_layouts",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.autoshape.Shape.text_frame",
+    "pptx.shapes.shapetree._BaseGroupShapes.add_textbox",
+    "pptx.slide.Slide.shapes",
+    "pptx.slide.Slides.add_slide",
+    "pptx.text.text.Font._rPr",
+    "pptx.text.text.TextFrame.paragraphs",
+    "pptx.text.text._Paragraph.font"
+   ],
+   "steps": []
+  },
+  "pptx.text.text.TextFrame": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.autoshape.Shape.text_frame",
+    "pptx.slide.Slide.shapes"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "nth",
+     0
+    ],
+    [
+     "attr",
+     "text_frame"
+    ]
+   ]
+  },
+  "pptx.text.text._Hyperlink": {
+   "root": {
+    "new": true
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slide_layouts",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.autoshape.Shape.text_frame",
+    "pptx.shapes.shapetree._BaseGroupShapes.add_textbox",
+    "pptx.slide.Slide.shapes",
+    "pptx.slide.Slides.add_slide",
+    "pptx.text.text.TextFrame.paragraphs",
+    "pptx.text.text._Hyperlink.address",
+    "pptx.text.text._Paragraph.add_run",
+    "pptx.text.text._Paragraph.runs",
+    "pptx.text.text._Run.hyperlink"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "call",
+     "add_slide",
+     [
+      {
+       "ref": [
+        [
+         "attr",
+         "slide_layouts"
+        ],
+        [
+         "item",
+         6
+        ]
+       ]
+      }
+     ]
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "call",
+     "add_textbox",
+     [
+      0,
+      0,
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      },
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      }
+     ]
+    ],
+    [
+     "with",
+     [
+      [
+       "attr",
+       "text_frame"
+      ],
+      [
+       "attr",
+       "paragraphs"
+      ],
+      [
+       "item",
+       0
+      ],
+      [
+       "call",
+       "add_run",
+       []
+      ],
+      [
+       "attr",
+       "hyperlink"
+      ],
+      [
+       "set",
+       "address",
+       "https://example.com"
+      ]
+     ]
+    ],
+    [
+     "attr",
+     "text_frame"
+    ],
+    [
+     "attr",
+     "paragraphs"
+    ],
+    [
+     "item",
+     0
+    ],
+    [
+     "attr",
+     "runs"
+    ],
+    [
+     "item",
+     0
+    ],
+    [
+     "attr",
+     "hyperlink"
+    ]
+   ]
+  },
+  "pptx.text.text._Paragraph": {
+   "root": {
+    "new": true
+   },
+   "rows": [
+    "pptx.dml.fill.FillFormat.gradient",
+    "pptx.presentation.Presentation.slide_layouts",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.autoshape.Shape.fill",
+    "pptx.shapes.autoshape.Shape.text_frame",
+    "pptx.shapes.shapetree._BaseGroupShapes.add_shape",
+    "pptx.slide.Slide.shapes",
+    "pptx.slide.Slides.add_slide",
+    "pptx.text.text.TextFrame.paragraphs"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "call",
+     "add_slide",
+     [
+      {
+       "ref": [
+        [
+         "attr",
+         "slide_layouts"
+        ],
+        [
+         "item",
+         6
+        ]
+       ]
+      }
+     ]
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "call",
+     "add_shape",
+     [
+      {
+       "get": "enum.shapes.MSO_SHAPE.RECTANGLE"
+      },
+      0,
+      0,
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      },
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      }
+     ]
+    ],
+    [
+     "with",
+     [
+      [
+       "attr",
+       "fill"
+      ],
+      [
+       "call",
+       "gradient",
+       []
+      ]
+     ]
+    ],
+    [
+     "attr",
+     "text_frame"
+    ],
+    [
+     "attr",
+     "paragraphs"
+    ],
+    [
+     "item",
+     0
+    ]
+   ]
+  },
+  "pptx.text.text._Run": {
+   "root": {
+    "new": true
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slide_layouts",
+    "pptx.presentation.Presentation.slides",
+    "pptx.shapes.autoshape.Shape.text_frame",
+    "pptx.shapes.shapetree._BaseGroupShapes.add_textbox",
+    "pptx.slide.Slide.shapes",
+    "pptx.slide.Slides.add_slide",
+    "pptx.text.text.TextFrame.paragraphs",
+    "pptx.text.text._Hyperlink.address",
+    "pptx.text.text._Paragraph.add_run",
+    "pptx.text.text._Paragraph.runs",
+    "pptx.text.text._Run.hyperlink"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slides"
+    ],
+    [
+     "call",
+     "add_slide",
+     [
+      {
+       "ref": [
+        [
+         "attr",
+         "slide_layouts"
+        ],
+        [
+         "item",
+         6
+        ]
+       ]
+      }
+     ]
+    ],
+    [
+     "attr",
+     "shapes"
+    ],
+    [
+     "call",
+     "add_textbox",
+     [
+      0,
+      0,
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      },
+      {
+       "args": [
+        1
+       ],
+       "call": "util.Inches"
+      }
+     ]
+    ],
+    [
+     "with",
+     [
+      [
+       "attr",
+       "text_frame"
+      ],
+      [
+       "attr",
+       "paragraphs"
+      ],
+      [
+       "item",
+       0
+      ],
+      [
+       "call",
+       "add_run",
+       []
+      ],
+      [
+       "attr",
+       "hyperlink"
+      ],
+      [
+       "set",
+       "address",
+       "https://example.com"
+      ]
+     ]
+    ],
+    [
+     "attr",
+     "text_frame"
+    ],
+    [
+     "attr",
+     "paragraphs"
+    ],
+    [
+     "item",
+     0
+    ],
+    [
+     "attr",
+     "runs"
+    ],
+    [
+     "item",
+     0
+    ]
+   ]
+  },
+  "pptx.util.Centipoints": {
+   "root": {
+    "args": [
+     100
+    ],
+    "call": "util.Centipoints"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.util.Cm": {
+   "root": {
+    "args": [
+     1
+    ],
+    "call": "util.Cm"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.util.Emu": {
+   "root": {
+    "open": "act-props.pptm"
+   },
+   "rows": [
+    "pptx.presentation.Presentation.slide_height"
+   ],
+   "steps": [
+    [
+     "attr",
+     "slide_height"
+    ]
+   ]
+  },
+  "pptx.util.Inches": {
+   "root": {
+    "args": [
+     1
+    ],
+    "call": "util.Inches"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.util.Length": {
+   "root": {
+    "args": [
+     12700
+    ],
+    "call": "util.Length"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.util.Mm": {
+   "root": {
+    "args": [
+     1
+    ],
+    "call": "util.Mm"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.util.Pt": {
+   "root": {
+    "args": [
+     1
+    ],
+    "call": "util.Pt"
+   },
+   "rows": [],
+   "steps": []
+  },
+  "pptx.util.lazyproperty": {
+   "root": {
+    "get": "package.Package.core_properties"
+   },
+   "rows": [],
+   "steps": []
+  }
+ }
+}

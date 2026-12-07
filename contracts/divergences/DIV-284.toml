@@ -1,0 +1,12 @@
+id = "DIV-284"
+title = "Native calls require 64 KiB of remaining C stack"
+input_class = "supported"
+owner_task = "T30"
+approval = "pending"
+due = "T35"
+delta = "Every native entry point in rusty_pptx raises RecursionError if less than 64 KiB of C stack remains, so CPython has room to build and unwind the exception. python-pptx runs on any thread stack CPython accepts, down to 32 KiB. On Linux x86-64 with glibc, rusty_pptx calls raised RecursionError for requested stack sizes up to 68 KiB and succeeded at 72 KiB and above. On macOS, a 64 KiB request yielded a 76 KiB stack and calls succeeded."
+scope = "Native calls on threads started after threading.stack_size() requests 64 KiB or less, or up to 68 KiB in the Linux x86-64 glibc tests."
+status_note = "Pending approval. The 64 KiB reserve is kept: a RecursionError on a tiny thread is safe, a C stack overflow is a crash."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_t17_regressions.py::test_max_shape_id_deep_tree_small_thread_stack" },
+]

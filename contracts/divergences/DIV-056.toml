@@ -1,0 +1,11 @@
+id = "DIV-056"
+title = "legacy Zstandard frames"
+input_class = "supported"
+owner_task = "T12"
+approval = [{ note = "approved", owner = "owner", date = "2026-12-02" }]
+delta = "python-pptx reads ZIP members compressed with method 93 (Zstandard) through `zipfile` and, on CPython 3.14 and later, `compression.zstd`, whose system libzstd decodes pre-2016 v0.5, v0.6 and v0.7 frames when built with legacy-format support. rusty_pptx does not port these legacy decoders, so it raises `ZstdError` with the message \"Unable to decompress Zstandard data: Unknown frame descriptor\" where python-pptx opens a valid v0.7 member and reads its bytes. For a modern frame body with a v0.6 or v0.7 magic, python-pptx's libzstd reports \"Unsupported frame parameter\" or \"Error (generic)\", respectively, while rusty_pptx reports \"Unknown frame descriptor\" for both. Office and `zipfile` never write these legacy frames."
+scope = "Zstandard members (method 93) starting with a v0.5–v0.7 magic (`25 b5 2f fd`, `26 b5 2f fd`, or `27 b5 2f fd`), on CPython 3.14+ whose libzstd has legacy support. Without legacy support, python-pptx raises the same error as rusty_pptx. All other Zstandard behaviour, including current-format frames, error texts and damaged-frame output, matches."
+status_note = "Accepted for the first release. Reading legacy v0.5–v0.7 frames is outside the first-release compatibility scope."
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/opc/test_divergences.py::test_divergence_legacy_zstd_frames" },
+]

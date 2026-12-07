@@ -1,0 +1,10 @@
+id = "DIV-084"
+title = "fixed chart workbook core-property timestamps"
+input_class = "supported"
+owner_task = "T25b"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+delta = "python-pptx's `chart_data.xlsx_blob`, using XlsxWriter 3.3.1, writes the current UTC time into `docProps/core.xml` as `dcterms:created` and `dcterms:modified`. rusty_pptx writes `1980-01-01T00:00:00Z`, the same date as the ZIP member timestamps, so equal chart data gives equal bytes. Every other workbook member is byte-identical to XlsxWriter's."
+scope = "Every chart workbook produced through `chart_data.xlsx_blob`; inspecting `docProps/core.xml` or comparing workbook bytes exposes the fixed timestamps."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_t25b_divergences.py::test_div_084_workbook_timestamp_is_fixed" },
+]

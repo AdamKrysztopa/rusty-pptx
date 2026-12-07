@@ -1,0 +1,10 @@
+id = "DIV-023"
+title = "the DOCTYPE internal subset in XPath"
+input_class = "safety"
+owner_task = "T11"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+delta = "libxml2 links a document's internal DTD subset into the node tree that XPath walks. Through it, lxml returns comments written inside the internal subset, for example from `//comment()`, resolves `id()` through attributes declared as ID in an ATTLIST, and includes the replacement text of declared entities in the document node's string value (`string(/)`). On the `following::` and `preceding::` axes, it walks from an entity reference into the entity declarations. This can return nodes from the DTD, return garbage, or never terminate. rusty_pptx keeps the internal subset out of the XPath tree: such comments are not returned, `id()` finds only `xml:id` attributes, `string(/)` contains only the document's own text, and an entity reference is a leaf on every axis. Inside the document, entity references behave as in lxml: node tests never match them and string values include their expanded text. XPath evaluated with an entity reference itself as the context node is also outside parity, since lxml walks into the DTD from there."
+scope = "XML with a DOCTYPE internal subset. python-pptx parts never carry one, and the parser python-pptx uses does not resolve entities."
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_xpath_differential.py::test_divergence_internal_subset_is_outside_the_xpath_tree" },
+]

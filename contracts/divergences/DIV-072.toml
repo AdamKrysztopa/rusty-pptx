@@ -1,0 +1,11 @@
+id = "DIV-072"
+title = "Recursion limit in package relationship traversal"
+input_class = "supported"
+owner_task = "T14"
+approval = [{ note = "approved", owner = "owner", date = "2026-12-02" }]
+delta = "python-pptx nests one generator per part during traversal. At the default recursion limit, `OpcPackage.iter_parts()` and `OpcPackage.iter_rels()` both finish on a chain of 300 parts and both raise `RecursionError` on a chain of 2,000 parts. rusty_pptx uses an explicit stack, and both iterators traverse the full chain at depths of 2,000 and 20,000 parts. Both methods return generator objects in python-pptx. For either iterator `it` in rusty_pptx, `inspect.isgenerator(it)` is `False`, `inspect.getgeneratorstate(it)` raises `AttributeError` and `weakref.ref(it)` raises `TypeError`. Its `send`, `throw` and `close` methods behave as a generator's do. When a part supplies a relationship collection other than rusty_pptx's own, rusty_pptx traverses its `values()`. For a part from another package, rusty_pptx copies its relationships into the traversed package once, when the first item is requested. Later edits to those relationships in the other package are invisible to the rusty_pptx traversal. python-pptx shares the part objects, so its traversal sees those edits."
+scope = "Code that walks a relationship chain thousands of parts deep, lowers the recursion limit and relies on `RecursionError`, checks whether either iterator is a generator, inspects its generator state, takes a weak reference to it, or edits relationships in another package during a walk that reaches a part from that package. Decks written by PowerPoint have shallow relationship graphs."
+status_note = "Accepted for the first release. Package relationship traversal retains the native iterators and explicit stack. The documented generator introspection differences and the snapshot of another package's relationships at the first read are accepted."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_t14_divergences.py::test_div_072_a_chain_of_parts_deeper_than_the_recursion_limit" },
+]

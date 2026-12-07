@@ -1,0 +1,124 @@
+{
+ "after": "<c:chartSpace xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><c:date1904 val=\"0\"/><c:chart><c:autoTitleDeleted val=\"0\"/><c:plotArea><c:barChart><c:barDir val=\"col\"/><c:grouping val=\"clustered\"/><c:ser><c:idx val=\"0\"/><c:order val=\"0\"/></c:ser><c:ser><c:idx val=\"1\"/><c:order val=\"1\"/><c:tx><c:strRef><c:f>Sheet1!$C$1</c:f><c:strCache><c:ptCount val=\"1\"/><c:pt idx=\"0\"><c:v>Series 2</c:v></c:pt></c:strCache></c:strRef></c:tx><c:cat><c:strRef><c:f>Sheet1!$A$2:$A$4</c:f><c:strCache><c:ptCount val=\"3\"/><c:pt idx=\"0\"><c:v>East</c:v></c:pt><c:pt idx=\"1\"><c:v>West</c:v></c:pt><c:pt idx=\"2\"><c:v>Middle</c:v></c:pt></c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>Sheet1!$C$2:$C$4</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val=\"3\"/><c:pt idx=\"0\"><c:v>22.3</c:v></c:pt><c:pt idx=\"1\"><c:v>28.6</c:v></c:pt><c:pt idx=\"2\"><c:v>15.2</c:v></c:pt></c:numCache></c:numRef></c:val></c:ser><c:ser><c:idx val=\"2\"/><c:order val=\"2\"/><c:tx><c:strRef><c:f>Sheet1!$D$1</c:f><c:strCache><c:ptCount val=\"1\"/><c:pt idx=\"0\"><c:v>Series 3</c:v></c:pt></c:strCache></c:strRef></c:tx><c:cat><c:strRef><c:f>Sheet1!$A$2:$A$4</c:f><c:strCache><c:ptCount val=\"3\"/><c:pt idx=\"0\"><c:v>East</c:v></c:pt><c:pt idx=\"1\"><c:v>West</c:v></c:pt><c:pt idx=\"2\"><c:v>Middle</c:v></c:pt></c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>Sheet1!$D$2:$D$4</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val=\"3\"/><c:pt idx=\"0\"><c:v>20.4</c:v></c:pt><c:pt idx=\"1\"><c:v>26.3</c:v></c:pt><c:pt idx=\"2\"><c:v>14.2</c:v></c:pt></c:numCache></c:numRef></c:val></c:ser><c:axId val=\"-2068027336\"/><c:axId val=\"-2113994440\"/></c:barChart><c:catAx><c:axId val=\"-2068027336\"/><c:scaling><c:orientation val=\"minMax\"/></c:scaling><c:delete val=\"0\"/><c:axPos val=\"b\"/><c:majorTickMark val=\"out\"/><c:minorTickMark val=\"none\"/><c:tickLblPos val=\"nextTo\"/><c:crossAx val=\"-2113994440\"/><c:crosses val=\"autoZero\"/><c:auto val=\"1\"/><c:lblAlgn val=\"ctr\"/><c:lblOffset val=\"100\"/><c:noMultiLvlLbl val=\"0\"/></c:catAx><c:valAx><c:axId val=\"-2113994440\"/><c:scaling/><c:delete val=\"0\"/><c:axPos val=\"l\"/><c:majorGridlines/><c:majorTickMark val=\"out\"/><c:minorTickMark val=\"none\"/><c:tickLblPos val=\"nextTo\"/><c:crossAx val=\"-2068027336\"/><c:crosses val=\"autoZero\"/></c:valAx></c:plotArea><c:dispBlanksAs val=\"gap\"/></c:chart><c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz=\"1800\"/></a:pPr><a:endParaRPr lang=\"en-US\"/></a:p></c:txPr></c:chartSpace>",
+ "before": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<c:chartSpace xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">\n  <c:date1904 val=\"0\"/>\n  <c:chart>\n    <c:autoTitleDeleted val=\"0\"/>\n    <c:plotArea>\n      <c:barChart>\n        <c:barDir val=\"col\"/>\n        <c:grouping val=\"clustered\"/>\n        <c:ser>\n          <c:idx val=\"0\"/>\n          <c:order val=\"0\"/>\n          <c:tx>\n            <c:strRef>\n              <c:f>Sheet1!$B$1</c:f>\n              <c:strCache>\n                <c:ptCount val=\"1\"/>\n                <c:pt idx=\"0\">\n                  <c:v>Series 1</c:v>\n                </c:pt>\n              </c:strCache>\n            </c:strRef>\n          </c:tx>\n          <c:cat>\n            <c:strRef>\n              <c:f>Sheet1!$A$2:$A$4</c:f>\n              <c:strCache>\n                <c:ptCount val=\"3\"/>\n                <c:pt idx=\"0\">\n                  <c:v>East</c:v>\n                </c:pt>\n                <c:pt idx=\"1\">\n                  <c:v>West</c:v>\n                </c:pt>\n                <c:pt idx=\"2\">\n                  <c:v>Middle</c:v>\n                </c:pt>\n              </c:strCache>\n            </c:strRef>\n          </c:cat>\n          <c:val>\n            <c:numRef>\n              <c:f>Sheet1!$B$2:$B$4</c:f>\n              <c:numCache>\n                <c:formatCode>General</c:formatCode>\n                <c:ptCount val=\"3\"/>\n                <c:pt idx=\"0\">\n                  <c:v>19.2</c:v>\n                </c:pt>\n                <c:pt idx=\"1\">\n                  <c:v>21.4</c:v>\n                </c:pt>\n                <c:pt idx=\"2\">\n                  <c:v>16.7</c:v>\n                </c:pt>\n              </c:numCache>\n            </c:numRef>\n          </c:val>\n        </c:ser>\n        <c:ser>\n          <c:idx val=\"1\"/>\n          <c:order val=\"1\"/>\n          <c:tx>\n            <c:strRef>\n              <c:f>Sheet1!$C$1</c:f>\n              <c:strCache>\n                <c:ptCount val=\"1\"/>\n                <c:pt idx=\"0\">\n                  <c:v>Series 2</c:v>\n                </c:pt>\n              </c:strCache>\n            </c:strRef>\n          </c:tx>\n          <c:cat>\n            <c:strRef>\n              <c:f>Sheet1!$A$2:$A$4</c:f>\n              <c:strCache>\n                <c:ptCount val=\"3\"/>\n                <c:pt idx=\"0\">\n                  <c:v>East</c:v>\n                </c:pt>\n                <c:pt idx=\"1\">\n                  <c:v>West</c:v>\n                </c:pt>\n                <c:pt idx=\"2\">\n                  <c:v>Middle</c:v>\n                </c:pt>\n              </c:strCache>\n            </c:strRef>\n          </c:cat>\n          <c:val>\n            <c:numRef>\n              <c:f>Sheet1!$C$2:$C$4</c:f>\n              <c:numCache>\n                <c:formatCode>General</c:formatCode>\n                <c:ptCount val=\"3\"/>\n                <c:pt idx=\"0\">\n                  <c:v>22.3</c:v>\n                </c:pt>\n                <c:pt idx=\"1\">\n                  <c:v>28.6</c:v>\n                </c:pt>\n                <c:pt idx=\"2\">\n                  <c:v>15.2</c:v>\n                </c:pt>\n              </c:numCache>\n            </c:numRef>\n          </c:val>\n        </c:ser>\n        <c:ser>\n          <c:idx val=\"2\"/>\n          <c:order val=\"2\"/>\n          <c:tx>\n            <c:strRef>\n              <c:f>Sheet1!$D$1</c:f>\n              <c:strCache>\n                <c:ptCount val=\"1\"/>\n                <c:pt idx=\"0\">\n                  <c:v>Series 3</c:v>\n                </c:pt>\n              </c:strCache>\n            </c:strRef>\n          </c:tx>\n          <c:cat>\n            <c:strRef>\n              <c:f>Sheet1!$A$2:$A$4</c:f>\n              <c:strCache>\n                <c:ptCount val=\"3\"/>\n                <c:pt idx=\"0\">\n                  <c:v>East</c:v>\n                </c:pt>\n                <c:pt idx=\"1\">\n                  <c:v>West</c:v>\n                </c:pt>\n                <c:pt idx=\"2\">\n                  <c:v>Middle</c:v>\n                </c:pt>\n              </c:strCache>\n            </c:strRef>\n          </c:cat>\n          <c:val>\n            <c:numRef>\n              <c:f>Sheet1!$D$2:$D$4</c:f>\n              <c:numCache>\n                <c:formatCode>General</c:formatCode>\n                <c:ptCount val=\"3\"/>\n                <c:pt idx=\"0\">\n                  <c:v>20.4</c:v>\n                </c:pt>\n                <c:pt idx=\"1\">\n                  <c:v>26.3</c:v>\n                </c:pt>\n                <c:pt idx=\"2\">\n                  <c:v>14.2</c:v>\n                </c:pt>\n              </c:numCache>\n            </c:numRef>\n          </c:val>\n        </c:ser>\n        <c:axId val=\"-2068027336\"/>\n        <c:axId val=\"-2113994440\"/>\n      </c:barChart>\n      <c:catAx>\n        <c:axId val=\"-2068027336\"/>\n        <c:scaling>\n          <c:orientation val=\"minMax\"/>\n        </c:scaling>\n        <c:delete val=\"0\"/>\n        <c:axPos val=\"b\"/>\n        <c:majorTickMark val=\"out\"/>\n        <c:minorTickMark val=\"none\"/>\n        <c:tickLblPos val=\"nextTo\"/>\n        <c:crossAx val=\"-2113994440\"/>\n        <c:crosses val=\"autoZero\"/>\n        <c:auto val=\"1\"/>\n        <c:lblAlgn val=\"ctr\"/>\n        <c:lblOffset val=\"100\"/>\n        <c:noMultiLvlLbl val=\"0\"/>\n      </c:catAx>\n      <c:valAx>\n        <c:axId val=\"-2113994440\"/>\n        <c:scaling/>\n        <c:delete val=\"0\"/>\n        <c:axPos val=\"l\"/>\n        <c:majorGridlines/>\n        <c:majorTickMark val=\"out\"/>\n        <c:minorTickMark val=\"none\"/>\n        <c:tickLblPos val=\"nextTo\"/>\n        <c:crossAx val=\"-2068027336\"/>\n        <c:crosses val=\"autoZero\"/>\n      </c:valAx>\n    </c:plotArea>\n    <c:dispBlanksAs val=\"gap\"/>\n  </c:chart>\n  <c:txPr>\n    <a:bodyPr/>\n    <a:lstStyle/>\n    <a:p>\n      <a:pPr>\n        <a:defRPr sz=\"1800\"/>\n      </a:pPr>\n      <a:endParaRPr lang=\"en-US\"/>\n    </a:p>\n  </c:txPr>\n</c:chartSpace>\n",
+ "chart_type": 51,
+ "error_at": {
+  "attr": "series.name_ref",
+  "nth": 1
+ },
+ "input": {
+  "categories": {
+   "are_dates": {
+    "v": false
+   },
+   "are_numeric": {
+    "v": false
+   },
+   "depth": {
+    "v": 1
+   },
+   "items": [
+    {
+     "label": "East",
+     "nsv": {
+      "false": {
+       "v": "East"
+      },
+      "true": {
+       "v": "East"
+      }
+     }
+    },
+    {
+     "label": "West",
+     "nsv": {
+      "false": {
+       "v": "West"
+      },
+      "true": {
+       "v": "West"
+      }
+     }
+    },
+    {
+     "label": "Middle",
+     "nsv": {
+      "false": {
+       "v": "Middle"
+      },
+      "true": {
+       "v": "Middle"
+      }
+     }
+    }
+   ],
+   "leaf_count": {
+    "v": 3
+   },
+   "levels": [
+    [
+     [
+      0,
+      "East"
+     ],
+     [
+      1,
+      "West"
+     ],
+     [
+      2,
+      "Middle"
+     ]
+    ]
+   ],
+   "number_format": {
+    "v": "General"
+   }
+  },
+  "kind": "category",
+  "series": [
+   {
+    "categories_ref": "Sheet1!$A$2:$A$4",
+    "index": 0,
+    "len": 3,
+    "name": "Series 1",
+    "name_ref": "Sheet1!$B$1",
+    "number_format": "General",
+    "values": [
+     "19.2",
+     "21.4",
+     "16.7"
+    ],
+    "values_ref": "Sheet1!$B$2:$B$4"
+   },
+   {
+    "categories_ref": "Sheet1!$A$2:$A$4",
+    "index": 1,
+    "len": 3,
+    "name": "Series 2",
+    "name_ref": "Sheet1!$C$1",
+    "number_format": "General",
+    "values": [
+     "22.3",
+     "28.6",
+     "15.2"
+    ],
+    "values_ref": "Sheet1!$C$2:$C$4"
+   },
+   {
+    "categories_ref": "Sheet1!$A$2:$A$4",
+    "index": 2,
+    "len": 3,
+    "name": "Series 3",
+    "name_ref": "Sheet1!$D$1",
+    "number_format": "General",
+    "values": [
+     "20.4",
+     "26.3",
+     "14.2"
+    ],
+    "values_ref": "Sheet1!$D$2:$D$4"
+   }
+  ]
+ }
+}

@@ -1,0 +1,34 @@
+[workspace]
+resolver = "3"
+members = ["crates/rusty-pptx-core", "crates/rusty-pptx-kit-macros", "crates/rusty-pptx-py", "crates/guard-check", "crates/guard-macros"]
+exclude = ["vendor/skrifa", "fuzz"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+license = "MIT"
+
+[workspace.lints.clippy]
+significant_drop_in_scrutinee = "warn"
+
+[workspace.dependencies]
+pyo3 = { version = "=0.30.1", features = ["abi3-py39"] }
+rusty-pptx-core = { path = "crates/rusty-pptx-core" }
+rusty-pptx-kit-macros = { path = "crates/rusty-pptx-kit-macros" }
+# A renamed fork, not a [patch]: a patch would not reach crates that depend on
+# rusty-pptx-core, which would then build the unpatched skrifa from crates.io.
+# vendor/skrifa-freetype-2.14.3.patch is the whole difference from skrifa 0.50.0.
+skrifa = { package = "rusty-pptx-skrifa", version = "=0.50.0", path = "vendor/skrifa" }
+
+# The hinting interpreter is about 30x slower unoptimized; the font-metrics tests
+# measure 100k strings.
+[profile.dev.package.rusty-pptx-skrifa]
+opt-level = 3
+
+[profile.dev.package.read-fonts]
+opt-level = 3
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

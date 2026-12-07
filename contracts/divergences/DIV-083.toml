@@ -1,0 +1,11 @@
+id = "DIV-083"
+title = "error text differs for lone surrogates and nested string conversion"
+input_class = "synthetic"
+owner_task = "T15"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+delta = "For a class whose own `__module__` is `rusty_pptx.review` followed by a lone surrogate, upstream's core-property timestamp and slide-size errors name the class under `pptx.review` followed by the same surrogate; rusty_pptx retains `rusty_pptx.review` followed by the surrogate. The binding decodes the module as UTF-8 to test the `rusty_pptx` root and treats a decode failure as a module outside the package. Modules without a surrogate are canonicalised exactly as upstream. In missing-package `PackageNotFoundError`, missing-member `KeyError`, and unexpected-keyword-argument messages, PyO3's display also differs from upstream's `%s` formatting. If a user `__str__` returns a `str` subclass whose own `__str__` raises `RuntimeError`, upstream calls the original `__str__` once and reads the returned text directly. rusty_pptx calls `str()` again on the returned subclass, substitutes `<unprintable Text object>` for a subclass named `Text`, and reports an unraisable `RuntimeError`. Lone-surrogate text in these same messages is read lossily by Rust `format!`, producing `U+FFFD` where upstream preserves the surrogate. The timestamp setters still raise `ValueError`, and the slide-size setters still raise `TypeError`. The exception type, phase, and verdict are identical to upstream in all three cases."
+scope = "Synthetic inputs that assign a class whose own `__module__` contains a lone surrogate under `rusty_pptx` to `created`, `modified`, `last_printed`, `slide_width`, or `slide_height`, or reach missing-package, missing-member, or unexpected-keyword-argument error formatting with a user `__str__` that returns a `str` subclass whose own `__str__` raises, or with text containing a lone surrogate, notice these differences."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_t15_divergences.py::test_div_083_package_module_with_surrogate_keeps_its_own_root" },
+  { kind = "pytest", lane = "standard", node = "tests/test_t15_divergences.py::test_div_083_display_of_a_str_subclass_calls_str_again" },
+]

@@ -1,0 +1,13 @@
+id = "DIV-096"
+title = "placeholder inheritance and introspection"
+input_class = "synthetic"
+owner_task = "T20c"
+approval = [{ note = "approved", owner = "owner", date = "2026-12-02" }]
+delta = "On CPython 3.13 at a recursion limit of 200, a synthetic placeholder whose _base_placeholder returns itself causes 64 reads of that property in python-pptx 1.0.2 and 66 in rusty_pptx when resolving inherited dimensions. Both raise RecursionError with the message \"maximum recursion depth exceeded\". The cycle probes report different read counts on CPython 3.12 and later and equal counts on earlier versions. A finite chain of eight XML-backed shapes without explicit dimensions also raises RecursionError with different callback counts. At limits 20, 21 and 22, python-pptx 1.0.2 reads _base_placeholder on the first four shapes in order, and rusty_pptx reads it on the first six, six and seven shapes respectively. On the same limits, when a terminal shape provides a dimension after five unsized placeholders, rusty_pptx returns that dimension and python-pptx 1.0.2 raises RecursionError. Both finite-chain findings were measured on CPython 3.12.16, 3.13.18 and 3.15.2. In rusty_pptx, PicturePlaceholder.insert_picture, _new_placeholder_pic, _get_or_add_image, _BaseSlidePlaceholder._replace_placeholder_with, _InheritsDimensions._effective_value, _inherited_value, SlidePlaceholders.__getitem__ and __iter__ are generated Python wrappers that forward to native code. Their __code__.co_filename is <string>, and inspect.getsource raises OSError. In python-pptx, the first six functions have source in shapes/placeholder.py, and the two SlidePlaceholders methods have source in shapes/shapetree.py."
+scope = "These differences affect reads of inherited dimensions on finite chains near the recursion limit, code that tracks _base_placeholder calls during finite or cyclic dimension inheritance, and code that reads the listed methods' code objects, source or file names."
+status_note = "Accepted for the first release. The owner accepts the documented callback-count differences and generated wrapper introspection differences. The lead also accepts returning the expected dimension in the measured terminating cases under the owner-delegated correctness rule."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_t20c_divergences.py::test_div_096_a_cyclic_inheritance_is_cut_off_at_a_different_depth" },
+  { kind = "pytest", lane = "standard", node = "tests/test_t20c_divergences.py::test_div_096_the_code_of_a_placeholder_method_is_generated[pptx]" },
+  { kind = "pytest", lane = "standard", node = "tests/test_t20c_divergences.py::test_div_096_the_code_of_a_placeholder_method_is_generated[rusty_pptx]" },
+]

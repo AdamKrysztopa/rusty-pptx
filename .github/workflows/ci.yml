@@ -1,0 +1,283 @@
+name: ci
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  PYTHONUTF8: "1"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  rust:
+    name: rust (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # ubuntu-24.04-arm: libxml2 in lxml's Linux aarch64 wheel fuses both XPath digit loops
+        os: [ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          components: rustfmt, clippy
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo clippy --workspace --all-targets --locked --features rusty-pptx-py/test-hooks -- -D warnings
+      - run: cargo test --workspace --locked
+      - name: core builds without the Python binding
+        run: cargo build -p rusty-pptx-core --no-default-features --locked
+      - name: every Python entry takes the recursion guard
+        run: cargo run --quiet --locked -p guard-check -- crates/rusty-pptx-py/src crates/guard-check/allow.txt
+      # The font expectations come from Pillow 13.0.0 on macOS (BASIC layout, no libraqm).
+      - uses: astral-sh/setup-uv@v6
+        if: matrix.os == 'macos-latest'
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - name: font metrics, private calibriz lane
+        if: matrix.os == 'macos-latest'
+        env:
+          RUSTY_PPTX_PRIVATE_LANE: "1"
+        run: |
+          uv sync --locked
+          uv run --no-sync python scripts/vendor_upstream.py
+          uv run --no-sync python scripts/gen_font_expected.py --check
+          uv run --no-sync python scripts/gen_font_mutants.py --check
+          uv run --no-sync python scripts/gen_font_bitmaps.py --check
+          uv run --no-sync python scripts/gen_font_corpora.py --check --outcomes
+          uv run --no-sync python scripts/gen_font_expected.py
+          uv run --no-sync python scripts/gen_font_bitmaps.py
+          cargo test -p rusty-pptx-core --test font_metrics --locked -- --include-ignored
+
+  python:
+    # With one worker the standard lane took 69 minutes on 3.13 and was at 77% after 86 minutes on
+    # 3.9, so the lanes run with -n auto (CI lifts scripts/test.py's refusal of it).
+    name: python ${{ matrix.python }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.9", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+          enable-cache: true
+      - run: uv sync --python ${{ matrix.python }} --locked
+      - name: restore private-lane fixtures from the hash-pinned sdist
+        run: uv run --no-sync python scripts/vendor_upstream.py
+      - name: build the release wheel
+        run: |
+          rm -rf dist
+          uv run --no-sync maturin build --release --out dist
+      - name: install the wheel over the environment
+        run: uv pip install --no-deps --force-reinstall dist/*.whl
+      - name: the wheel keeps to the stable ABI it declares
+        if: matrix.python == '3.13'
+        run: uvx abi3audit==0.0.26 --strict --summary dist/*.whl
+      - name: oracle and candidate envs for the differential tests
+        run: uv run --no-sync python scripts/oracle_envs.py
+      - name: standard lane
+        run: uv run --no-sync python scripts/test.py standard -n auto
+      - name: wheel lane
+        run: uv run --no-sync python scripts/test.py wheel
+      - name: build with test hooks over the environment
+        run: uv run --no-sync maturin develop --release --features rusty-pptx-py/test-hooks
+      - name: hooks lane (incl. divergence tests that need the hooks)
+        run: uv run --no-sync python scripts/test.py hooks
+        env:
+          RUSTY_PPTX_LARGE_MEMORY: "1"
+          RUSTY_PPTX_MEMORY_MB: "6144"
+      - name: contracts and divergence register are current
+        if: matrix.python == '3.13'
+        run: |
+          uv run --no-sync python scripts/gen_contracts.py --check
+          uv run --no-sync python scripts/gen_divergences.py --check
+      - name: generated oxml schema and repr tables are current
+        if: matrix.python == '3.13' && matrix.os == 'ubuntu-latest'
+        run: |
+          uv run --no-sync python scripts/gen_oxml.py --check
+          uv run --no-sync python scripts/gen_printable.py --check
+      - name: generated type stubs are current
+        if: matrix.python == '3.13' && matrix.os == 'ubuntu-latest'
+        run: uv run --no-sync python scripts/gen_stubs.py --check
+      - name: generated docstring table is current
+        if: matrix.python == '3.13' && matrix.os == 'ubuntu-latest'
+        run: uv run --no-sync python scripts/gen_docstrings.py --check
+      - name: FAST schema ledger is current and versioned against its base
+        if: matrix.python == '3.13' && matrix.os == 'ubuntu-latest'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -n "$BASE" ] && [ "$BASE" != 0000000000000000000000000000000000000000 ]; then
+            git fetch --no-tags --depth=1 origin "$BASE"
+            export FAST_SCHEMA_BASE="$BASE"
+          fi
+          uv run --no-sync python scripts/gen_fast_schema.py --check
+      - name: static name table is current
+        run: uv run --no-sync python scripts/gen_atoms.py --check
+      - name: pristine fixtures are unmodified
+        run: uv run --no-sync python scripts/vendor_upstream.py --verify
+      - name: third-party notices are complete
+        if: matrix.python == '3.13'
+        run: uv run --no-sync python scripts/check_notices.py
+      - name: no def in declaration modules
+        run: uv run --no-sync python scripts/check_declarations.py
+      - name: bindings use the binding kit
+        run: |
+          uv run --no-sync python scripts/check_bindings.py
+          uv run --no-sync python scripts/gen_private_signatures.py --check
+      - name: lint
+        if: matrix.python == '3.13'
+        run: |
+          uv run --no-sync ruff check .
+          uv run --no-sync ruff format --check .
+      - name: behave ratchet
+        run: uv run --no-sync python scripts/run_behave.py --ratchet
+
+  opc-zipfile:
+    # python-pptx reads packages with the running interpreter's zipfile; the OPC
+    # differentials run under each CPython the wheel supports, plus older patch releases
+    name: opc zipfile differential (CPython ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.10", "3.11", "3.12", "3.12.3", "3.13", "3.13.0", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - run: uv sync --python 3.13 --locked
+      - run: uv run --no-sync python scripts/opc_matrix.py --python ${{ matrix.python }}
+
+  opc-zstd-bmi2:
+    # libzstd's Huffman fast loop runs as assembly on x86-64 CPUs with BMI2; the local
+    # reference machines are arm64 and a BMI2-less emulator, so this is its only check
+    name: zstd mutation differential (x86-64 with BMI2, CPython 3.14)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      RUSTY_PPTX_EXPECT_BMI2: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: the runner has BMI2
+        run: |
+          test "$(uname -m)" = x86_64
+          grep -m1 -qw bmi2 /proc/cpuinfo
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - run: uv sync --python 3.13 --locked
+      - run: >-
+          uv run --no-sync python scripts/opc_matrix.py --python 3.14
+          --tests tests/opc/test_zstd_corpus.py
+          --tests tests/opc/test_round4.py
+          --tests tests/opc/test_round5.py
+          --tests tests/opc/test_corruption_differential.py
+
+  scenarios:
+    name: scenarios (ubuntu-latest, 3.13)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - run: uv sync --python 3.13 --locked
+      - name: restore private-lane fixtures from the hash-pinned sdist
+        run: uv run --no-sync python scripts/vendor_upstream.py
+      - name: build the release wheel
+        run: |
+          rm -rf dist
+          uv run --no-sync maturin build --release --out dist
+      - run: uv run --no-sync python scripts/oracle_envs.py
+      - run: uv run --no-sync python scripts/oracle_envs.py candidate
+      - name: scenarios, zoo and setter matrix
+        env:
+          RUSTY_PPTX_ARTIFACT_MANIFEST: ${{ github.workspace }}/target/artifacts.txt
+        run: |
+          mkdir -p target
+          : > "$RUSTY_PPTX_ARTIFACT_MANIFEST"
+          uv run --no-sync python scripts/test.py standard tests/oracle/scenarios tests/zoo
+      - name: bundle saved artifacts (fails when none were saved)
+        run: uv run --no-sync python scripts/validate_artifacts.py target/artifacts.txt --bundle artifacts --min-count 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: saved-artifacts
+          path: artifacts/
+          if-no-files-found: error
+
+  validity:
+    name: validity (lxml, Open XML SDK, LibreOffice)
+    needs: scenarios
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: install LibreOffice
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libreoffice-impress poppler-utils
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - run: uv sync --python 3.13 --locked
+      - name: restore private-lane fixtures from the hash-pinned sdist
+        run: uv run --no-sync python scripts/vendor_upstream.py
+      - name: build the release wheel and install it over the environment
+        run: |
+          rm -rf dist
+          uv run --no-sync maturin build --release --out dist
+          uv pip install --no-deps --force-reinstall dist/*.whl
+      - run: uv run --no-sync python scripts/oracle_envs.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: saved-artifacts
+          path: artifacts/
+      - name: validator project builds
+        run: dotnet build tools/validator -c Release --nologo
+      - name: validate the saved artifacts
+        run: |
+          count=$(grep -c . artifacts/manifest.txt || true)
+          echo "manifest lists $count artifact(s)"
+          test "$count" -gt 0
+          uv run --no-sync python scripts/validate_artifacts.py artifacts/manifest.txt --min-count "$count"
+      - name: validity lane
+        run: uv run --no-sync python scripts/test.py validity

@@ -1,0 +1,80 @@
+{
+ "after": "<c:chartSpace xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><c:chart><c:autoTitleDeleted val=\"0\"/><c:plotArea><c:layout/><c:bubbleChart><c:varyColors val=\"0\"/><c:ser><c:idx val=\"0\"/><c:order val=\"0\"/><c:tx><c:strRef><c:f>Sheet1!$B$1</c:f><c:strCache><c:ptCount val=\"1\"/><c:pt idx=\"0\"><c:v>A</c:v></c:pt></c:strCache></c:strRef></c:tx><c:invertIfNegative val=\"0\"/><c:xVal><c:numRef><c:f>Sheet1!$A$2:$A$3</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val=\"2\"/><c:pt idx=\"0\"><c:v>1</c:v></c:pt><c:pt idx=\"1\"><c:v>2</c:v></c:pt></c:numCache></c:numRef></c:xVal><c:bubble3D val=\"0\"/></c:ser><c:ser><c:idx val=\"1\"/><c:order val=\"1\"/><c:tx><c:strRef><c:f>Sheet1!$B$5</c:f><c:strCache><c:ptCount val=\"1\"/><c:pt idx=\"0\"><c:v>B</c:v></c:pt></c:strCache></c:strRef></c:tx><c:invertIfNegative val=\"0\"/><c:xVal><c:numRef><c:f>Sheet1!$A$6:$A$7</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val=\"2\"/><c:pt idx=\"0\"><c:v>3</c:v></c:pt><c:pt idx=\"1\"><c:v>4</c:v></c:pt></c:numCache></c:numRef></c:xVal><c:yVal><c:numRef><c:f>Sheet1!$B$6:$B$7</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val=\"2\"/><c:pt idx=\"0\"><c:v>1</c:v></c:pt><c:pt idx=\"1\"><c:v>1.5</c:v></c:pt></c:numCache></c:numRef></c:yVal><c:bubbleSize><c:numRef><c:f>Sheet1!$C$6:$C$7</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val=\"2\"/><c:pt idx=\"0\"><c:v>4</c:v></c:pt><c:pt idx=\"1\"><c:v>9</c:v></c:pt></c:numCache></c:numRef></c:bubbleSize><c:bubble3D val=\"0\"/></c:ser><c:ser><c:idx val=\"2\"/><c:order val=\"2\"/><c:tx><c:strRef><c:f>Sheet1!$B$9</c:f><c:strCache><c:ptCount val=\"1\"/><c:pt idx=\"0\"><c:v>C</c:v></c:pt></c:strCache></c:strRef></c:tx><c:invertIfNegative val=\"0\"/><c:xVal><c:numRef><c:f>Sheet1!$A$10:$A$11</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val=\"2\"/><c:pt idx=\"0\"><c:v>5</c:v></c:pt><c:pt idx=\"1\"><c:v>6</c:v></c:pt></c:numCache></c:numRef></c:xVal><c:yVal><c:numRef><c:f>Sheet1!$B$10:$B$11</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val=\"2\"/><c:pt idx=\"0\"><c:v>9</c:v></c:pt><c:pt idx=\"1\"><c:v>5</c:v></c:pt></c:numCache></c:numRef></c:yVal><c:bubbleSize><c:numRef><c:f>Sheet1!$C$10:$C$11</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val=\"2\"/><c:pt idx=\"0\"><c:v>2</c:v></c:pt><c:pt idx=\"1\"><c:v>3</c:v></c:pt></c:numCache></c:numRef></c:bubbleSize><c:bubble3D val=\"0\"/></c:ser><c:dLbls><c:showLegendKey val=\"0\"/><c:showVal val=\"0\"/><c:showCatName val=\"0\"/><c:showSerName val=\"0\"/><c:showPercent val=\"0\"/><c:showBubbleSize val=\"0\"/></c:dLbls><c:bubbleScale val=\"100\"/><c:showNegBubbles val=\"0\"/><c:axId val=\"-2115720072\"/><c:axId val=\"-2115723560\"/></c:bubbleChart><c:valAx><c:axId val=\"-2115720072\"/><c:scaling><c:orientation val=\"minMax\"/></c:scaling><c:delete val=\"0\"/><c:axPos val=\"b\"/><c:numFmt formatCode=\"General\" sourceLinked=\"1\"/><c:majorTickMark val=\"out\"/><c:minorTickMark val=\"none\"/><c:tickLblPos val=\"nextTo\"/><c:crossAx val=\"-2115723560\"/><c:crosses val=\"autoZero\"/><c:crossBetween val=\"midCat\"/></c:valAx><c:valAx><c:axId val=\"-2115723560\"/><c:scaling><c:orientation val=\"minMax\"/></c:scaling><c:delete val=\"0\"/><c:axPos val=\"l\"/><c:majorGridlines/><c:numFmt formatCode=\"General\" sourceLinked=\"1\"/><c:majorTickMark val=\"out\"/><c:minorTickMark val=\"none\"/><c:tickLblPos val=\"nextTo\"/><c:crossAx val=\"-2115720072\"/><c:crosses val=\"autoZero\"/><c:crossBetween val=\"midCat\"/></c:valAx></c:plotArea><c:legend><c:legendPos val=\"r\"/><c:layout/><c:overlay val=\"0\"/></c:legend><c:plotVisOnly val=\"1\"/><c:dispBlanksAs val=\"gap\"/><c:showDLblsOverMax val=\"0\"/></c:chart><c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz=\"1800\"/></a:pPr><a:endParaRPr lang=\"en-US\"/></a:p></c:txPr></c:chartSpace>",
+ "before": "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n<c:chartSpace xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">\n  <c:chart>\n    <c:autoTitleDeleted val=\"0\"/>\n    <c:plotArea>\n      <c:layout/>\n      <c:bubbleChart>\n        <c:varyColors val=\"0\"/>\n        <c:ser>\n          <c:idx val=\"0\"/>\n          <c:order val=\"0\"/>\n          <c:tx>\n            <c:strRef>\n              <c:f>Sheet1!$B$1</c:f>\n              <c:strCache>\n                <c:ptCount val=\"1\"/>\n                <c:pt idx=\"0\">\n                  <c:v>A</c:v>\n                </c:pt>\n              </c:strCache>\n            </c:strRef>\n          </c:tx>\n          <c:invertIfNegative val=\"0\"/>\n          <c:xVal>\n            <c:numRef>\n              <c:f>Sheet1!$A$2:$A$3</c:f>\n              <c:numCache>\n                <c:formatCode>General</c:formatCode>\n                <c:ptCount val=\"2\"/>\n                <c:pt idx=\"0\">\n                  <c:v>1</c:v>\n                </c:pt>\n                <c:pt idx=\"1\">\n                  <c:v>2</c:v>\n                </c:pt>\n              </c:numCache>\n            </c:numRef>\n          </c:xVal>\n          <c:yVal>\n            <c:numRef>\n              <c:f>Sheet1!$B$2:$B$3</c:f>\n              <c:numCache>\n                <c:formatCode>General</c:formatCode>\n                <c:ptCount val=\"2\"/>\n                <c:pt idx=\"0\">\n                  <c:v>2</c:v>\n                </c:pt>\n                <c:pt idx=\"1\">\n                  <c:v>4</c:v>\n                </c:pt>\n              </c:numCache>\n            </c:numRef>\n          </c:yVal>\n          <c:bubbleSize>\n            <c:numRef>\n              <c:f>Sheet1!$C$2:$C$3</c:f>\n              <c:numCache>\n                <c:formatCode>General</c:formatCode>\n                <c:ptCount val=\"2\"/>\n                <c:pt idx=\"0\">\n                  <c:v>3</c:v>\n                </c:pt>\n                <c:pt idx=\"1\">\n                  <c:v>5</c:v>\n                </c:pt>\n              </c:numCache>\n            </c:numRef>\n          </c:bubbleSize>\n          <c:bubble3D val=\"0\"/>\n        </c:ser>\n        <c:ser>\n          <c:idx val=\"1\"/>\n          <c:order val=\"1\"/>\n          <c:tx>\n            <c:strRef>\n              <c:f>Sheet1!$B$5</c:f>\n              <c:strCache>\n                <c:ptCount val=\"1\"/>\n                <c:pt idx=\"0\">\n                  <c:v>B</c:v>\n                </c:pt>\n              </c:strCache>\n            </c:strRef>\n          </c:tx>\n          <c:invertIfNegative val=\"0\"/>\n          <c:xVal>\n            <c:numRef>\n              <c:f>Sheet1!$A$6:$A$7</c:f>\n              <c:numCache>\n                <c:formatCode>General</c:formatCode>\n                <c:ptCount val=\"2\"/>\n                <c:pt idx=\"0\">\n                  <c:v>3</c:v>\n                </c:pt>\n                <c:pt idx=\"1\">\n                  <c:v>4</c:v>\n                </c:pt>\n              </c:numCache>\n            </c:numRef>\n          </c:xVal>\n          <c:yVal>\n            <c:numRef>\n              <c:f>Sheet1!$B$6:$B$7</c:f>\n              <c:numCache>\n                <c:formatCode>General</c:formatCode>\n                <c:ptCount val=\"2\"/>\n                <c:pt idx=\"0\">\n                  <c:v>1</c:v>\n                </c:pt>\n                <c:pt idx=\"1\">\n                  <c:v>1.5</c:v>\n                </c:pt>\n              </c:numCache>\n            </c:numRef>\n          </c:yVal>\n          <c:bubbleSize>\n            <c:numRef>\n              <c:f>Sheet1!$C$6:$C$7</c:f>\n              <c:numCache>\n                <c:formatCode>General</c:formatCode>\n                <c:ptCount val=\"2\"/>\n                <c:pt idx=\"0\">\n                  <c:v>4</c:v>\n                </c:pt>\n                <c:pt idx=\"1\">\n                  <c:v>9</c:v>\n                </c:pt>\n              </c:numCache>\n            </c:numRef>\n          </c:bubbleSize>\n          <c:bubble3D val=\"0\"/>\n        </c:ser>\n        <c:ser>\n          <c:idx val=\"2\"/>\n          <c:order val=\"2\"/>\n          <c:tx>\n            <c:strRef>\n              <c:f>Sheet1!$B$9</c:f>\n              <c:strCache>\n                <c:ptCount val=\"1\"/>\n                <c:pt idx=\"0\">\n                  <c:v>C</c:v>\n                </c:pt>\n              </c:strCache>\n            </c:strRef>\n          </c:tx>\n          <c:invertIfNegative val=\"0\"/>\n          <c:xVal>\n            <c:numRef>\n              <c:f>Sheet1!$A$10:$A$11</c:f>\n              <c:numCache>\n                <c:formatCode>General</c:formatCode>\n                <c:ptCount val=\"2\"/>\n                <c:pt idx=\"0\">\n                  <c:v>5</c:v>\n                </c:pt>\n                <c:pt idx=\"1\">\n                  <c:v>6</c:v>\n                </c:pt>\n              </c:numCache>\n            </c:numRef>\n          </c:xVal>\n          <c:yVal>\n            <c:numRef>\n              <c:f>Sheet1!$B$10:$B$11</c:f>\n              <c:numCache>\n                <c:formatCode>General</c:formatCode>\n                <c:ptCount val=\"2\"/>\n                <c:pt idx=\"0\">\n                  <c:v>9</c:v>\n                </c:pt>\n                <c:pt idx=\"1\">\n                  <c:v>5</c:v>\n                </c:pt>\n              </c:numCache>\n            </c:numRef>\n          </c:yVal>\n          <c:bubbleSize>\n            <c:numRef>\n              <c:f>Sheet1!$C$10:$C$11</c:f>\n              <c:numCache>\n                <c:formatCode>General</c:formatCode>\n                <c:ptCount val=\"2\"/>\n                <c:pt idx=\"0\">\n                  <c:v>2</c:v>\n                </c:pt>\n                <c:pt idx=\"1\">\n                  <c:v>3</c:v>\n                </c:pt>\n              </c:numCache>\n            </c:numRef>\n          </c:bubbleSize>\n          <c:bubble3D val=\"0\"/>\n        </c:ser>\n        <c:dLbls>\n          <c:showLegendKey val=\"0\"/>\n          <c:showVal val=\"0\"/>\n          <c:showCatName val=\"0\"/>\n          <c:showSerName val=\"0\"/>\n          <c:showPercent val=\"0\"/>\n          <c:showBubbleSize val=\"0\"/>\n        </c:dLbls>\n        <c:bubbleScale val=\"100\"/>\n        <c:showNegBubbles val=\"0\"/>\n        <c:axId val=\"-2115720072\"/>\n        <c:axId val=\"-2115723560\"/>\n      </c:bubbleChart>\n      <c:valAx>\n        <c:axId val=\"-2115720072\"/>\n        <c:scaling>\n          <c:orientation val=\"minMax\"/>\n        </c:scaling>\n        <c:delete val=\"0\"/>\n        <c:axPos val=\"b\"/>\n        <c:numFmt formatCode=\"General\" sourceLinked=\"1\"/>\n        <c:majorTickMark val=\"out\"/>\n        <c:minorTickMark val=\"none\"/>\n        <c:tickLblPos val=\"nextTo\"/>\n        <c:crossAx val=\"-2115723560\"/>\n        <c:crosses val=\"autoZero\"/>\n        <c:crossBetween val=\"midCat\"/>\n      </c:valAx>\n      <c:valAx>\n        <c:axId val=\"-2115723560\"/>\n        <c:scaling>\n          <c:orientation val=\"minMax\"/>\n        </c:scaling>\n        <c:delete val=\"0\"/>\n        <c:axPos val=\"l\"/>\n        <c:majorGridlines/>\n        <c:numFmt formatCode=\"General\" sourceLinked=\"1\"/>\n        <c:majorTickMark val=\"out\"/>\n        <c:minorTickMark val=\"none\"/>\n        <c:tickLblPos val=\"nextTo\"/>\n        <c:crossAx val=\"-2115720072\"/>\n        <c:crosses val=\"autoZero\"/>\n        <c:crossBetween val=\"midCat\"/>\n      </c:valAx>\n    </c:plotArea>\n    <c:legend>\n      <c:legendPos val=\"r\"/>\n      <c:layout/>\n      <c:overlay val=\"0\"/>\n    </c:legend>\n    <c:plotVisOnly val=\"1\"/>\n    <c:dispBlanksAs val=\"gap\"/>\n    <c:showDLblsOverMax val=\"0\"/>\n  </c:chart>\n  <c:txPr>\n    <a:bodyPr/>\n    <a:lstStyle/>\n    <a:p>\n      <a:pPr>\n        <a:defRPr sz=\"1800\"/>\n      </a:pPr>\n      <a:endParaRPr lang=\"en-US\"/>\n    </a:p>\n  </c:txPr>\n</c:chartSpace>\n",
+ "chart_type": 15,
+ "error_at": {
+  "attr": "series.y_values",
+  "nth": 1
+ },
+ "input": {
+  "kind": "bubble",
+  "series": [
+   {
+    "bubble_sizes": [
+     "3",
+     "5"
+    ],
+    "bubble_sizes_ref": "Sheet1!$C$2:$C$3",
+    "index": 0,
+    "len": 2,
+    "name": "A",
+    "name_ref": "Sheet1!$B$1",
+    "number_format": "General",
+    "x_values": [
+     "1",
+     "2"
+    ],
+    "x_values_ref": "Sheet1!$A$2:$A$3",
+    "y_values": [
+     "2",
+     "4"
+    ],
+    "y_values_ref": "Sheet1!$B$2:$B$3"
+   },
+   {
+    "bubble_sizes": [
+     "4",
+     "9"
+    ],
+    "bubble_sizes_ref": "Sheet1!$C$6:$C$7",
+    "index": 1,
+    "len": 2,
+    "name": "B",
+    "name_ref": "Sheet1!$B$5",
+    "number_format": "General",
+    "x_values": [
+     "3",
+     "4"
+    ],
+    "x_values_ref": "Sheet1!$A$6:$A$7",
+    "y_values": [
+     "1",
+     "1.5"
+    ],
+    "y_values_ref": "Sheet1!$B$6:$B$7"
+   },
+   {
+    "bubble_sizes": [
+     "2",
+     "3"
+    ],
+    "bubble_sizes_ref": "Sheet1!$C$10:$C$11",
+    "index": 2,
+    "len": 2,
+    "name": "C",
+    "name_ref": "Sheet1!$B$9",
+    "number_format": "General",
+    "x_values": [
+     "5",
+     "6"
+    ],
+    "x_values_ref": "Sheet1!$A$10:$A$11",
+    "y_values": [
+     "9",
+     "5"
+    ],
+    "y_values_ref": "Sheet1!$B$10:$B$11"
+   }
+  ]
+ }
+}

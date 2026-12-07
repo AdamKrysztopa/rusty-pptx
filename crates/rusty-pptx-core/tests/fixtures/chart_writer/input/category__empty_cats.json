@@ -1,0 +1,38 @@
+{
+ "categories": {
+  "are_dates": {
+   "v": false
+  },
+  "are_numeric": {
+   "v": false
+  },
+  "depth": {
+   "v": 0
+  },
+  "items": [],
+  "leaf_count": {
+   "v": 0
+  },
+  "levels": [
+   []
+  ],
+  "number_format": {
+   "v": "General"
+  }
+ },
+ "kind": "category",
+ "series": [
+  {
+   "categories_ref": {
+    "e": "ValueError: chart data contains no categories"
+   },
+   "index": 0,
+   "len": 0,
+   "name": "S",
+   "name_ref": "Sheet1!$A$1",
+   "number_format": "General",
+   "values": [],
+   "values_ref": "Sheet1!$A$2:$A$1"
+  }
+ ]
+}

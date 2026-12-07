@@ -1,0 +1,3 @@
+# Closed public.json rows whose signature or descriptor kind still differs from the candidate
+# (tests/test_surface_parity.py). Empty since the binding kit (crates/rusty-pptx-kit-macros)
+# generates every signature and descriptor from the ledger; a line added here fails the lane.

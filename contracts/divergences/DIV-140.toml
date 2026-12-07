@@ -1,0 +1,10 @@
+id = "DIV-140"
+title = "comparison and conversion calls when adding a data label"
+input_class = "synthetic"
+owner_task = "T28b"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+delta = "When adding a new c:dLbl through pptx.chart.datalabel.DataLabel(ser, idx), python-pptx 1.0.2 calls the index's comparison methods to check the range 0 to 4294967295 with < and > and to compare the index with the index of each existing label for placement. rusty_pptx checks the range and places the label using the integer value without calling those comparison methods. For an int subclass logging __lt__, __gt__ and __str__, DataLabel(series, idx).position = 0 on a series holding label 5 calls __lt__, __gt__, __str__, __lt__ in python-pptx and __str__ only in rusty_pptx; both write the labels in the order 3, 5. For an int subclass whose __lt__ raises RuntimeError, python-pptx raises RuntimeError and rusty_pptx adds the label. For an index registered with numbers.Integral that is not an int subclass, python-pptx calls int() once to find the label; rusty_pptx calls int() twice through DataLabel, once to find the label and once to read its value for the new element."
+scope = "These differences are observable by code that adds a new c:dLbl through the DataLabel members position, has_text_frame, text_frame or font using an index registered as or subclassing numbers.Integral with overridden comparison methods. Code that observes int() calls on a registered numbers.Integral that is not an int subclass can also observe the additional conversion. The element methods get_or_add_dLbl, get_or_add_dLbl_for_point and _insert_dLbl_in_sequence are not affected: an __lt__ that raises also raises there in rusty_pptx."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/chart/test_datalabel_legend_binding.py::test_div_140_a_new_labels_index_is_not_compared" },
+]

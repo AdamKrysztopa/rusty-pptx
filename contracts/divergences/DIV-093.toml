@@ -1,0 +1,10 @@
+id = "DIV-093"
+title = "relationship iterators differ in copying, pickling, and representation"
+input_class = "synthetic"
+owner_task = "T14"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+delta = "In `python-pptx`, the iterator is a built-in `dict_keyiterator`; `copy.copy(it)` preserves its current position, and `pickle.dumps(it)` succeeds. In `rusty_pptx`, it is a native class that also reports itself as `dict_keyiterator`, but both operations raise `TypeError: cannot pickle 'builtins.dict_keyiterator' object`. Its `repr(it)` starts with `<builtins.dict_keyiterator object at` instead of `<dict_keyiterator object at`."
+scope = "This affects synthetic code that copies, pickles, or prints the internal iterator returned by `iter(rels)` for an `opc.package._Relationships` collection. Ordinary iteration, including failure when the collection changes size during iteration, is identical."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_backlog1_divergences.py::test_div_093_a_relationships_iterator_cannot_be_copied_pickled_or_shown_as_upstream" },
+]

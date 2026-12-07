@@ -1,0 +1,11 @@
+id = "DIV-322"
+title = "Tag string identity across registered run elements"
+input_class = "supported"
+owner_task = "T14"
+approval = "pending"
+due = "T35"
+delta = "Two a:r children of a parsed a:p return equal tag strings. A repeated read on either child returns the same string object in both implementations. The two children share that string object in rusty_pptx and hold distinct string objects in python-pptx."
+scope = "Code comparing the tag string of one parsed run element with the tag string of another by object identity."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_fix8_residuals.py::test_distinct_registered_elements_share_tag_objects" },
+]

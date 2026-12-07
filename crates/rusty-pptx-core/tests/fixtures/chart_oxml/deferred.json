@@ -1,0 +1,16 @@
+{
+ "members": {
+  "iter_sers": "a generator object is the adapter's (T26a), over the typed bulk read",
+  "iter_xCharts": "a generator object is the adapter's (T26a)",
+  "cat_pts": "a list with None holes: engine::Ret has no such variant (T26a)",
+  "new_chart": "class-level call; typed new_chart_xml",
+  "new_dPt": "class-level call; typed new_d_pt",
+  "new_dLbl": "class-level call; typed new_d_lbl",
+  "new_dLbls": "class-level call; typed new_d_lbls",
+  "new_title": "class-level call; typed new_title"
+ },
+ "truthiness": {
+  "has_legend": "bool(value) of an arbitrary object is CPython's: T26a passes PyVal::Bool",
+  "val": "bool(value) of an arbitrary object is CPython's: T26a passes PyVal::Bool"
+ }
+}

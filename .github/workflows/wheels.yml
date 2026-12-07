@@ -1,0 +1,363 @@
+# Release artifacts, built and checked on demand. Nothing here uploads outside the run.
+name: wheels
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wheels-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  PYTHONUTF8: "1"
+  MATURIN_VERSION: v1.16.0
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: wheel (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macos-arm64
+            runner: macos-15
+            target: aarch64-apple-darwin
+            tag: macosx_11_0_arm64
+          - name: macos-x86_64
+            runner: macos-15-intel
+            target: x86_64-apple-darwin
+            tag: macosx_10_12_x86_64
+          - name: manylinux-x86_64
+            runner: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            manylinux: "2014"
+            tag: manylinux2014_x86_64.manylinux_2_17_x86_64
+          - name: manylinux-aarch64
+            runner: ubuntu-24.04
+            target: aarch64-unknown-linux-gnu
+            manylinux: "2014"
+            tag: manylinux2014_aarch64.manylinux_2_17_aarch64
+          - name: musllinux-x86_64
+            runner: ubuntu-24.04
+            target: x86_64-unknown-linux-musl
+            manylinux: musllinux_1_2
+            tag: musllinux_1_2_x86_64
+            static_gcc: yes
+          - name: musllinux-aarch64
+            runner: ubuntu-24.04
+            target: aarch64-unknown-linux-musl
+            manylinux: musllinux_1_2
+            tag: musllinux_1_2_aarch64
+            static_gcc: yes
+          - name: windows-x86_64
+            runner: windows-2025
+            target: x86_64-pc-windows-msvc
+            tag: win_amd64
+          - name: windows-arm64
+            runner: windows-11-arm
+            target: aarch64-pc-windows-msvc
+            tag: win_arm64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      # `check` fails a wheel that needs a library from outside its platform's policy, and none
+      # is copied in. rustc links libgcc_s for unwinding on musl, which that policy does not
+      # list: the musllinux cells put a linker script for it first on the link path, so the
+      # extension takes the static GCC runtime instead.
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          maturin-version: ${{ env.MATURIN_VERSION }}
+          command: build
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux }}
+          # build.rs lists the sources with git, which refuses a checkout another user owns.
+          before-script-linux: |
+            command -v git || { apt-get update -qq && apt-get install -y -qq git; }
+            git config --global --add safe.directory "$GITHUB_WORKSPACE"
+            git -C "$GITHUB_WORKSPACE" rev-parse HEAD
+            ${{ matrix.static_gcc && 'export RUSTFLAGS="-L native=$GITHUB_WORKSPACE/.github/musl-static-libgcc -C link-arg=-Wl,--exclude-libs=libgcc_eh.a:libgcc.a"' || '' }}
+          args: --release --locked --out dist --compatibility pypi --auditwheel check
+      # A second directory: the Linux build runs in a container that owns dist/.
+      - name: one wheel with the expected tag, and its hash
+        run: |
+          shopt -s extglob nullglob
+          found=(dist/*.whl)
+          test "${#found[@]}" -eq 1
+          wheel=${found[0]}
+          [[ ${wheel#dist/} == rusty_pptx-+([0-9A-Za-z.])-cp39-abi3-"${{ matrix.tag }}".whl ]] || {
+            echo "expected a cp39-abi3-${{ matrix.tag }} wheel, built ${wheel#dist/}"
+            exit 1
+          }
+          mkdir out
+          cp "$wheel" out/
+          python -c 'import hashlib, pathlib, sys
+          wheel = pathlib.Path(sys.argv[1])
+          digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
+          pathlib.Path(f"{wheel}.sha256").write_bytes(digest.encode())
+          print(digest, wheel.name)' out/*.whl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheel-${{ matrix.name }}
+          path: out/
+          if-no-files-found: error
+
+  sdist:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          maturin-version: ${{ env.MATURIN_VERSION }}
+          command: sdist
+          args: --out dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdist
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  audit:
+    name: audit all artifacts
+    needs: [build, sdist]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - name: every platform's wheel and the sdist, as built
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir audit
+          test "$(find dist -name '*.whl' | wc -l)" -eq 8
+          test "$(find dist -name '*.tar.gz' | wc -l)" -eq 1
+          for wheel in dist/*.whl; do
+            echo "$(cat "$wheel.sha256")  $wheel" | sha256sum --check
+          done
+          sha256sum dist/*.whl dist/*.tar.gz | tee audit/sha256.txt
+          wc -c dist/* | tee audit/sizes.txt
+      - name: stable ABI of every wheel
+        if: ${{ !cancelled() }}
+        run: uvx abi3audit==0.0.26 --strict --summary --verbose dist/*.whl 2>&1 | tee audit/abi3audit.txt
+      - name: linked libraries of the Linux wheels
+        if: ${{ !cancelled() }}
+        run: uv run --no-project --python 3.13 python tests/dist/linked_libraries.py dist/*linux*.whl | tee audit/linux-libraries.txt
+      - name: metadata, contents, sdist and smoke (tests/dist)
+        if: ${{ !cancelled() }}
+        run: |
+          uv venv --python 3.13 .venv-dist
+          uv pip install --python .venv-dist pytest
+          uv pip install --python .venv-dist --no-deps dist/*manylinux*x86_64.whl
+          RUSTY_PPTX_DIST=dist .venv-dist/bin/python scripts/test.py wheel tests/dist -rA
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit-all
+          path: audit/
+
+  # Each wheel on its own platform: what it links, then an install by path on every minor.
+  install:
+    name: install (${{ matrix.name }})
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macos-arm64
+            runner: macos-15
+            python: "VERSION"
+            pythons: "3.9 3.10 3.11 3.12 3.13 3.14 3.15"
+          - name: macos-x86_64
+            runner: macos-15-intel
+            python: "VERSION"
+            pythons: "3.9 3.10 3.11 3.12 3.13 3.14 3.15"
+          - name: manylinux-x86_64
+            runner: ubuntu-24.04
+            image: slim
+            auditwheel: quay.io/pypa/manylinux2014_x86_64
+            pythons: "3.9 3.10 3.11 3.12 3.13 3.14 3.15"
+          - name: manylinux-aarch64
+            runner: ubuntu-24.04-arm
+            image: slim
+            auditwheel: quay.io/pypa/manylinux2014_aarch64
+            pythons: "3.9 3.10 3.11 3.12 3.13 3.14 3.15"
+          - name: musllinux-x86_64
+            runner: ubuntu-24.04
+            image: alpine
+            auditwheel: quay.io/pypa/musllinux_1_2_x86_64
+            pythons: "3.9 3.10 3.11 3.12 3.13 3.14 3.15"
+          - name: musllinux-aarch64
+            runner: ubuntu-24.04-arm
+            image: alpine
+            auditwheel: quay.io/pypa/musllinux_1_2_aarch64
+            pythons: "3.9 3.10 3.11 3.12 3.13 3.14 3.15"
+          # uv may otherwise run an emulated x86-64 interpreter on Windows on Arm.
+          - name: windows-x86_64
+            runner: windows-2025
+            python: "cpython-VERSION-windows-x86_64-none"
+            pythons: "3.9 3.10 3.11 3.12 3.13 3.14 3.15"
+          - name: windows-arm64
+            runner: windows-11-arm
+            python: "cpython-VERSION-windows-aarch64-none"
+            pythons: "3.11 3.12 3.13 3.14 3.15"
+    steps:
+      - uses: actions/checkout@v4
+      - name: this platform's wheel, absent when its build failed
+        uses: actions/download-artifact@v4
+        with:
+          name: wheel-${{ matrix.name }}
+          path: dist
+      - uses: astral-sh/setup-uv@v6
+      - name: linked libraries (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          mkdir audit
+          uvx --from delocate==0.13.0 delocate-listdeps --all dist/*.whl 2>&1 | tee audit/delocate.txt
+          uv run --no-project --python 3.13 python tests/dist/linked_libraries.py dist/*.whl | tee audit/libraries.txt
+      - name: linked libraries (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          mkdir audit
+          docker run --rm -v "$PWD/dist:/dist:ro" ${{ matrix.auditwheel }} sh -c 'auditwheel show /dist/*.whl' 2>&1 | tee audit/auditwheel.txt
+          uv run --no-project --python 3.13 python tests/dist/linked_libraries.py dist/*.whl | tee audit/libraries.txt
+      - name: linked libraries (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          mkdir audit
+          uvx --from delvewheel==1.13.2 delvewheel show dist/*.whl 2>&1 | tee audit/delvewheel.txt
+          uv run --no-project --python 3.13 --with pefile==2024.8.26 python tests/dist/linked_libraries.py dist/*.whl | tee audit/libraries.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit-${{ matrix.name }}
+          path: audit/
+      - name: install by path and smoke, in a Python container per minor
+        if: runner.os == 'Linux'
+        run: |
+          wheel=$(echo dist/*.whl)
+          sha=$(cat "$wheel.sha256")
+          for v in ${{ matrix.pythons }}; do
+            docker run --rm -v "$PWD:/src:ro" -w /src "python:$v-${{ matrix.image }}" \
+              python tests/dist/install_smoke.py "$wheel" --sha256 "$sha" --expect-python "$v"
+          done
+      - name: install by path and smoke, on a managed CPython per minor
+        if: runner.os != 'Linux'
+        env:
+          REQUEST: ${{ matrix.python }}
+        run: |
+          wheel=$(echo dist/*.whl)
+          sha=$(cat "$wheel.sha256")
+          for v in ${{ matrix.pythons }}; do
+            uv run --no-project --managed-python --python "${REQUEST/VERSION/$v}" \
+              python tests/dist/install_smoke.py "$wheel" --sha256 "$sha" --expect-python "$v"
+          done
+
+  sdist-offline:
+    name: sdist, built offline outside any checkout
+    needs: sdist
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: sdist
+          path: dist
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: "1.98.1"
+          rustflags: ""
+          cache: false
+      - name: what the build takes from package indexes, fetched first
+        run: |
+          mkdir -p "$RUNNER_TEMP/src" wheelhouse
+          tar -xzf dist/*.tar.gz -C "$RUNNER_TEMP/src"
+          python -m pip download maturin==1.16.0 --dest wheelhouse
+          cargo fetch --locked --manifest-path "$RUNNER_TEMP"/src/rusty_pptx-*/Cargo.toml
+      - name: build with the network off
+        run: |
+          sudo unshare --net -- sudo --user="$USER" --preserve-env env "PATH=$PATH" "HOME=$HOME" bash -euo pipefail -c '
+            if curl --silent --max-time 10 https://static.crates.io >/dev/null; then
+              echo "the network is up"
+              exit 1
+            fi
+            CARGO_NET_OFFLINE=true python -m pip wheel --no-index --find-links wheelhouse \
+              --no-deps --wheel-dir built dist/*.tar.gz'
+      - uses: actions/checkout@v4
+        with:
+          path: checkout
+      - name: smoke the wheel built from the sdist
+        run: python checkout/tests/dist/install_smoke.py built/*.whl
+
+  # pip on a free-threaded CPython takes no abi3 wheel, so it reaches the sdist.
+  free-threaded:
+    name: free-threaded CPython 3.14 is refused
+    needs: sdist
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: sdist
+          path: dist
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14t"
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: "1.98.1"
+          rustflags: ""
+          cache: false
+      - name: the sdist refuses to build, and says why
+        run: |
+          python -c 'import sys, sysconfig; sys.exit(not sysconfig.get_config_var("Py_GIL_DISABLED"))'
+          if python -m pip install --no-deps dist/*.tar.gz > install.log 2>&1; then
+            cat install.log
+            echo "installed on a free-threaded CPython"
+            exit 1
+          fi
+          cat install.log
+          grep -F "free-threaded CPython is not supported; use a CPython build with the GIL, 3.9 or later." install.log
+
+  result:
+    name: release result
+    needs: [build, sdist, audit, install, sdist-offline, free-threaded]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: every job succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          needs = json.loads(os.environ["NEEDS"])
+          for name, job in sorted(needs.items()):
+              print(f"{name}: {job['result']}")
+          sys.exit(not needs or any(job["result"] != "success" for job in needs.values()))
+          PY

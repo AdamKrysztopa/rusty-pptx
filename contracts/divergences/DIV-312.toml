@@ -1,0 +1,11 @@
+id = "DIV-312"
+title = "AutoShapeType initialization on a foreign receiver"
+input_class = "synthetic"
+owner_task = "T17"
+approval = "pending"
+due = "T35"
+delta = "AutoShapeType.__init__ called with a SimpleNamespace receiver and RECTANGLE stores the shape identifier, basename and loaded flag on python-pptx. The rusty_pptx native descriptor raises TypeError at receiver validation."
+scope = "Direct calls to AutoShapeType.__init__ with a foreign receiver."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_fix7_residuals.py::test_autoshape_initializer_rejects_a_foreign_receiver" },
+]

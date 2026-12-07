@@ -1,0 +1,12 @@
+id = "DIV-287"
+title = "Namespace prefixes after cross-document slice assignment"
+input_class = "supported"
+owner_task = "T30"
+approval = "pending"
+due = "T35"
+delta = "Moving a child with an inherited prefix via slice assignment can retain that prefix in rusty_pptx where python-pptx generates a fresh one. For a child using source a=src and a destination using a=dst, the child prefix and the next generated destination prefix are a and ns0 in rusty_pptx, versus ns0 and ns1 in python-pptx. When both documents share the same default namespace, both children keep the default prefix, but the next generated destination prefix is ns1 in rusty_pptx and ns0 in python-pptx."
+scope = "Cross-document element slice assignment of a subtree that uses an inherited namespace declaration. The demonstrated changes affect prefixes and their allocation order. Expanded names and the moved wrapper's identity match."
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_tree_differential.py::test_divergence_cross_arena_slice_namespace[prefix-conflict]" },
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_tree_differential.py::test_divergence_cross_arena_slice_namespace[shared-default]" },
+]

@@ -1,0 +1,11 @@
+id = "DIV-041"
+title = "interpreter arithmetic width on Windows"
+input_class = "synthetic"
+owner_task = "T22a"
+approval = "pending"
+due = "T35"
+delta = "FreeType stores interpreter stack values and some fixed-point intermediates, including the IUP scale from `FT_DivFix`, in `FT_Long`. rusty_pptx uses the same platform width: 64 bits on macOS and Linux, 32 bits on Windows, where Pillow's wheels use MSVC. On macOS, outcomes match Pillow for `m01057_prep_Carlito-BoldItalic`, whose MUL produces 15,542,318,080, and `m02723_fpgm_NotoSans-Regular`, whose IUP scale leaves the 32-bit range. The stored `ft_long_32` outcomes are historical rusty_pptx results. The Windows gate now requires live Pillow outcomes for these two inputs. The Windows comparison remains unverified."
+scope = "Windows only. Damaged bytecode whose arithmetic leaves the 32-bit range: 2 of the 8,000 damaged fonts. No valid test font is affected."
+refs = [
+  { kind = "cargo", package = "rusty-pptx-core", target = "test:font_metrics", path = "damaged_bytecode_matches_pillow" },
+]

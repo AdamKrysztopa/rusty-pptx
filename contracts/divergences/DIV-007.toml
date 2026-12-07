@@ -1,0 +1,14 @@
+id = "DIV-007"
+title = "invalid UTF-8 that libxml2 never decodes"
+input_class = "synthetic"
+owner_task = "T09"
+approval = [
+  { note = "approved", owner = "owner", date = "2026-11-19" },
+  { note = "corrected column range re-confirmed", owner = "owner", date = "2026-11-19" },
+]
+delta = "rusty_pptx validates the whole UTF-8 input before parsing. It rejects invalid UTF-8 bytes wherever they occur with \"Invalid bytes in character encoding\". libxml2 decodes UTF-8 only as it reads. In an entity value, it stops expanding at a reference to an undeclared parameter entity and never decodes the rest of the value. lxml accepts `<!DOCTYPE a [<!ENTITY e '%p1;\\xcd'>]><a/>`, with byte 0xCD after the reference. rusty_pptx rejects it. The same holds for a parameter-entity declaration. Both reject invalid bytes earlier in an entity value with the same message. rusty_pptx reports the column of the first invalid byte. lxml reports the same line with a column 0 to 8 further in the measured cases. Both report column 26 for `'\\xc1'` and column 27 for `'x\\xff'`. For `'x\\xe4\\xb8'`, lxml reports column 28 and rusty_pptx reports column 27. For the value `中` followed by bytes `F8 88 80 80`, lxml reports column 32 and rusty_pptx reports column 27. When a line break follows the invalid bytes inside the value, lxml reports the next line. Invalid bytes after the root element already match lxml: neither reads them after an earlier error; otherwise, both report trailing content."
+scope = "Documents with an internal DTD subset whose entity values contain invalid UTF-8. PowerPoint writes valid UTF-8 and no DTD."
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_conformance.py::test_divergence_undecoded_bytes_in_entity_values" },
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_conformance.py::test_divergence_columns_of_invalid_bytes_in_entity_values" },
+]

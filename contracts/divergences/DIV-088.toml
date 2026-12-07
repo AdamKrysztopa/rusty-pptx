@@ -1,0 +1,10 @@
+id = "DIV-088"
+title = "positional-only receiver in the signature of a slot dunder that takes only self"
+input_class = "synthetic"
+owner_task = "T30"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+delta = "In rusty_pptx, a slot dunder that takes only `self`, such as `__len__`, reports the slot-wrapper signature `(self, /)` where python-pptx 1.0.2 reports `(self)`; the interpreter calls the slot directly, which a descriptor in its place would stop. The unbound signature of every other native method with a ledger row reads `(self, idx)` as python-pptx's does (K1). All parameter names, defaults and keyword calls match python-pptx."
+scope = "Synthetic code that introspects the signature of a slot dunder that takes only `self`, such as `__len__`, on any rusty_pptx native class."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_t25b_divergences.py::test_div_088_len_reports_the_slot_wrapper_signature" },
+]

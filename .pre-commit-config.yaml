@@ -1,0 +1,51 @@
+# Run with: uvx pre-commit run --all-files
+# Hooks call the project-locked tools so local and CI results agree.
+repos:
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff check
+        entry: uv run ruff check --force-exclude
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format --force-exclude
+        language: system
+        types: [python]
+      - id: cargo-fmt
+        name: cargo fmt
+        entry: cargo fmt --all
+        language: system
+        types: [rust]
+        pass_filenames: false
+      - id: no-def-in-declarations
+        name: no def in declaration modules
+        entry: uv run python scripts/check_declarations.py
+        language: system
+        files: ^(python/rusty_pptx/.*\.py|contracts/value-type-copies\.txt)$
+        pass_filenames: false
+      - id: bindings-use-the-kit
+        name: bindings use the binding kit
+        entry: uv run python scripts/check_bindings.py
+        language: system
+        files: ^(crates/rusty-pptx-py/src/.*\.rs|python/rusty_pptx/.*\.py|contracts/(public|private-signatures)\.json)$
+        pass_filenames: false
+      - id: guard-coverage
+        name: every native entry takes the recursion guard
+        entry: cargo run --quiet --locked -p guard-check -- crates/rusty-pptx-py/src crates/guard-check/allow.txt
+        language: system
+        files: ^crates/(rusty-pptx-py/src|guard-check)/
+        pass_filenames: false
+      - id: notices
+        name: third-party notices are complete
+        entry: uv run python scripts/check_notices.py
+        language: system
+        always_run: true
+        pass_filenames: false
+      - id: pristine-fixtures
+        name: pristine fixture hashes
+        entry: uv run python scripts/vendor_upstream.py --verify
+        language: system
+        files: ^(features/|tests/upstream_unit/src/|tests/corpus/|tests/test_files/)
+        pass_filenames: false

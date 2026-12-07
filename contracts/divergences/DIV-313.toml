@@ -1,0 +1,11 @@
+id = "DIV-313"
+title = "Category chart rewriter depth inside workbook reference generation"
+input_class = "synthetic"
+owner_task = "T28"
+approval = "pending"
+due = "T35"
+delta = "At recursion limit 400 on CPython 3.13, a workbook writer's _series_col_letter callback under its original values_ref method can enter three additional Python calls in rusty_pptx through Chart.replace_data and two additional calls through _CategorySeriesXmlRewriter.replace_series_data. The measured pairs agree on CPython 3.9."
+scope = "Category chart rewrites that observe the recursion budget inside the workbook writer while resolving the series values reference."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_fix7_residuals.py::test_chart_rewriter_depth_inside_the_workbook_writer" },
+]

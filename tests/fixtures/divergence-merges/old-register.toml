@@ -1,0 +1,361 @@
+# Divergence register: the source of docs/divergences.md (scripts/gen_divergences.py).
+# One [[divergence]] table per entry; prose fields are copied verbatim.
+# Schema and rules: scripts/gen_divergences.py.
+
+intro = '''
+This register lists every intentional or unavoidable difference between rusty_pptx and python-pptx 1.0.2.
+Each entry names the test that pins the difference and remains open until that test passes.'''
+
+[[divergence]]
+id = "DIV-001"
+title = "class signatures on Python 3.9"
+input_class = "supported"
+owner_task = "T30"
+approval = "pending"
+due = "T30"
+pending_test = "pending (owner T30) `tests/test_surface.py::test_class_signatures_match_ledger`, which checks every class signature on 3.10+ and records the 3.9 skip."
+delta = "On CPython 3.9, `inspect.signature()` fails for natively implemented rusty_pptx classes. Method and function signatures are unaffected. PyO3 exposes class signatures through `__text_signature__`, which CPython reads for classes only starting with 3.10."
+scope = "Python 3.9 only. 3.10 and later match the ledger."
+refs = []
+
+[[divergence]]
+id = "DIV-002"
+title = '''fit_text with Pillow's RAQM layout'''
+input_class = "supported"
+owner_task = "T22"
+approval = "pending"
+due = "T22"
+pending_test = "pending (owner T22) `scn_fit_text_boundaries`, RAQM diagnostic lane."
+delta = '''`TextFrame.fit_text()` implements the BASIC layout profile (Skrifa hinted metrics with kerning). When Pillow uses RAQM layout (libraqm and FriBiDi found at runtime), python-pptx can choose a different size. For `"AV AV"` in the 47 x 15 box from probe P4, BASIC gives 17 pt and RAQM gives 18 pt.'''
+scope = "Oracle environments where Pillow has RAQM available."
+refs = []
+
+[[divergence]]
+id = "DIV-003"
+title = "identity of third-party exceptions"
+input_class = "supported"
+owner_task = "T13"
+approval = "pending"
+due = "T30"
+delta = "When python-pptx propagates an lxml or Pillow exception (`lxml.etree.XMLSyntaxError`, `PIL.UnidentifiedImageError`), rusty_pptx raises a class with the same name and builtin bases (`SyntaxError`, `OSError`). This class does not derive from `PythonPptxError`. It is not the lxml or Pillow class: `except lxml.etree.XMLSyntaxError` does not catch it, while `except SyntaxError` and `except OSError` do."
+scope = "Code that catches lxml or Pillow exception classes by identity."
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/test_errors.py::test_every_variant_maps" },
+]
+
+[[divergence]]
+id = "DIV-004"
+title = "image parity is judged on Python 3.13"
+input_class = "supported"
+owner_task = "T20"
+approval = "pending"
+due = "T20"
+pending_test = "pending (owner T20) `scn_add_picture_each_format_and_size_combo`, expected values from `scripts/gen_image_expected.py` on 3.13."
+delta = "Pillow 13 requires Python 3.11 or later, so the oracle on Python 3.9 and 3.10 runs an older version of Pillow. Expected image and font values come from Pillow 13.0.0 on CPython 3.13. Parity is judged in that environment."
+scope = "Oracle runs on Python versions earlier than 3.11."
+refs = []
+
+[[divergence]]
+id = "DIV-005"
+title = "buffer limit for very long attribute values"
+input_class = "supported"
+owner_task = "T09"
+approval = "pending"
+due = "T30"
+delta = '''libxml2 2.14.6 inside lxml 6.1.3, with python-pptx parser settings and `huge_tree` off, rejects some attribute values just under 10,000,000 bytes with "Resource limit exceeded: Buffer size limit exceeded, try XML_PARSE_HUGE". This depends on libxml2's input buffering: the parser's distance from the start of its buffer and from the end of the input, not only the value's length. A measured single 9,999,999-byte attribute value in a one-element document is rejected by lxml. rusty_pptx rejects attribute values of 10,000,000 bytes or more with the same message and accepts shorter values.'''
+scope = "XML parts with a single attribute value close to 10 MB. Text nodes, comments, names and nesting depth use the same limits as libxml2 and are tested to agree."
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_conformance.py::test_divergence_attribute_buffer_limit" },
+]
+
+[[divergence]]
+id = "DIV-006"
+title = "encodings without a native decoder"
+input_class = "supported"
+owner_task = "T09"
+approval = "pending"
+due = "T30"
+delta = '''rusty_pptx accepts exactly the encoding labels accepted by lxml 6.1.3. `scripts/gen_charsets.py` generates the label list and decoding data from lxml. Single-byte charsets use byte tables probed from lxml. Japanese, Chinese and Korean multi-byte charsets (Shift_JIS, CP932, EUC-JP, ISO-2022-JP, EUC-KR, CP949, GB2312, GBK, GB18030, Big5, CP950, Big5-HKSCS and their aliases) use `encoding_rs` corrected by exception tables probed from lxml. The byte stream is split as iconv splits it, using prefixes probed from lxml at the end of a document to determine whether iconv holds a prefix as incomplete, rejects it or decodes it. Probes cover every resulting one- to three-byte sequence and every four-byte GB18030 sequence ending in `0x30`–`0x39`; other four-byte sequences are sampled (all last-byte values for one prefix in 64, five edge values for the rest), and the generator fails if any sampled sequence disagrees with `encoding_rs`. All of these agree with iconv byte for byte. The remaining 41 labels are decoded by lxml through iconv but have no decoder in rusty_pptx. A part declaring one fails with "Unsupported encoding: NAME". These labels are UTF-7, ISO-2022-JP-1, ISO-2022-JP-2, ISO-2022-KR, ISO-2022-CN, ISO-2022-CN-EXT, HZ, EUC-TW, JOHAB (CP1361), CP50221, C99 and JAVA, the raw 94x94 sets KSC_5601, GB_2312-80, JIS_X0208 and ISO-IR-165, and their aliases.'''
+scope = "XML parts that declare one of these 41 encodings. PowerPoint writes UTF-8."
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_conformance.py::test_divergence_charsets_without_decoder" },
+]
+
+[[divergence]]
+id = "DIV-007"
+title = "invalid UTF-8 that libxml2 never decodes"
+input_class = "synthetic"
+owner_task = "T09"
+approval = [
+  { note = "approved", owner = "owner", date = "2026-11-19" },
+  { note = "corrected column range re-confirmed", owner = "owner", date = "2026-11-19" },
+]
+delta = '''rusty_pptx validates the whole UTF-8 input before parsing. It rejects invalid UTF-8 bytes wherever they occur with "Invalid bytes in character encoding". libxml2 decodes UTF-8 only as it reads. In an entity value, it stops expanding at a reference to an undeclared parameter entity and never decodes the rest of the value. lxml accepts `<!DOCTYPE a [<!ENTITY e '%p1;\xcd'>]><a/>`, with byte 0xCD after the reference. rusty_pptx rejects it. The same holds for a parameter-entity declaration. Both reject invalid bytes earlier in an entity value with the same message. rusty_pptx reports the column of the first invalid byte. lxml reports the same line with a column 0 to 8 further in the measured cases. Both report column 26 for `'\xc1'` and column 27 for `'x\xff'`. For `'x\xe4\xb8'`, lxml reports column 28 and rusty_pptx reports column 27. For the value `中` followed by bytes `F8 88 80 80`, lxml reports column 32 and rusty_pptx reports column 27. When a line break follows the invalid bytes inside the value, lxml reports the next line. Invalid bytes after the root element already match lxml: neither reads them after an earlier error; otherwise, both report trailing content.'''
+scope = "Documents with an internal DTD subset whose entity values contain invalid UTF-8. PowerPoint writes valid UTF-8 and no DTD."
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_conformance.py::test_divergence_undecoded_bytes_in_entity_values" },
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_conformance.py::test_divergence_columns_of_invalid_bytes_in_entity_values" },
+]
+
+[[divergence]]
+id = "DIV-008"
+title = "position and message of encoding errors found late in a converted document"
+input_class = "synthetic"
+owner_task = "T09"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-19" }]
+delta = '''libxml2 reads non-UTF-8 input in 4000-byte pieces. It converts the next piece when the parser comes within 250 converted characters of the converted end. Invalid sequences in the first piece fail at the encoding switch. Invalid sequences in later pieces are reported only if the parser gets that far. rusty_pptx models this behaviour. Accept/reject decisions and exception classes agree in every measured case. The author's run covered 476,381 randomly generated documents of 3,000-13,000 bytes in about 11 distinct encodings, tested against lxml 6.1.3 / libxml2 2.14.6. There were no accept/reject differences. Reported lines and columns agree in about 98.5% of those documents. The median column difference is 1 and the largest measured difference is 249. Differences exceed 8 columns in about 0.12% of documents. libxml2 converts at its first internal read point inside the window. rusty_pptx models these points for text, comments, CDATA, processing instructions, attribute values and tags, but not for every construct. For BIG5 input containing `<r>`, 1000 `<a/>` tags and bytes `0x81 0x20`, lxml reports column 3753 and rusty_pptx reports column 3752. Both report "Invalid bytes in character encoding". Lines differ in 2 of 300,000 documents in the reviewer's run. For one BIG5 document, lxml reports line 105 column 2360 and rusty_pptx reports line 129 column 5. For one UTF-16LE document, lxml reports line 1 column 1791 and rusty_pptx reports line 23 column 5. Messages differ in 37 documents in the author's run. When two errors arise at the point where more input is converted, either implementation can report a different error first. An "Attribute ... redefined" or undeclared namespace prefix error can appear instead of "Invalid bytes in character encoding". For BIG5 input containing `<r>`, 3701 blanks, `<e>&undef;</e>`, 300 blanks and bytes `0x81 0x20`, lxml reports "Entity 'undef' not defined" and rusty_pptx reports "Invalid bytes in character encoding". Both report column 3752.'''
+scope = "Non-UTF-8 XML parts larger than 4000 bytes that contain invalid byte sequences. Accept/reject decisions and exception classes agree with lxml; the reported column, line or message can differ. PowerPoint writes UTF-8."
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_conversion_pieces.py::test_divergence_position_of_late_conversion_errors" },
+]
+
+[[divergence]]
+id = "DIV-011"
+title = "slice assignment of an ancestor"
+input_class = "safety"
+owner_task = "T10"
+approval = "pending"
+due = "T30"
+delta = '''In lxml, `element[slice] = elements` checks for a cycle only when it reaches an assigned element that is `element` itself or one of its ancestors. When the operation appends because the slice runs to the end of the children, for example `a[1:] = [r]` on `<r><a><b/><c/></a></r>`, lxml has already removed the slice's old children before raising ValueError("cannot append parent to itself"). The tree is left as `<r><a><b/></a></r>`. When the operation inserts before an existing child, for example `a[0:1] = [r]`, lxml performs no check and links a cycle, corrupting its tree. rusty_pptx checks every assigned element before changing anything and raises the same ValueError with the same message; the tree is unchanged.'''
+scope = "Slice assignment whose sequence contains the target element or an ancestor of it."
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_tree_differential.py::test_divergence_slice_assignment_of_ancestor" },
+  { kind = "cargo", package = "rusty-pptx-core", target = "lib", path = "xml::tree_tests::replace_slice_rejects_ancestor_before_touching_tree" },
+]
+
+[[divergence]]
+id = "DIV-012"
+title = "item assignment of an ancestor or of the element itself"
+input_class = "safety"
+owner_task = "T10"
+approval = "pending"
+due = "T30"
+delta = '''In lxml, `parent[i] = node` performs no cycle check: if `node` is `parent` or an ancestor of it, lxml links a cycle. If `node` is already `parent[i]`, lxml frees the node's tail text and then reads it (a use-after-free). rusty_pptx raises ValueError("cannot append parent to itself") for an ancestor, before changing anything. When `node` is already `parent[i]`, it removes the node's tail, which is what lxml removes before the freed memory is read, and changes nothing else.'''
+scope = "`element[index] = value` with `value` being the element, an ancestor of it, or the child already at that index."
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_tree_differential.py::test_divergence_item_assignment_of_ancestor_or_self" },
+]
+
+[[divergence]]
+id = "DIV-013"
+title = "a parsed root moved to another document"
+input_class = "supported"
+owner_task = "T10"
+approval = "pending"
+due = "T30"
+delta = '''lxml moves a document's root element into another document when it is appended or inserted there, for example when appending one part's root element into another part's tree. Upstream, the source part keeps its `_element` pointer to that element, which now lives in the other part, and serializes it from there. rusty_pptx keeps one tree per part and refuses to move a subtree that contains another document's parsed root element: it raises ValueError("cannot move a document's root element into another document") and neither document changes. Moving the root within its own document is allowed and matches lxml.'''
+scope = '''Moving a part's root element (or an element containing it) into another part. python-pptx's own API never does this.'''
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_tree_differential.py::test_divergence_root_moved_to_another_document" },
+]
+
+[[divergence]]
+id = "DIV-014"
+title = "entity references moved to another document"
+input_class = "safety"
+owner_task = "T10"
+approval = "pending"
+due = "T30"
+delta = '''Parts are parsed with `resolve_entities=False`, so references to internal entities stay in the tree, as nodes or inside attribute values. When lxml moves such a reference into another document, the reference keeps pointing at the entity declaration in the source document's DTD. Once the source document is freed, this is a use-after-free (reproduced under macOS Guard Malloc), and the destination part has no declaration for the entity. rusty_pptx refuses the move: moving a subtree containing an entity reference node, or an attribute value holding an entity reference, into another document raises ValueError("cannot move entity references into another document"), and neither document changes. Moves within one document are unaffected.'''
+scope = "Parts whose XML declares internal entities in a DTD, which PowerPoint does not write."
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_tree_differential.py::test_divergence_entity_reference_moved_to_another_document" },
+  { kind = "cargo", package = "rusty-pptx-core", target = "lib", path = "xml::tree_tests::cross_document_entity_moves_refused" },
+]
+
+[[divergence]]
+id = "DIV-020"
+title = '''the `namespace::` axis'''
+input_class = "supported"
+owner_task = "T11"
+approval = "pending"
+due = "T30"
+delta = '''rusty_pptx evaluates XPath 1.0 itself by porting libxml2 2.14 and otherwise matches lxml's results and error messages. For the `namespace::` axis, lxml returns `(prefix, uri)` tuples for namespace nodes. rusty_pptx raises `XPathEvalError` with the message "namespace axis is not supported" when the step runs on a non-empty node-set. Errors stay lazy, as in libxml2.'''
+scope = '''Code that uses the namespace axis in `xpath()`. python-pptx 1.0.2 does not.'''
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_xpath_differential.py::test_divergence_namespace_axis_is_refused" },
+]
+
+[[divergence]]
+id = "DIV-021"
+title = '''XPath variables'''
+input_class = "supported"
+owner_task = "T11"
+approval = "pending"
+due = "T30"
+delta = '''rusty_pptx evaluates XPath 1.0 itself by porting libxml2 2.14 and otherwise matches lxml's results and error messages. lxml binds `$variables` from keyword arguments to `xpath()`. rusty_pptx cannot bind a variable, so every reference raises "Undefined variable", as lxml does when no value is passed. python-pptx's `BaseOxmlElement.xpath(xpath_str)` takes no variables, so variable binding is unreachable through the upstream API.'''
+scope = '''Code that passes variables to `xpath()`.'''
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_xpath_differential.py::test_divergence_variables_cannot_be_bound" },
+]
+
+[[divergence]]
+id = "DIV-022"
+title = '''EXSLT and extension functions'''
+input_class = "supported"
+owner_task = "T11"
+approval = "pending"
+due = "T30"
+delta = '''rusty_pptx evaluates XPath 1.0 itself by porting libxml2 2.14 and otherwise matches lxml's results and error messages. lxml registers EXSLT functions for math, strings, sets, dates and regular expressions when a prefix maps to an EXSLT namespace. It also supports Python extension functions registered with lxml. rusty_pptx raises "Unregistered function" for every namespaced function.'''
+scope = '''Code that calls EXSLT or extension functions in `xpath()`. python-pptx 1.0.2 does not.'''
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_xpath_differential.py::test_divergence_extension_functions_are_not_registered" },
+]
+
+[[divergence]]
+id = "DIV-023"
+title = '''the DOCTYPE internal subset in XPath'''
+input_class = "safety"
+owner_task = "T11"
+approval = "pending"
+due = "T30"
+delta = '''libxml2 links a document's internal DTD subset into the node tree that XPath walks. Through it, lxml returns comments written inside the internal subset, for example from `//comment()`, resolves `id()` through attributes declared as ID in an ATTLIST, and includes the replacement text of declared entities in the document node's string value (`string(/)`). On the `following::` and `preceding::` axes, it walks from an entity reference into the entity declarations. This can return nodes from the DTD, return garbage, or never terminate. rusty_pptx keeps the internal subset out of the XPath tree: such comments are not returned, `id()` finds only `xml:id` attributes, `string(/)` contains only the document's own text, and an entity reference is a leaf on every axis. Inside the document, entity references behave as in lxml: node tests never match them and string values include their expanded text. XPath evaluated with an entity reference itself as the context node is also outside parity, since lxml walks into the DTD from there.'''
+scope = '''XML with a DOCTYPE internal subset. python-pptx parts never carry one, and the parser python-pptx uses does not resolve entities.'''
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_xpath_differential.py::test_divergence_internal_subset_is_outside_the_xpath_tree" },
+]
+
+[[divergence]]
+id = "DIV-024"
+title = '''prefixes registered with `etree.register_namespace`'''
+input_class = "supported"
+owner_task = "T11"
+approval = "pending"
+due = "T30"
+delta = '''When an element gets a name or attribute in a namespace that no ancestor declares, lxml chooses a prefix from a process-wide registry. The registry starts with nine built-in entries (`xml`, `html`, `xsl`, `rdf`, `wsdl`, `xs`, `xsi`, `dc`, `py`). Calls to `etree.register_namespace()` change it for the whole process. If the registry has no entry, lxml uses `ns0`, `ns1`, and so on. rusty_pptx follows only the built-in registry. Registrations made with `etree.register_namespace()` have no effect on it. For example, importing openpyxl registers `r` for the relationships namespace. In that process, python-pptx writes `r:id` on a newly created `a:hlinkClick` where rusty_pptx writes `ns0:id`. The XML means the same; only the prefix differs.'''
+scope = '''Processes where a library or user code calls `etree.register_namespace()`, including processes that import openpyxl. This affects only namespaces not already declared on an ancestor.'''
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_oxml_generated.py::test_divergence_lxml_prefix_registry_is_not_consulted" },
+]
+
+[[divergence]]
+id = "DIV-025"
+title = '''XPath number parsing on unverified platforms'''
+input_class = "supported"
+owner_task = "T11"
+approval = "pending"
+due = "T30"
+delta = '''libxml2 reads an XPath number, whether a literal or an argument to `number()`, in two digit loops. The integer loop computes `ret = ret * 10 + digit` in two statements. The fractional loop computes `fraction = fraction * 10 + digit`. Whether the C compiler fuses each loop into a multiply-add instruction can change the last bit for numbers with 16 or more significant digits. Matching lxml therefore depends on how the libxml2 inside each wheel was compiled. Probes against lxml 6.1.3 / libxml2 2.14.6 confirm that macOS arm64 (clang) fuses only the fractional loop, Linux aarch64 (manylinux, GCC) fuses both, and x86_64 on macOS and Linux fuses neither. rusty_pptx matches all 6,002 probe numbers on each of these platforms. Windows x86_64 is expected to fuse neither loop and is checked by the CI hooks lane, which runs the same differential against the platform's lxml. Windows ARM64 remains unverified; rusty_pptx assumes neither loop is fused (MSVC). Other aarch64 systems, such as FreeBSD and Android, also remain unverified; rusty_pptx assumes the macOS behaviour (clang). On these unverified platforms, the last bit can differ from lxml.'''
+scope = '''XPath numbers with 16 or more significant digits on Windows ARM64 and aarch64 systems other than macOS and Linux.'''
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_xpath_differential.py::test_long_decimal_literals_and_numbers_match_lxml" },
+]
+
+[[divergence]]
+id = "DIV-026"
+title = '''XPath `id()` on unreachable detached subtrees'''
+input_class = "supported"
+owner_task = "T11"
+approval = "pending"
+due = "T30"
+delta = '''lxml frees a detached subtree when its last Python proxy dies, unless a proxy still points at a descendant. In that case, the subtree stays allocated and its `xml:id` entries stay in the document's ID table. If that descendant is then moved out, lxml does not revisit the subtree. It remains allocated, unreachable from any proxy or from the tree, and `id()` still returns its nodes. Moving the descendant to another document has the same effect. rusty_pptx reclaims the subtree at its next reclamation and forgets its `xml:id` entries, so `id()` returns no nodes for those entries. lxml frees the subtree later, when a proxy returned by `id()` dies. Until then, its entries also block duplicates: setting the same `xml:id` value on another element does not register it in lxml, while rusty_pptx has already forgotten the old holder and registers the new one. Later `id()` calls can differ for that reason. Matching lxml would require keeping a subtree that nothing can reach, which breaks the memory bound.'''
+scope = '''Code that calls `id()`, including through `xpath()`, after detaching a subtree, holding only a descendant, and moving that descendant out. python-pptx 1.0.2 never calls `id()`. An unreachable subtree kept by lxml can block registration of the same `xml:id` value on a live element, so `id()` can differ until lxml frees the subtree. Detached trees reachable through a live proxy are outside this entry: both implementations keep them and `id()` agrees for their entries. This includes the root of a document created by `copy.deepcopy(el)` while a live element belongs to that document.'''
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_xpath_differential.py::test_divergence_unreachable_subtree_keeps_its_ids_in_lxml" },
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_xpath_differential.py::test_divergence_unreachable_subtree_frees_in_lxml_once_observed" },
+]
+
+[[divergence]]
+id = "DIV-030"
+title = "corrupt WEBP, AVIF and ICO files are classified approximately"
+input_class = "synthetic"
+owner_task = "T20a"
+approval = "pending"
+due = "T30"
+delta = '''The Rust image probe follows Pillow 13.0.0's plugin registry in Pillow's order, but approximates three formats whose opening depends on decoders. WEBP uses a port of libwebp's demuxer, AVIF uses an ISO BMFF box walk and the primary `ispe` size, and ICO uses the directory and embedded PNG or DIB header. Valid files, including those followed by trailing bytes, are recognised with the correct format and size; python-pptx rejects them with `ValueError` from `ext` either way. For damaged files, the exception class or whether opening succeeds can differ from Pillow. Seeded mutants of one sample per format differed for roughly 12–19 percent of ICO files, 10 percent of AVIF files and under 1 percent of WEBP files. Six damaged files in `tests/corpus/image_divergences.json` pin the probe's current answers; the test fails if any answer changes.'''
+scope = "Damaged or crafted WEBP, AVIF and ICO files only. python-pptx cannot store these formats, so no valid input changes outcome."
+refs = [
+  { kind = "cargo", package = "rusty-pptx-core", target = "lib", path = "image::tests::div_030_decoder_backed_formats_are_approximate" },
+]
+
+[[divergence]]
+id = "DIV-031"
+title = "fractional IM image sizes are truncated"
+input_class = "supported"
+owner_task = "T20a"
+approval = "pending"
+due = "T30"
+delta = '''Pillow's IM plugin accepts a header such as `Image size (x*y): 3.5*2` and reports the size as `(3.5, 2)`. The Rust image probe reports whole pixels, truncating toward zero with a minimum of 1 for positive fractions, so a size of 0.5 by 2 is still recognised. The test opens the committed IM sample with a fractional size, checks the truncated size and checks that `ext` still raises `ValueError`.'''
+scope = "Code that reads the size of IM files with fractional dimensions. No other format reports fractional sizes, and python-pptx cannot store IM files."
+refs = [
+  { kind = "cargo", package = "rusty-pptx-core", target = "lib", path = "image::tests::div_031_im_fractional_size_is_truncated" },
+]
+
+[[divergence]]
+id = "DIV-041"
+title = "interpreter arithmetic width on Windows"
+input_class = "synthetic"
+owner_task = "T22a"
+approval = "pending"
+due = "T30"
+delta = '''FreeType stores interpreter stack values and some fixed-point intermediates, including the IUP scale from `FT_DivFix`, in `FT_Long`. rusty_pptx uses the same platform width: 64 bits on macOS and Linux, 32 bits on Windows, where Pillow's wheels use MSVC. On macOS, outcomes match Pillow for `m01057_prep_Carlito-BoldItalic`, whose MUL produces 15,542,318,080, and `m02723_fpgm_NotoSans-Regular`, whose IUP scale leaves the 32-bit range. Windows expectations are rusty_pptx's own 32-bit results, stored as `ft_long_32` in `tests/corpus/font_mutants_expected.json`. They have not been compared with Pillow on Windows and remain unverified.'''
+scope = '''Windows only. Damaged bytecode whose arithmetic leaves the 32-bit range: 2 of the 8,000 damaged fonts. No valid test font is affected.'''
+refs = [
+  { kind = "cargo", package = "rusty-pptx-core", target = "test:font_metrics", path = "damaged_bytecode_matches_pillow" },
+]
+
+[[divergence]]
+id = "DIV-043"
+title = "damaged head tables"
+input_class = "synthetic"
+owner_task = "T22c"
+approval = "pending"
+due = "T22c"
+delta = '''`skrifa` and FreeType apply different loader rules to damaged `head` tables. In 44 fonts, Pillow refuses to open the font with `OSError: broken table` and rusty_pptx opens it. In 13, both refuse with different messages; rusty_pptx reports `invalid font: unitsPerEm is 0`. In 39, Pillow measures the text and rusty_pptx raises `OSError: invalid outline` at a glyph. In 2, both raise at a glyph with different messages: Pillow reports `invalid composite glyph` and rusty_pptx reports `invalid outline`.'''
+scope = '''98 fonts with damaged non-bytecode `head` tables in the reviewer's corpus of 3,000 fonts with random byte damage in any table. T22c will port FreeType's loader rules. The test lists this class's mutant ids, requires `tests/corpus/font_tables_pending.json` to contain exactly those ids for this entry, and fails if any outcome changes or starts matching Pillow.'''
+refs = [
+  { kind = "cargo", package = "rusty-pptx-core", target = "test:font_metrics", path = "damaged_head_tables_pending_t22c" },
+]
+
+[[divergence]]
+id = "DIV-044"
+title = "damaged loca and glyf tables"
+input_class = "synthetic"
+owner_task = "T22c"
+approval = "pending"
+due = "T22c"
+delta = '''`skrifa` and FreeType apply different loader rules to damaged `loca` and `glyf` tables. In 43 fonts, Pillow measures the text and rusty_pptx raises `OSError: invalid outline`. In 15, Pillow raises with `invalid outline` or `too many hints` and rusty_pptx measures the text. In 4, both raise with different messages. One font can show more than one of these outcomes.'''
+scope = '''58 fonts with damaged non-bytecode tables: 50 with `loca` damage and 8 with `glyf` damage, in the reviewer's corpus of 3,000 fonts with random byte damage in any table. T22c will port FreeType's loader rules. The test lists this class's mutant ids, requires `tests/corpus/font_tables_pending.json` to contain exactly those ids for this entry, and fails if any outcome changes or starts matching Pillow.'''
+refs = [
+  { kind = "cargo", package = "rusty-pptx-core", target = "test:font_metrics", path = "damaged_loca_and_glyf_tables_pending_t22c" },
+]
+
+[[divergence]]
+id = "DIV-045"
+title = "damaged cmap tables"
+input_class = "synthetic"
+owner_task = "T22c"
+approval = "pending"
+due = "T22c"
+delta = '''`skrifa` and FreeType apply different loader rules to damaged `cmap` tables. Both measure the text without error, but the bounding boxes differ because characters map to different glyphs.'''
+scope = '''81 fonts with damaged non-bytecode `cmap` tables in the reviewer's corpus of 3,000 fonts with random byte damage in any table. T22c will port FreeType's loader rules. The test lists this class's mutant ids, requires `tests/corpus/font_tables_pending.json` to contain exactly those ids for this entry, and fails if any outcome changes or starts matching Pillow.'''
+refs = [
+  { kind = "cargo", package = "rusty-pptx-core", target = "test:font_metrics", path = "damaged_cmap_tables_pending_t22c" },
+]
+
+[[divergence]]
+id = "DIV-046"
+title = "damaged hhea tables"
+input_class = "synthetic"
+owner_task = "T22c"
+approval = "pending"
+due = "T22c"
+delta = '''`skrifa` and FreeType apply different loader rules to damaged `hhea` tables. Both measure the text without error, but the bounding boxes differ. The `hhea` table supplies the ascender and the number of horizontal metrics.'''
+scope = '''79 fonts with damaged non-bytecode `hhea` tables in the reviewer's corpus of 3,000 fonts with random byte damage in any table. T22c will port FreeType's loader rules. The test lists this class's mutant ids, requires `tests/corpus/font_tables_pending.json` to contain exactly those ids for this entry, and fails if any outcome changes or starts matching Pillow.'''
+refs = [
+  { kind = "cargo", package = "rusty-pptx-core", target = "test:font_metrics", path = "damaged_hhea_tables_pending_t22c" },
+]
+
+[[divergence]]
+id = "DIV-047"
+title = "interpreter values beyond 32 bits in the control value table and storage area"
+input_class = "synthetic"
+owner_task = "T22c"
+approval = "pending"
+due = "T22c"
+delta = '''FreeType keeps control value table entries and storage area entries in `FT_Long`, which is 64 bits on macOS and Linux. FreeType also keeps coordinates, distances and cut-ins in `FT_Long`-wide `FT_F26Dot6` and `FT_Pos`. The vendored skrifa interpreter keeps the stack in 64 bits (DIV-041) but stores control value table entries, storage area entries and zone coordinates in 32 bits. A damaged font program can use WCVTP or WS to write a value wider than 32 bits to the control value table or storage area. rusty_pptx truncates the value to 32 bits, while FreeType keeps the full value, so later instructions compute different points. In NotoSans-Regular mutant `r3_wide_cvt_storage_fpgm_NotoSans-Regular`, with 8 byte edits in `fpgm`, RCVT of entry 7 in `prep` returns 8,252,607,435 in FreeType and -337,327,157 in rusty_pptx. At 1 ppem, Pillow's bounding box for "Ty" is [0, -388071, 2, 94654] and rusty_pptx's is [0, -10215, 2, 2494].'''
+scope = '''Found on 1 of 3,766 fonts with damaged bytecode in the reviewer's random discovery run with seed 2026111904. No valid test font is affected: all 13 fonts match at sizes 1 to 72. Windows is expected not to be affected in the same way because `FT_Long` is 32 bits there, but this is unverified.'''
+status_note = '''pending; owner unassigned, to be decided by the project owner. The test pins rusty_pptx's current outcome and fails if it changes or starts matching Pillow.'''
+refs = [
+  { kind = "cargo", package = "rusty-pptx-core", target = "test:font_metrics", path = "wide_interpreter_values_pending" },
+]

@@ -1,0 +1,10 @@
+id = "DIV-061"
+title = "a package after an internal panic"
+input_class = "safety"
+owner_task = "T13"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+delta = "python-pptx is pure Python and has no equivalent. If a Rust panic interrupts a change to a package, rusty_pptx raises pyo3's `PanicException` for that call and marks the package unusable because the change may be half-applied. The panic indicates a bug in rusty_pptx. Every later read, write or save of that package raises `RuntimeError(\"the package is unusable: a Rust panic interrupted a change to it (<panic message>)\")`, with the panic message appended in parentheses. Other packages are unaffected. A panic during a read does not mark the package unusable."
+scope = "Only after a rusty_pptx bug; never reached by correct use."
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/binding/test_handle.py::test_panic_in_a_write_poisons_the_package" },
+]

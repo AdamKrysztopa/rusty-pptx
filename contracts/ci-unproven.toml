@@ -1,0 +1,54 @@
+# Cells of .github/workflows/ci.yml that are not green on the real CI run, one entry each, named by
+# the job name GitHub reports. check_task's "ci" step passes a listed cell only when it is red with
+# exactly the listed `conclusion` and `due` is not the task being gated; a listed cell that is green
+# fails the step until its entry is deleted; the due task deletes the entry when the cell goes green (scripts/ci_receipt.py).
+# Seeded from the first full run, 45082593627 on 0fd9388.
+
+[[unproven]]
+job = "opc-zipfile"
+cell = "opc zipfile differential (CPython 3.13)"
+conclusion = "failure"
+reason = "failed on run 45082593627: Run uv run --no-sync python scripts/opc_matrix.py --python 3.13"
+due = "T29b"
+
+[[unproven]]
+job = "python"
+cell = "python 3.9 (ubuntu-latest)"
+conclusion = "failure"
+reason = "failed on run 45082593627: standard lane"
+due = "T29b"
+
+[[unproven]]
+job = "python"
+cell = "python 3.13 (ubuntu-latest)"
+conclusion = "failure"
+reason = "failed on run 45082593627: standard lane"
+due = "T29b"
+
+[[unproven]]
+job = "opc-zipfile"
+cell = "opc zipfile differential (CPython 3.12)"
+conclusion = "failure"
+reason = "failed on run 45082593627: Run uv run --no-sync python scripts/opc_matrix.py --python 3.12"
+due = "T29b"
+
+[[unproven]]
+job = "opc-zipfile"
+cell = "opc zipfile differential (CPython 3.11)"
+conclusion = "failure"
+reason = "failed on run 45082593627: Run uv run --no-sync python scripts/opc_matrix.py --python 3.11"
+due = "T29b"
+
+[[unproven]]
+job = "opc-zipfile"
+cell = "opc zipfile differential (CPython 3.10)"
+conclusion = "failure"
+reason = "failed on run 45082593627: Run uv run --no-sync python scripts/opc_matrix.py --python 3.10"
+due = "T29b"
+
+[[unproven]]
+job = "validity"
+cell = "validity (lxml, Open XML SDK, LibreOffice)"
+conclusion = "failure"
+reason = "failed on run 45082593627: validity lane"
+due = "T29b"

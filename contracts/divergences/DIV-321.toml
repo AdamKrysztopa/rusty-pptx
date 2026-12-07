@@ -1,0 +1,11 @@
+id = "DIV-321"
+title = "Introspection of the generated paragraph insertion method"
+input_class = "synthetic"
+owner_task = "T14"
+approval = "pending"
+due = "T35"
+delta = "inspect.isfunction(CT_TextParagraph._insert_r) is true in python-pptx and false in rusty_pptx. rusty_pptx supplies a callable native descriptor."
+scope = "Class-level introspection of CT_TextParagraph._insert_r."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_fix8_residuals.py::test_generated_element_method_is_a_native_callable" },
+]

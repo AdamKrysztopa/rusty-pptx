@@ -1,0 +1,11 @@
+id = "DIV-307"
+title = "Replaced sibling calls on chart axis elements"
+input_class = "synthetic"
+owner_task = "T28a"
+approval = "pending"
+due = "T35"
+delta = "Reading defRPr from a value-axis element calls its replaced get_or_add_txPr method in python-pptx and propagates the replacement's RuntimeError. rusty_pptx returns a CT_TextCharacterProperties without calling the replacement."
+scope = "A replacement assigned to the value-axis instance before reading defRPr, measured on CPython 3.9.25 and 3.13.18."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_fix6_residuals.py::test_axis_element_ignores_replaced_sibling_method" },
+]

@@ -1,0 +1,4 @@
+/* The musllinux wheels are built with this directory first on the link path (wheels.yml):
+   rustc names -lgcc_s for the unwinder, and the musllinux policy does not allow that library
+   from outside, so the static runtime goes in the extension instead. */
+GROUP ( -lgcc_eh -lgcc )

@@ -1,0 +1,22 @@
+{
+ "kind": "xy",
+ "series": [
+  {
+   "index": 0,
+   "len": 2,
+   "name": "Series 1",
+   "name_ref": "Sheet1!$B$1",
+   "number_format": "General",
+   "x_values": [
+    "1",
+    "2"
+   ],
+   "x_values_ref": "Sheet1!$A$2:$A$3",
+   "y_values": [
+    "2",
+    "4"
+   ],
+   "y_values_ref": "Sheet1!$B$2:$B$3"
+  }
+ ]
+}

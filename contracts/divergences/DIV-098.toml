@@ -1,0 +1,11 @@
+id = "DIV-098"
+title = "different lone surrogate errors"
+input_class = "synthetic"
+owner_task = "T19"
+approval = [{ note = "approved", owner = "lead", date = "2026-12-02" }]
+status_note = "Accepted under the owner-delegated correctness rule. UnicodeEncodeError reports the actual encoding failure with the offending position. The documented failure leaves the destination tree intact."
+delta = "In python-pptx, CT_Connector.new_cxnSp and CT_Shape.new_freeform_sp raise lxml.etree.XMLSyntaxError with the message Invalid bytes in character encoding, line 1, column 1 (<string>, line 1) when text written into the new element contains a lone surrogate such as U+D800. rusty_pptx instead raises UnicodeEncodeError while encoding the text to UTF-8 before parsing, with the standard CPython message identifying the surrogate and its position and ending in surrogates not allowed. Both libraries raise before creating an element and leave any destination tree unchanged. All other behavior of these functions matches python-pptx, including rejection of invalid control characters with XMLSyntaxError and calls to an overridden __format__ on str subclasses."
+scope = "The surrogate difference affects direct constructor callers supplying text containing a lone surrogate or values whose __format__ or __str__ returns such text, and shapes.add_connector or shapes.build_freeform callers supplying number-like objects whose formatting returns such text. Ordinary calls through these public paths use numeric values and generated shape names and do not expose this difference."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_t19_divergences.py::test_div_098_a_lone_surrogate_is_a_unicode_error_not_an_xml_syntax_error" },
+]

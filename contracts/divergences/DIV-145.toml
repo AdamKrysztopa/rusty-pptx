@@ -1,0 +1,10 @@
+id = "DIV-145"
+title = "lone-surrogate exceptions"
+input_class = "synthetic"
+owner_task = "T28c"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+delta = "When parsing XML text for a replaced child of `c:ser` containing a lone surrogate such as U+D800, python-pptx raises `lxml.etree.XMLSyntaxError` with `Invalid bytes in character encoding, line 1, column 1 (<string>, line 1)`. This also holds when a control character precedes the surrogate in a series name. rusty_pptx raises `UnicodeEncodeError` with CPython's standard message, `'utf-8' codec can't encode character '\\ud800' in position N: surrogates not allowed`, where N is the position in the fragment's XML text. Both build each replaced child as XML text and parse it, raise at the same fragment, and leave the series XML in the same partial state: earlier series complete, the failing series holding only the children inserted before the failing child, and later series untouched. The embedded workbook is unchanged in both."
+scope = "Callers of `Chart.replace_data` or `_CategorySeriesXmlRewriter`, `_XySeriesXmlRewriter` and `_BubbleSeriesXmlRewriter` in `pptx.chart.xmlwriter` can observe the exception difference with synthetic lone-surrogate input, probed through a series name, a `values_ref` and a category label. These observations were measured on CPython 3.13 on macOS arm64."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_t28c_divergences.py::test_div_145_a_lone_surrogate_in_series_text_is_a_unicode_error" },
+]

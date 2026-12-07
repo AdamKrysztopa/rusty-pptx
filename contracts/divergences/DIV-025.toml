@@ -1,0 +1,11 @@
+id = "DIV-025"
+title = "XPath number parsing on unverified platforms"
+input_class = "supported"
+owner_task = "T11"
+approval = "pending"
+due = "T35"
+delta = "libxml2 reads an XPath number, whether a literal or an argument to `number()`, in two digit loops. The integer loop computes `ret = ret * 10 + digit` in two statements. The fractional loop computes `fraction = fraction * 10 + digit`. Whether the C compiler fuses each loop into a multiply-add instruction can change the last bit for numbers with 16 or more significant digits. Matching lxml therefore depends on how the libxml2 inside each wheel was compiled. Probes against lxml 6.1.3 / libxml2 2.14.6 confirm that macOS arm64 (clang) fuses only the fractional loop, Linux aarch64 (manylinux, GCC) fuses both, and x86_64 on macOS and Linux fuses neither. rusty_pptx matches all 6,002 probe numbers on each of these platforms. Windows x86_64 is expected to fuse neither loop and is checked by the CI hooks lane, which runs the same differential against the platform's lxml. Windows ARM64 remains unverified; rusty_pptx assumes neither loop is fused (MSVC). Other aarch64 systems, such as FreeBSD and Android, also remain unverified; rusty_pptx assumes the macOS behaviour (clang). On these unverified platforms, the last bit can differ from lxml."
+scope = "XPath numbers with 16 or more significant digits on Windows ARM64 and aarch64 systems other than macOS and Linux."
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_xpath_differential.py::test_long_decimal_literals_and_numbers_match_lxml" },
+]

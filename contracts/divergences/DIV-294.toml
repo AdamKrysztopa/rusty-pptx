@@ -1,0 +1,11 @@
+id = "DIV-294"
+title = "Source introspection of Category.leaf_count"
+input_class = "supported"
+owner_task = "T25"
+approval = "pending"
+due = "T35"
+delta = "inspect.getsource(Category.leaf_count.fget) returns the property getter from chart/data.py in python-pptx 1.0.2. The generated getter in rusty_pptx was compiled as <string>, and the same call raises OSError: could not get source code."
+scope = "Python source introspection for the chart data Category.leaf_count property getter."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_divergences.py::test_category_leaf_count_getter_source" },
+]

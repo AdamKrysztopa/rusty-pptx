@@ -1,0 +1,94 @@
+# Publishes the artifacts of a finished wheels run to TestPyPI or PyPI by Trusted Publishing.
+# It downloads them rather than calling wheels.yml again, so PyPI receives the very bytes that
+# were tried from TestPyPI, and the build matrix is paid for once.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: package index
+        type: choice
+        required: true
+        options:
+          - testpypi
+          - pypi
+
+permissions: {}
+
+concurrency:
+  group: release-${{ inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: check the artifacts of this commit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: the successful wheels run of this commit
+        id: wheels
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow wheels.yml \
+            --commit "$GITHUB_SHA" --status success --limit 1 \
+            --json databaseId --jq '.[0].databaseId // empty')
+          if [ -z "$run" ]; then
+            echo "no successful wheels run for $GITHUB_SHA: run wheels.yml on this commit first"
+            exit 1
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: wheel-*
+          path: dist
+          merge-multiple: true
+          run-id: ${{ steps.wheels.outputs.run }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: sdist
+          path: dist
+          run-id: ${{ steps.wheels.outputs.run }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: audit-all
+          path: audit
+          run-id: ${{ steps.wheels.outputs.run }}
+          github-token: ${{ github.token }}
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - name: eight wheels and the sdist, with the digests the wheels run recorded
+        run: |
+          uv run --no-project --python 3.13 python scripts/release_check.py dist \
+            --release --manifest audit/sha256.txt
+      # The publish action refuses anything but distributions, so the .sha256 files stay behind.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: publish
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    name: publish to ${{ inputs.target }}
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: ${{ inputs.target }}
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: publish
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          repository-url: ${{ inputs.target == 'pypi' && 'https://upload.pypi.org/legacy/' || 'https://test.pypi.org/legacy/' }}

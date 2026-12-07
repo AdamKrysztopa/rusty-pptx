@@ -1,0 +1,11 @@
+id = "DIV-318"
+title = "Recursion budget during category-label conversion"
+input_class = "synthetic"
+owner_task = "T26"
+approval = "pending"
+due = "T35"
+delta = "At recursion limit 400 a custom category label's __str__ callback has room for three more recursive Python calls in rusty_pptx for flat category XML on CPython 3.9 and 3.13. In the two-level category case the measured difference is three on CPython 3.9 and four on CPython 3.13."
+scope = "A category chart XML writer that calls the label's custom __str__ for flat or multilevel category data."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_fix7_residuals.py::test_label_conversion_observes_more_recursion_room" },
+]

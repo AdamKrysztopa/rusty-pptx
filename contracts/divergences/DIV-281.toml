@@ -1,0 +1,11 @@
+id = "DIV-281"
+title = "Optional XlsxWriter module export"
+input_class = "supported"
+owner_task = "T30b"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-29" }]
+delta = "When XlsxWriter is installed, rusty_pptx.chart.xlsx.Workbook is the actual xlsxwriter.Workbook class, as in python-pptx. rusty_pptx has no mandatory runtime dependencies: when XlsxWriter is absent, importing rusty_pptx succeeds and its chart.xlsx module has no Workbook attribute. python-pptx requires XlsxWriter and cannot import its chart.xlsx module without it."
+scope = "Environments without XlsxWriter and code that imports the package or accesses the chart.xlsx Workbook export."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_t30b_regressions_font_image.py::test_t30b_219_declaration_module_star_imports_match" },
+  { kind = "pytest", lane = "standard", node = "tests/test_t30b_regressions_font_image.py::test_t30b_219_package_imports_without_optional_xlsxwriter" },
+]

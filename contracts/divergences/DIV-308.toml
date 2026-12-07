@@ -1,0 +1,11 @@
+id = "DIV-308"
+title = "Module-level replacements for chart builtins"
+input_class = "synthetic"
+owner_task = "T28c"
+approval = "pending"
+due = "T35"
+delta = "For the tested Chart operations, python-pptx calls bool, len and ValueError from the chart module when they are replaced there. rusty_pptx uses native truth testing and sequence length and raises the builtin ValueError."
+scope = "Replacing bool before setting has_legend, len before reading value_axis, or ValueError before reading a missing category_axis."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_fix6_residuals.py::test_chart_members_ignore_replaced_module_builtins" },
+]

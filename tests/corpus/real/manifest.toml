@@ -1,0 +1,293 @@
+# T34 real-deck interoperability corpus manifest.
+# Every public deck is original synthetic content authored for rusty-pptx tests (MIT).
+# Missing producers are recorded under [missing] and never substituted.
+
+[missing]
+"google-slides" = "needs a manual export"
+"keynote" = "AppleScript timed out (blocked by macOS Automation/TCC or startup modal); needs a manual export"
+
+[[deck]]
+id = "lo-basic-text"
+file = "public/lo-basic-text.pptx"
+sha256 = "9fdf9432b3b82c7ae6cd1ef9c1816ae1e86d592fa116ab3c7114933ca2f30f4a"
+producer = "libreoffice"
+producer_version = "26.8.3.1"
+authored = "2026-11-27"
+traits = ["text", "notes"]
+redistribution = "public"
+license = "MIT"
+source = "authored for rusty-pptx tests, MIT"
+expected_pages = 2
+
+[[deck]]
+id = "lo-charts-bar-line"
+file = "public/lo-charts-bar-line.pptx"
+sha256 = "1ddacea75a39354ccb8494354fb0f5321ee60f1fd387f83e3d977b99282e4fa5"
+producer = "libreoffice"
+producer_version = "26.8.3.1"
+authored = "2026-11-27"
+traits = ["charts", "extensions", "text"]
+redistribution = "public"
+license = "MIT"
+source = "authored for rusty-pptx tests, MIT"
+expected_pages = 2
+
+[[deck]]
+id = "lo-charts-pie-area"
+file = "public/lo-charts-pie-area.pptx"
+sha256 = "8222184f2a426300802a07b904b0773c29c01e446cf1e569a7d7d53cdc3e1849"
+producer = "libreoffice"
+producer_version = "26.8.3.1"
+authored = "2026-11-27"
+traits = ["charts", "extensions"]
+redistribution = "public"
+license = "MIT"
+source = "authored for rusty-pptx tests, MIT"
+expected_pages = 2
+
+[[deck]]
+id = "lo-charts-scatter-radar"
+file = "public/lo-charts-scatter-radar.pptx"
+sha256 = "5fde3a065100475c8154b23616de2c8977dd8f46222763299bb7a30d8059e0a3"
+producer = "libreoffice"
+producer_version = "26.8.3.1"
+authored = "2026-11-27"
+traits = ["charts", "extensions"]
+redistribution = "public"
+license = "MIT"
+source = "authored for rusty-pptx tests, MIT"
+expected_pages = 2
+
+[[deck]]
+id = "lo-deep-groups"
+file = "public/lo-deep-groups.pptx"
+sha256 = "f3cb78d904fc896032c743d95624ee9605030bc587fd029efde4268e335a2f62"
+producer = "libreoffice"
+producer_version = "26.8.3.1"
+authored = "2026-11-27"
+traits = ["shapes", "groups"]
+redistribution = "public"
+license = "MIT"
+source = "authored for rusty-pptx tests, MIT"
+expected_pages = 2
+
+[[deck]]
+id = "lo-extensions-transitions"
+file = "public/lo-extensions-transitions.pptx"
+sha256 = "d25c614ee148e7f3101db0785f59246cb71c3206db1a30901c8276acae5e8762"
+producer = "libreoffice"
+producer_version = "26.8.3.1"
+authored = "2026-11-27"
+traits = ["extensions", "media", "transitions", "shapes"]
+redistribution = "public"
+license = "MIT"
+source = "authored for rusty-pptx tests, MIT"
+expected_pages = 3
+
+[[deck]]
+id = "lo-large-multislide"
+file = "public/lo-large-multislide.pptx"
+sha256 = "d9d58104178a5b7a754e2666154f6eb8d16816a49f83399fa64d5884f124d1b0"
+producer = "libreoffice"
+producer_version = "26.8.3.1"
+authored = "2026-11-27"
+traits = ["media", "charts", "tables", "groups", "notes", "transitions", "extensions"]
+redistribution = "public"
+license = "MIT"
+source = "authored for rusty-pptx tests, MIT"
+expected_pages = 6
+
+[[deck]]
+id = "lo-media-charts-combined"
+file = "public/lo-media-charts-combined.pptx"
+sha256 = "a0ded22709651571c748eedecdea67f2f775eb462e413bc9a7949b35178f3db9"
+producer = "libreoffice"
+producer_version = "26.8.3.1"
+authored = "2026-11-27"
+traits = ["media", "charts", "tables", "notes", "extensions"]
+redistribution = "public"
+license = "MIT"
+source = "authored for rusty-pptx tests, MIT"
+expected_pages = 3
+
+[[deck]]
+id = "lo-media-images"
+file = "public/lo-media-images.pptx"
+sha256 = "3f65212a7ba78bd1304cc24553dc10e7f962bb37e7caf324adf78debe24af0fd"
+producer = "libreoffice"
+producer_version = "26.8.3.1"
+authored = "2026-11-27"
+traits = ["media", "extensions", "shapes"]
+redistribution = "public"
+license = "MIT"
+source = "authored for rusty-pptx tests, MIT"
+expected_pages = 2
+
+[[deck]]
+id = "lo-shapes-groups"
+file = "public/lo-shapes-groups.pptx"
+sha256 = "8943f86972c7ff7de6ab51f59cc4b2946d156f8c91da939e29c237c5135422e2"
+producer = "libreoffice"
+producer_version = "26.8.3.1"
+authored = "2026-11-27"
+traits = ["shapes", "groups"]
+redistribution = "public"
+license = "MIT"
+source = "authored for rusty-pptx tests, MIT"
+expected_pages = 3
+
+[[deck]]
+id = "lo-tables"
+file = "public/lo-tables.pptx"
+sha256 = "3cff6f1aa16bd317a3ae54c52b3754df35988de5bea642986157b387ea721e2e"
+producer = "libreoffice"
+producer_version = "26.8.3.1"
+authored = "2026-11-27"
+traits = ["tables", "text"]
+redistribution = "public"
+license = "MIT"
+source = "authored for rusty-pptx tests, MIT"
+expected_pages = 2
+
+[[deck]]
+id = "lo-unicode-rtl-cjk"
+file = "public/lo-unicode-rtl-cjk.pptx"
+sha256 = "15d97068bdce6b67727e349dae7749132e506cea05b11560c294d317af2e19e3"
+producer = "libreoffice"
+producer_version = "26.8.3.1"
+authored = "2026-11-27"
+traits = ["text", "unicode", "notes"]
+redistribution = "public"
+license = "MIT"
+source = "authored for rusty-pptx tests, MIT"
+expected_pages = 2
+
+[[deck]]
+id = "pp-basic-text"
+file = "public/pp-basic-text.pptx"
+sha256 = "73e4b93872cf6541eefbf5c9e7ba855b4ff65fb81dd788d132e7582a2af58641"
+producer = "powerpoint"
+producer_version = "16.94"
+authored = "2026-11-27"
+traits = ["text", "notes", "extensions"]
+redistribution = "public"
+license = "MIT"
+source = "authored for rusty-pptx tests, MIT"
+expected_pages = 2
+
+[[deck]]
+id = "pp-hyperlinks-actions"
+file = "public/pp-hyperlinks-actions.pptx"
+sha256 = "3744dcf2e6562ad6d300baab24cfb5c6708906d2dcb08e244e1f1afd22572ab2"
+producer = "powerpoint"
+producer_version = "16.94"
+authored = "2026-11-27"
+traits = ["shapes", "hyperlinks", "extensions"]
+redistribution = "public"
+license = "MIT"
+source = "authored for rusty-pptx tests, MIT"
+expected_pages = 2
+
+[[deck]]
+id = "pp-layouts-notes"
+file = "public/pp-layouts-notes.pptx"
+sha256 = "89e2a99e70c07950e98335c89378a19bc407818553cc3e927ea4447cab1ff94c"
+producer = "powerpoint"
+producer_version = "16.94"
+authored = "2026-11-27"
+traits = ["text", "layouts", "notes", "extensions"]
+redistribution = "public"
+license = "MIT"
+source = "authored for rusty-pptx tests, MIT"
+expected_pages = 4
+
+[[deck]]
+id = "pp-macro-basic"
+file = "public/pp-macro-basic.pptm"
+sha256 = "0064f245431ef451cd115214825711711705d7a3b27ef45ca65055b371ffb432"
+producer = "powerpoint"
+producer_version = "16.94"
+authored = "2026-11-27"
+traits = ["macro", "text", "shapes", "notes", "extensions"]
+redistribution = "public"
+license = "MIT"
+source = "authored for rusty-pptx tests, MIT"
+expected_pages = 2
+
+[[deck]]
+id = "pp-macro-media"
+file = "public/pp-macro-media.pptm"
+sha256 = "9edb47ce6a07d27c6623ab75d4135318775b9927b7576c139d0a200d415ee00e"
+producer = "powerpoint"
+producer_version = "16.94"
+authored = "2026-11-27"
+traits = ["macro", "media", "shapes", "hyperlinks", "transitions", "extensions"]
+redistribution = "public"
+license = "MIT"
+source = "authored for rusty-pptx tests, MIT"
+expected_pages = 3
+
+[[deck]]
+id = "pp-media-audio-p14"
+file = "public/pp-media-audio-p14.pptx"
+sha256 = "6ff672e551e89fceeb6a20fdfea7f8563917b72fb857a6cf89b6a4d7fc15d369"
+producer = "powerpoint"
+producer_version = "16.94"
+authored = "2026-11-27"
+traits = ["media", "extensions"]
+redistribution = "public"
+license = "MIT"
+source = "authored for rusty-pptx tests, MIT"
+expected_pages = 2
+
+[[deck]]
+id = "pp-media-images"
+file = "public/pp-media-images.pptx"
+sha256 = "bdd5292f65b719a0719305254b6ee85a21cbb58d8f1ed276cc1422e1307524f5"
+producer = "powerpoint"
+producer_version = "16.94"
+authored = "2026-11-27"
+traits = ["media", "shapes", "extensions"]
+redistribution = "public"
+license = "MIT"
+source = "authored for rusty-pptx tests, MIT"
+expected_pages = 2
+
+[[deck]]
+id = "pp-multislide-rich"
+file = "public/pp-multislide-rich.pptx"
+sha256 = "c9e62e4f24a4029d140395304cff3f8542a59248b0eae0c7a3d030711cb9cb2e"
+producer = "powerpoint"
+producer_version = "16.94"
+authored = "2026-11-27"
+traits = ["media", "shapes", "hyperlinks", "transitions", "notes", "extensions"]
+redistribution = "public"
+license = "MIT"
+source = "authored for rusty-pptx tests, MIT"
+expected_pages = 4
+
+[[deck]]
+id = "pp-shapes-styled"
+file = "public/pp-shapes-styled.pptx"
+sha256 = "b85bbeea103d0857b6c22565e1cc555804ee1d9fe0625eae299dc873e7a225e8"
+producer = "powerpoint"
+producer_version = "16.94"
+authored = "2026-11-27"
+traits = ["shapes", "extensions"]
+redistribution = "public"
+license = "MIT"
+source = "authored for rusty-pptx tests, MIT"
+expected_pages = 3
+
+[[deck]]
+id = "pp-transitions-ext"
+file = "public/pp-transitions-ext.pptx"
+sha256 = "44c781c1bfa6dcfd901c894f4b8a9081468bc482b7bea4a9ae23b74b6b1ddd35"
+producer = "powerpoint"
+producer_version = "16.94"
+authored = "2026-11-27"
+traits = ["transitions", "notes", "extensions"]
+redistribution = "public"
+license = "MIT"
+source = "authored for rusty-pptx tests, MIT"
+expected_pages = 3

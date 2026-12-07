@@ -1,0 +1,10 @@
+id = "DIV-054"
+title = "deep relationship chains"
+input_class = "supported"
+owner_task = "T12"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+delta = "python-pptx walks the relationship graph recursively at open (`_PackageLoader._xml_rels`) and when saving or listing parts (`iter_rels`). A chain of parts each related to the next that is deeper than Python's recursion limit (about 1,000) makes open raise `RecursionError`. rusty_pptx walks the graph iteratively in the same depth-first order, so such packages open and save. Shallower graphs produce the same parts and members in the same order as python-pptx."
+scope = "Packages with relationship chains deeper than the Python recursion limit, for example one slide hyperlinked to the next across more than a thousand slides."
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/opc/test_divergences.py::test_divergence_deep_relationship_chains_open" },
+]

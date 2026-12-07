@@ -1,0 +1,14 @@
+id = "DIV-057"
+title = "BMI2 Huffman loop parity"
+input_class = "supported"
+owner_task = "T12"
+approval = "pending"
+due = "T31"
+delta = "On x86-64 CPUs with BMI2, libzstd 1.5.7 decodes four-stream Huffman literals with an assembly fast loop, while rusty_pptx ports the C loop, checked bit for bit against libzstd on arm64 and its non-BMI2 path on x86-64. No comparison with the assembly loop has run on real BMI2 hardware, so identical bytes and errors for damaged Huffman streams remain unverified until the CI job `opc-zstd-bmi2` runs the Zstandard mutation differential."
+scope = "damaged Zstandard members (method 93) with four-stream Huffman literals, on CPython 3.14+ on x86-64 CPUs with BMI2. Valid frames and all other machines are unaffected."
+test_note = "`tests/opc/test_zstd_corpus.py::test_damaged_frames_decode_like_libzstd`, run by the CI job `opc-zstd-bmi2` on an `ubuntu-latest` x86-64 runner; `tests/opc/test_zstd_corpus.py::test_this_runner_has_bmi2` asserts BMI2 support."
+status_note = "approval pending (owner); owner T12; due T31."
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/opc/test_zstd_corpus.py::test_damaged_frames_decode_like_libzstd" },
+  { kind = "pytest", lane = "hooks", node = "tests/opc/test_zstd_corpus.py::test_this_runner_has_bmi2" },
+]

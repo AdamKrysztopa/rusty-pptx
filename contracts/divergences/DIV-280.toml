@@ -1,0 +1,11 @@
+id = "DIV-280"
+title = "Bounded variation character-map validation"
+input_class = "safety"
+owner_task = "T30b"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-29" }]
+delta = "FreeType validates every format 14 cmap subtable and follows every variation-selector range and mapping, even when records or selectors reuse offsets. rusty_pptx caches validation by subtable offset and permits at most 4,000,000 selector, range and mapping entries across distinct format 14 subtables per face. A subtable that exceeds the remaining budget is discarded as invalid; later format 14 subtables share the remaining budget. The ordinary selected Unicode cmap remains available when present. A crafted font with 10,000 records sharing a format 14 subtable and 100 selectors each sharing 5,000 ranges timed out after 3 seconds before this fix."
+scope = "Fonts with format 14 variation subtables whose distinct validation walks exceed the shared work budget may lose those subtables even if FreeType would accept them. Repeated encoding records at the same offset are validated only once."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_t30b_regressions_font_image.py::test_t30b_165_cmap_shared_ranges_have_bounded_work" },
+  { kind = "cargo", package = "rusty-pptx-core", target = "lib", path = "fonts::cmap::work_budget_tests::variation_ranges_are_charged_before_their_walk" },
+]

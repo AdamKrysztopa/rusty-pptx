@@ -1,0 +1,10 @@
+id = "DIV-091"
+title = "slide collection iterators are not generator objects"
+input_class = "supported"
+owner_task = "T16"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+delta = "`iter(prs.slides)`, `iter(prs.slide_masters)`, `iter(prs.slide_layouts)`, `SlideLayout.iter_cloneable_placeholders()`, and iteration over `LayoutPlaceholders` return generator objects upstream and native iterator objects here. The only difference is their type: here, `inspect.isgenerator()` returns `False` and the iterators are not instances of `types.GeneratorType`. Their `send()`, `throw()`, and `close()` methods behave as a generator's do. Both packages defer reads until the first item is requested and yield items in the same order. After an iteration error or exhaustion, every later `next()` raises `StopIteration` in both packages."
+scope = "Code that checks the type of these iterators, for example with `inspect.isgenerator()` or `isinstance()` against `types.GeneratorType`, notices this difference."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_t16_divergences.py::test_div_091_slide_collection_iterators_are_not_generators" },
+]

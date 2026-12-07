@@ -1,0 +1,10 @@
+rusty-pptx is based in part on the work of the FreeType Team.
+Portions of this software are copyright © 2026 The FreeType Project
+(https://freetype.org). All rights reserved.
+
+Parts of rusty-pptx font handling derive from FreeType 2.14.3, dated 2026,
+in the core's Rust font modules and its patched copy of the skrifa crate.
+This code is compiled into the native extension.
+No FreeType C code or library is shipped.
+rusty-pptx uses this work under the FreeType Project License (FTL).
+See FreeType-FTL.txt in this directory for the licence text.

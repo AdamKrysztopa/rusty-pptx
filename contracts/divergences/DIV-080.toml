@@ -1,0 +1,10 @@
+id = "DIV-080"
+title = "package version follows the rusty-pptx release"
+input_class = "supported"
+owner_task = "T15"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+delta = "`rusty_pptx.__version__` reports the rusty-pptx release version, currently `\"0.1.0\"`, rather than python-pptx 1.0.2's `pptx.__version__` value of `\"1.0.2\"`. The value matches the installed rusty-pptx wheel's metadata version."
+scope = "Code that compares the version to the python-pptx release notices this difference."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/test_t15_divergences.py::test_div_080_version_is_the_release_version" },
+]

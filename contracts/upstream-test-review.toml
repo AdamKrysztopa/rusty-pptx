@@ -1,0 +1,2053 @@
+# Hand-reviewed dispositions for upstream unit tests. Each [[override]] replaces the
+# classifier's result for every test id it matches (module, class, or function family)
+# and must say why. scripts/gen_contracts.py fails on an override that matches nothing.
+#
+# [[override]]
+# match = "tests/upstream_unit/src/test_util.py::DescribeLength"
+# disposition = "run-unchanged"
+# reason = "..."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_autoshape.py::DescribeAdjustmentCollection::it_provides_normalized_effective_value_on_indexed_access"
+disposition = "covered-by:scn_adjustments_rw,scn_adjustment_collection_construction,scn_adjustment_values_from_xml,scn_adjustments_of_every_shape_kind,scn_shape_types_and_text_frame"
+reason = "T17: the Adjustment/AdjustmentCollection reads, writes and failures are compared with python-pptx over real autoshapes and hand-made guide lists."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_autoshape.py::DescribeAdjustmentCollection::it_should_load_adj_val_actuals_from_xml"
+disposition = "covered-by:scn_adjustments_rw,scn_adjustment_collection_construction,scn_adjustment_values_from_xml,scn_adjustments_of_every_shape_kind,scn_shape_types_and_text_frame"
+reason = "T17: the Adjustment/AdjustmentCollection reads, writes and failures are compared with python-pptx over real autoshapes and hand-made guide lists."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_autoshape.py::DescribeAdjustmentCollection::it_should_load_default_adjustment_values"
+disposition = "covered-by:scn_adjustments_rw,scn_adjustment_collection_construction,scn_adjustment_values_from_xml,scn_adjustments_of_every_shape_kind,scn_shape_types_and_text_frame"
+reason = "T17: the Adjustment/AdjustmentCollection reads, writes and failures are compared with python-pptx over real autoshapes and hand-made guide lists."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_autoshape.py::DescribeAdjustmentCollection::it_should_raise_on_assigned_bad_value"
+disposition = "covered-by:scn_adjustments_rw,scn_adjustment_collection_construction,scn_adjustment_values_from_xml,scn_adjustments_of_every_shape_kind,scn_shape_types_and_text_frame"
+reason = "T17: the Adjustment/AdjustmentCollection reads, writes and failures are compared with python-pptx over real autoshapes and hand-made guide lists."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_autoshape.py::DescribeAdjustmentCollection::it_should_raise_on_bad_index"
+disposition = "covered-by:scn_adjustments_rw,scn_adjustment_collection_construction,scn_adjustment_values_from_xml,scn_adjustments_of_every_shape_kind,scn_shape_types_and_text_frame"
+reason = "T17: the Adjustment/AdjustmentCollection reads, writes and failures are compared with python-pptx over real autoshapes and hand-made guide lists."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_autoshape.py::DescribeAdjustmentCollection::it_should_round_trip_indexed_assignment"
+disposition = "covered-by:scn_adjustments_rw,scn_adjustment_collection_construction,scn_adjustment_values_from_xml,scn_adjustments_of_every_shape_kind,scn_shape_types_and_text_frame"
+reason = "T17: the Adjustment/AdjustmentCollection reads, writes and failures are compared with python-pptx over real autoshapes and hand-made guide lists."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_autoshape.py::DescribeAdjustmentCollection::it_should_update_actual_value_on_indexed_assignment"
+disposition = "covered-by:scn_adjustments_rw,scn_adjustment_collection_construction,scn_adjustment_values_from_xml,scn_adjustments_of_every_shape_kind,scn_shape_types_and_text_frame"
+reason = "T17: the Adjustment/AdjustmentCollection reads, writes and failures are compared with python-pptx over real autoshapes and hand-made guide lists."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_autoshape.py::DescribeShape::but_it_raises_when_shape_type_called_on_unrecognized_shape"
+disposition = "covered-by:scn_adjustments_rw,scn_adjustment_collection_construction,scn_adjustment_values_from_xml,scn_adjustments_of_every_shape_kind,scn_shape_types_and_text_frame"
+reason = "T17: the Adjustment/AdjustmentCollection reads, writes and failures are compared with python-pptx over real autoshapes and hand-made guide lists."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_base.py::DescribeBaseShape::it_can_change_its_dimensions"
+disposition = "covered-by:scn_shape_properties_read,scn_shape_properties_write,scn_shape_name_write,scn_pos_size_rotation,scn_shape_placeholder_format,scn_shape_equality_and_hash"
+reason = "T17: BaseShape position, size, rotation, name, id and placeholder_format are compared with python-pptx over every shape type of the corpus decks."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_base.py::DescribeBaseShape::it_can_change_its_name"
+disposition = "covered-by:scn_shape_properties_read,scn_shape_properties_write,scn_shape_name_write,scn_pos_size_rotation,scn_shape_placeholder_format,scn_shape_equality_and_hash"
+reason = "T17: BaseShape position, size, rotation, name, id and placeholder_format are compared with python-pptx over every shape type of the corpus decks."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_base.py::DescribeBaseShape::it_can_change_its_position"
+disposition = "covered-by:scn_shape_properties_read,scn_shape_properties_write,scn_shape_name_write,scn_pos_size_rotation,scn_shape_placeholder_format,scn_shape_equality_and_hash"
+reason = "T17: BaseShape position, size, rotation, name, id and placeholder_format are compared with python-pptx over every shape type of the corpus decks."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_base.py::DescribeBaseShape::it_can_change_its_rotation_angle"
+disposition = "covered-by:scn_shape_properties_read,scn_shape_properties_write,scn_shape_name_write,scn_pos_size_rotation,scn_shape_placeholder_format,scn_shape_equality_and_hash"
+reason = "T17: BaseShape position, size, rotation, name, id and placeholder_format are compared with python-pptx over every shape type of the corpus decks."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_base.py::DescribeBaseShape::it_has_a_position"
+disposition = "covered-by:scn_shape_properties_read,scn_shape_properties_write,scn_shape_name_write,scn_pos_size_rotation,scn_shape_placeholder_format,scn_shape_equality_and_hash"
+reason = "T17: BaseShape position, size, rotation, name, id and placeholder_format are compared with python-pptx over every shape type of the corpus decks."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_base.py::DescribeBaseShape::it_has_dimensions"
+disposition = "covered-by:scn_shape_properties_read,scn_shape_properties_write,scn_shape_name_write,scn_pos_size_rotation,scn_shape_placeholder_format,scn_shape_equality_and_hash"
+reason = "T17: BaseShape position, size, rotation, name, id and placeholder_format are compared with python-pptx over every shape type of the corpus decks."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_base.py::DescribeBaseShape::it_knows_its_name"
+disposition = "covered-by:scn_shape_properties_read,scn_shape_properties_write,scn_shape_name_write,scn_pos_size_rotation,scn_shape_placeholder_format,scn_shape_equality_and_hash"
+reason = "T17: BaseShape position, size, rotation, name, id and placeholder_format are compared with python-pptx over every shape type of the corpus decks."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_base.py::DescribeBaseShape::it_knows_its_rotation_angle"
+disposition = "covered-by:scn_shape_properties_read,scn_shape_properties_write,scn_shape_name_write,scn_pos_size_rotation,scn_shape_placeholder_format,scn_shape_equality_and_hash"
+reason = "T17: BaseShape position, size, rotation, name, id and placeholder_format are compared with python-pptx over every shape type of the corpus decks."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_base.py::DescribeBaseShape::it_knows_its_shape_id"
+disposition = "covered-by:scn_shape_properties_read,scn_shape_properties_write,scn_shape_name_write,scn_pos_size_rotation,scn_shape_placeholder_format,scn_shape_equality_and_hash"
+reason = "T17: BaseShape position, size, rotation, name, id and placeholder_format are compared with python-pptx over every shape type of the corpus decks."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_base.py::DescribeBaseShape::it_raises_when_shape_is_not_a_placeholder"
+disposition = "covered-by:scn_shape_properties_read,scn_shape_properties_write,scn_shape_name_write,scn_pos_size_rotation,scn_shape_placeholder_format,scn_shape_equality_and_hash"
+reason = "T17: BaseShape position, size, rotation, name, id and placeholder_format are compared with python-pptx over every shape type of the corpus decks."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::Describe_BaseShapes::it_can_change_turbo_add_enabled"
+disposition = "covered-by:scn_shapes_sequence,scn_turbo_add_enabled,scn_turbo_multiple_handles,scn_shape_ids_after_delete_and_reuse,scn_shapes_construction_and_subclassing"
+reason = "T17: shape collections (length, indexing, turbo-add, id allocation) are compared with python-pptx over slides, layouts, masters and groups."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::Describe_BaseShapes::it_finds_the_next_shape_id_to_help"
+disposition = "covered-by:scn_shapes_sequence,scn_turbo_add_enabled,scn_turbo_multiple_handles,scn_shape_ids_after_delete_and_reuse,scn_shapes_construction_and_subclassing"
+reason = "T17: shape collections (length, indexing, turbo-add, id allocation) are compared with python-pptx over slides, layouts, masters and groups."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::Describe_BaseShapes::it_knows_how_many_shapes_it_contains"
+disposition = "covered-by:scn_shapes_sequence,scn_turbo_add_enabled,scn_turbo_multiple_handles,scn_shape_ids_after_delete_and_reuse,scn_shapes_construction_and_subclassing"
+reason = "T17: shape collections (length, indexing, turbo-add, id allocation) are compared with python-pptx over slides, layouts, masters and groups."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::Describe_BaseShapes::it_knows_if_turbo_add_is_enabled"
+disposition = "covered-by:scn_shapes_sequence,scn_turbo_add_enabled,scn_turbo_multiple_handles,scn_shape_ids_after_delete_and_reuse,scn_shapes_construction_and_subclassing"
+reason = "T17: shape collections (length, indexing, turbo-add, id allocation) are compared with python-pptx over slides, layouts, masters and groups."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::Describe_BaseShapes::it_raises_on_shape_index_out_of_range"
+disposition = "covered-by:scn_shapes_sequence,scn_turbo_add_enabled,scn_turbo_multiple_handles,scn_shape_ids_after_delete_and_reuse,scn_shapes_construction_and_subclassing"
+reason = "T17: shape collections (length, indexing, turbo-add, id allocation) are compared with python-pptx over slides, layouts, masters and groups."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test___init__.py::DescribeRegisterCustomElementClass"
+disposition = "covered-by:tests/xml/test_oxml_generated.py::test_registered_classes_match_upstream"
+reason = "T11: the generated registration table is compared with the class oxml_parser constructs for every registered tag; rusty_pptx exposes no register_element_cls before T14."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_simpletypes.py::DescribeBaseSimpleType::it_can_validate_a_value_as_a_python_int"
+disposition = "covered-by:tests/xml/test_oxml_generated.py::test_simple_types_match_upstream"
+reason = "T11: every simple type's to_xml is compared with upstream over a value battery that includes these fixtures' ints, floats and strings."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_simpletypes.py::DescribeBaseSimpleType::it_can_validate_a_value_as_a_python_string"
+disposition = "covered-by:tests/xml/test_oxml_generated.py::test_simple_types_match_upstream"
+reason = "T11: as above, string validation of every simple type against upstream."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_simpletypes.py::DescribeBaseIntType"
+disposition = "covered-by:tests/xml/test_oxml_generated.py::test_simple_types_match_upstream"
+reason = "T11: from_xml and to_xml of every int-based simple type against upstream."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_simpletypes.py::DescribeST_Coordinate"
+disposition = "covered-by:tests/xml/test_oxml_generated.py::test_simple_types_match_upstream"
+reason = "T11: universal-measure texts (pt, in, cm, mm, pc, pi and bad units) through ST_Coordinate against upstream."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_simpletypes.py::DescribeST_HexColorRGB"
+disposition = "covered-by:tests/xml/test_oxml_generated.py::test_simple_types_match_upstream"
+reason = "T11: hex RGB validation and upper-casing against upstream."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_simpletypes.py::DescribeST_Percentage"
+disposition = "covered-by:tests/xml/test_oxml_generated.py::test_simple_types_match_upstream"
+reason = "T11: integer and percent-literal texts through ST_Percentage against upstream."
+
+[[override]]
+match = "tests/upstream_unit/src/opc/test_package.py::Describe_ContentTypeMap::it_matches_an_override_on_case_insensitive_partname"
+disposition = "covered-by:scn_opc_content_type_map"
+reason = "T14: `_ContentTypeMap` lookups, errors and construction are compared with python-pptx over the same content-types documents and partnames."
+
+[[override]]
+match = "tests/upstream_unit/src/opc/test_package.py::Describe_ContentTypeMap::it_falls_back_to_case_insensitive_extension_default_match"
+disposition = "covered-by:scn_opc_content_type_map"
+reason = "T14: `_ContentTypeMap` lookups, errors and construction are compared with python-pptx over the same content-types documents and partnames."
+
+[[override]]
+match = "tests/upstream_unit/src/opc/test_package.py::Describe_ContentTypeMap::it_raises_KeyError_on_partname_not_found"
+disposition = "covered-by:scn_opc_content_type_map"
+reason = "T14: `_ContentTypeMap` lookups, errors and construction are compared with python-pptx over the same content-types documents and partnames."
+
+[[override]]
+match = "tests/upstream_unit/src/opc/test_package.py::Describe_ContentTypeMap::it_raises_TypeError_on_key_not_instance_of_PackURI"
+disposition = "covered-by:scn_opc_content_type_map"
+reason = "T14: `_ContentTypeMap` lookups, errors and construction are compared with python-pptx over the same content-types documents and partnames."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_xmlchemy.py::DescribeCustomElementClass"
+disposition = "covered-by:scn_oxml_generated_members,tests/xml/test_oxml_generated.py::test_generated_accessors_match_upstream_insertions,tests/xml/test_oxml_generated.py::test_attribute_get_set_matches_upstream"
+reason = "T14: the xmlchemy declarations are replaced by the generated table; its getters, adders, inserters and attribute accessors are compared with python-pptx per class, and the allowlisted members served to Python by scn_oxml_generated_members."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_xmlchemy.py::DescribeChoice::it_adds_a_getter_property_for_the_choice_element"
+disposition = "covered-by:scn_oxml_generated_members,tests/xml/test_oxml_generated.py::test_generated_accessors_match_upstream_insertions,tests/xml/test_oxml_generated.py::test_attribute_get_set_matches_upstream"
+reason = "T14: the xmlchemy declarations are replaced by the generated table; its getters, adders, inserters and attribute accessors are compared with python-pptx per class, and the allowlisted members served to Python by scn_oxml_generated_members."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_xmlchemy.py::DescribeChoice::it_adds_a_get_or_change_to_method_for_the_child_element"
+disposition = "covered-by:scn_oxml_generated_members,tests/xml/test_oxml_generated.py::test_generated_accessors_match_upstream_insertions,tests/xml/test_oxml_generated.py::test_attribute_get_set_matches_upstream"
+reason = "T14: the xmlchemy declarations are replaced by the generated table; its getters, adders, inserters and attribute accessors are compared with python-pptx per class, and the allowlisted members served to Python by scn_oxml_generated_members."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_xmlchemy.py::DescribeOneAndOnlyOne"
+disposition = "covered-by:scn_oxml_generated_members,tests/xml/test_oxml_generated.py::test_generated_accessors_match_upstream_insertions,tests/xml/test_oxml_generated.py::test_attribute_get_set_matches_upstream"
+reason = "T14: the xmlchemy declarations are replaced by the generated table; its getters, adders, inserters and attribute accessors are compared with python-pptx per class, and the allowlisted members served to Python by scn_oxml_generated_members."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_xmlchemy.py::DescribeOneOrMore::it_adds_a_getter_property_for_the_child_element_list"
+disposition = "covered-by:scn_oxml_generated_members,tests/xml/test_oxml_generated.py::test_generated_accessors_match_upstream_insertions,tests/xml/test_oxml_generated.py::test_attribute_get_set_matches_upstream"
+reason = "T14: the xmlchemy declarations are replaced by the generated table; its getters, adders, inserters and attribute accessors are compared with python-pptx per class, and the allowlisted members served to Python by scn_oxml_generated_members."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_xmlchemy.py::DescribeOneOrMore::it_adds_a_public_add_method_for_the_child_element"
+disposition = "covered-by:scn_oxml_generated_members,tests/xml/test_oxml_generated.py::test_generated_accessors_match_upstream_insertions,tests/xml/test_oxml_generated.py::test_attribute_get_set_matches_upstream"
+reason = "T14: the xmlchemy declarations are replaced by the generated table; its getters, adders, inserters and attribute accessors are compared with python-pptx per class, and the allowlisted members served to Python by scn_oxml_generated_members."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_xmlchemy.py::DescribeOptionalAttribute"
+disposition = "covered-by:scn_oxml_generated_members,tests/xml/test_oxml_generated.py::test_generated_accessors_match_upstream_insertions,tests/xml/test_oxml_generated.py::test_attribute_get_set_matches_upstream"
+reason = "T14: the xmlchemy declarations are replaced by the generated table; its getters, adders, inserters and attribute accessors are compared with python-pptx per class, and the allowlisted members served to Python by scn_oxml_generated_members."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_xmlchemy.py::DescribeRequiredAttribute"
+disposition = "covered-by:scn_oxml_generated_members,tests/xml/test_oxml_generated.py::test_generated_accessors_match_upstream_insertions,tests/xml/test_oxml_generated.py::test_attribute_get_set_matches_upstream"
+reason = "T14: the xmlchemy declarations are replaced by the generated table; its getters, adders, inserters and attribute accessors are compared with python-pptx per class, and the allowlisted members served to Python by scn_oxml_generated_members."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_xmlchemy.py::DescribeZeroOrMore::it_adds_a_getter_property_for_the_child_element_list"
+disposition = "covered-by:scn_oxml_generated_members,tests/xml/test_oxml_generated.py::test_generated_accessors_match_upstream_insertions,tests/xml/test_oxml_generated.py::test_attribute_get_set_matches_upstream"
+reason = "T14: the xmlchemy declarations are replaced by the generated table; its getters, adders, inserters and attribute accessors are compared with python-pptx per class, and the allowlisted members served to Python by scn_oxml_generated_members."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_xmlchemy.py::DescribeZeroOrMore::it_removes_the_property_root_name_used_for_declaration"
+disposition = "covered-by:scn_oxml_generated_members,tests/xml/test_oxml_generated.py::test_generated_accessors_match_upstream_insertions,tests/xml/test_oxml_generated.py::test_attribute_get_set_matches_upstream"
+reason = "T14: the xmlchemy declarations are replaced by the generated table; its getters, adders, inserters and attribute accessors are compared with python-pptx per class, and the allowlisted members served to Python by scn_oxml_generated_members."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_xmlchemy.py::DescribeZeroOrOne::it_adds_a_getter_property_for_the_child_element"
+disposition = "covered-by:scn_oxml_generated_members,tests/xml/test_oxml_generated.py::test_generated_accessors_match_upstream_insertions,tests/xml/test_oxml_generated.py::test_attribute_get_set_matches_upstream"
+reason = "T14: the xmlchemy declarations are replaced by the generated table; its getters, adders, inserters and attribute accessors are compared with python-pptx per class, and the allowlisted members served to Python by scn_oxml_generated_members."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_xmlchemy.py::DescribeZeroOrOne::it_adds_a_get_or_add_method_for_the_child_element"
+disposition = "covered-by:scn_oxml_generated_members,tests/xml/test_oxml_generated.py::test_generated_accessors_match_upstream_insertions,tests/xml/test_oxml_generated.py::test_attribute_get_set_matches_upstream"
+reason = "T14: the xmlchemy declarations are replaced by the generated table; its getters, adders, inserters and attribute accessors are compared with python-pptx per class, and the allowlisted members served to Python by scn_oxml_generated_members."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_xmlchemy.py::DescribeZeroOrOneChoice"
+disposition = "covered-by:scn_oxml_generated_members,tests/xml/test_oxml_generated.py::test_generated_accessors_match_upstream_insertions,tests/xml/test_oxml_generated.py::test_attribute_get_set_matches_upstream"
+reason = "T14: the xmlchemy declarations are replaced by the generated table; its getters, adders, inserters and attribute accessors are compared with python-pptx per class, and the allowlisted members served to Python by scn_oxml_generated_members."
+
+[[override]]
+match = "tests/upstream_unit/src/test_package.py::DescribePackage::it_provides_access_to_its_core_properties_part"
+disposition = "covered-by:scn_package_core_properties"
+reason = "T15: the test module imports pptx.media and pptx.package._ImageParts, which T20 and T24 bring, so it cannot be collected before them; the scenario opens the same deck from the package's own path and compares `Package.core_properties` with python-pptx, including a deck without the part."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_data.py::DescribeCategories::it_knows_its_number_format"
+disposition = "covered-by:scn_chart_data_categories_property"
+reason = "T25b: the scenario reads Categories.number_format for dates, numbers, strings, an empty collection and every explicit value, on both libraries."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_data.py::DescribeCategory::it_provides_access_to_its_sub_categories"
+disposition = "covered-by:scn_categories_hierarchy"
+reason = "T25b: the scenario reads Category.sub_categories, its identity and its mutation, on both libraries."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_presentation.py::DescribeCT_SlideIdList"
+disposition = "covered-by:scn_slide_ids_gaps_and_upper_bound,scn_slide_id_failures"
+reason = "T16: the next id and the added entry are seen through Slides.add_slide on decks whose ids are rewritten to each fixture list (gaps, below 256, at and above 2147483647), with the StopIteration, ValueError and partial-state cases the fixtures do not reach."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_theme.py::DescribeCT_OfficeStyleSheet::it_can_create_a_default_theme_element"
+disposition = "covered-by:scn_theme_new_default"
+reason = "T16: new_default() on both sides, tag, serialized text, children and independence of two calls."
+
+[[override]]
+match = "tests/upstream_unit/src/parts/test_presentation.py::DescribePresentationPart::it_knows_the_next_slide_partname_to_help"
+disposition = "covered-by:scn_presentation_part_add_slide,scn_presentation_part_without_slide_list"
+reason = "T16: _next_slide_partname before and after adds, and on a deck without a slide list."
+
+[[override]]
+match = "tests/upstream_unit/src/parts/test_slide.py::DescribeBaseSlidePart::it_knows_its_name"
+disposition = "covered-by:scn_slide_part_names"
+reason = "T16: part.name for slide, layout and master parts, following a rename through the slide."
+
+[[override]]
+match = "tests/upstream_unit/src/parts/test_slide.py::DescribeSlidePart::it_knows_the_minimal_element_xml_for_a_slide"
+disposition = "covered-by:scn_slide_part_new"
+reason = "T16: the XML of a part made by SlidePart.new, compared as text with upstream."
+
+[[override]]
+match = "tests/upstream_unit/src/test_slide.py::Describe_BaseSlide"
+disposition = "covered-by:scn_slide_names"
+reason = "T16: name read, set (text, empty, None, non-text) and saved for slide, layout and master."
+
+[[override]]
+match = "tests/upstream_unit/src/test_slide.py::DescribeSlides::it_raises_on_slide_index_out_of_range"
+disposition = "covered-by:scn_negative_out_of_range_index"
+reason = "T16: IndexError text and __context__ for positive, negative and huge indexes on all three collections."
+
+[[override]]
+match = "tests/upstream_unit/src/test_slide.py::DescribeSlides::it_raises_on_slide_not_in_collection"
+disposition = "covered-by:scn_index_foreign_slide_raises"
+reason = "T16: index() of a slide of another presentation, a layout, strings and None."
+
+[[override]]
+match = "tests/upstream_unit/src/test_slide.py::DescribeSlides::it_supports_len"
+disposition = "covered-by:scn_slides_access"
+reason = "T16: len(slides) on a deck with three slides."
+
+[[override]]
+match = "tests/upstream_unit/src/test_slide.py::DescribeSlideLayouts::it_supports_len"
+disposition = "covered-by:scn_slide_layouts_collection"
+reason = "T16: len of the layouts before and after a removal."
+
+[[override]]
+match = "tests/upstream_unit/src/test_slide.py::DescribeSlideMasters::it_knows_how_many_masters_it_contains"
+disposition = "covered-by:scn_multiple_masters"
+reason = "T16: len of the masters of a two-master deck."
+
+[[override]]
+match = "tests/upstream_unit/src/test_slide.py::Describe_BaseMaster::it_is_a_BaseSlide_subclass"
+disposition = "covered-by:scn_collection_construction"
+reason = "T16: test_slide.py imports pptx.dml.fill (T18) before any test runs, so it cannot run unchanged yet; scn_collection_construction records the full __mro__ of Slide, SlideLayout, SlideMaster and the collections on both sides."
+
+[[override]]
+match = "tests/upstream_unit/src/test_slide.py::DescribeSlide::it_is_a_BaseSlide_subclass"
+disposition = "covered-by:scn_collection_construction"
+reason = "T16: test_slide.py imports pptx.dml.fill (T18) before any test runs, so it cannot run unchanged yet; scn_collection_construction records the full __mro__ of Slide, SlideLayout, SlideMaster and the collections on both sides."
+
+[[override]]
+match = "tests/upstream_unit/src/test_slide.py::DescribeSlideLayout::it_is_a_BaseSlide_subclass"
+disposition = "covered-by:scn_collection_construction"
+reason = "T16: test_slide.py imports pptx.dml.fill (T18) before any test runs, so it cannot run unchanged yet; scn_collection_construction records the full __mro__ of Slide, SlideLayout, SlideMaster and the collections on both sides."
+
+[[override]]
+match = "tests/upstream_unit/src/test_slide.py::DescribeSlideMaster::it_is_a_BaseMaster_subclass"
+disposition = "covered-by:scn_collection_construction"
+reason = "T16: test_slide.py imports pptx.dml.fill (T18) before any test runs, so it cannot run unchanged yet; scn_collection_construction records the full __mro__ of Slide, SlideLayout, SlideMaster and the collections on both sides."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/shapes/test_autoshape.py::DescribeCT_PresetGeometry2D"
+disposition = "covered-by:scn_preset_geometry_guides"
+reason = "T17: gd_lst and rewrite_guides on every guide-list shape of the fixtures (none, one, several guides; rewritten with and without values), compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/shapes/test_autoshape.py::DescribeCT_Shape::it_knows_how_to_create_a_new_autoshape_sp"
+disposition = "covered-by:scn_new_autoshape_sp"
+reason = "T17: new_autoshape_sp XML and its bad-argument failures against python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/shapes/test_autoshape.py::DescribeCT_Shape::it_knows_how_to_create_a_new_placeholder_sp"
+disposition = "covered-by:scn_new_placeholder_sp"
+reason = "T17: new_placeholder_sp for every placeholder type, orientation and size against python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/shapes/test_autoshape.py::DescribeCT_Shape::it_knows_how_to_create_a_new_textbox_sp"
+disposition = "covered-by:scn_new_textbox_sp"
+reason = "T17: new_textbox_sp XML and its bad-argument failures against python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/shapes/test_autoshape.py::DescribeCT_Shape::it_knows_whether_it_is_an_autoshape"
+disposition = "covered-by:scn_shape_element_predicates"
+reason = "T17: is_autoshape on every sp shape kind (autoshape, textbox, placeholder, custom geometry, no geometry) against python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/shapes/test_autoshape.py::DescribeCT_Shape::it_knows_whether_it_is_an_textbox"
+disposition = "covered-by:scn_shape_element_predicates"
+reason = "T17: is_textbox on every sp shape kind against python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/shapes/test_groupshape.py::DescribeCT_GroupShape::it_can_add_a_grpSp_element"
+disposition = "covered-by:scn_group_shape_adders"
+reason = "T17: add_grpSp on a spTree and on a grpSp, XML of the new group and of the tree, and its argument failure."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/shapes/test_groupshape.py::DescribeCT_GroupShape::it_calculates_its_child_extents_to_help"
+disposition = "covered-by:scn_group_transform_and_extents"
+reason = "T17: _child_extents of empty, single, several and nested children, values and types against python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/test_shared.py::DescribeElementProxy"
+disposition = "covered-by:scn_element_proxies"
+reason = "T17: __eq__, __ne__ and element of ElementProxy against another proxy, a bare element and other types."
+
+[[override]]
+match = "tests/upstream_unit/src/test_shared.py::DescribeParentedElementProxy"
+disposition = "covered-by:scn_element_proxies"
+reason = "T17: parent and part of ParentedElementProxy, including a parent without a part."
+
+[[override]]
+match = "tests/upstream_unit/src/dml/test_color.py::DescribeColorFormat"
+disposition = "covered-by:scn_color_each_choice_from_corpus,scn_brightness_bounds,scn_color_setters_and_transitions,scn_color_format_construction"
+reason = "T18: ColorFormat reads, writes and failures over every colour choice, brightness values and setters, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/dml/test_effect.py"
+disposition = "covered-by:scn_shadow_inherit"
+reason = "T18: ShadowFormat.inherit reads and writes on fixture shapes, truthy and falsy values, and every shape class, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/dml/test_fill.py::Describe_Fill"
+disposition = "covered-by:scn_fill_transitions_all_pairs,scn_gradient_stops_and_angle,scn_pattern_colors,scn_fill_format_construction,scn_getter_creates_xml_trace,scn_read_only_members"
+reason = "T18: every fill type and transition, gradient angle and stops, pattern colours and the XML formatting getters create, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/dml/test_fill.py::Describe_BlipFill"
+disposition = "covered-by:scn_fill_transitions_all_pairs,scn_gradient_stops_and_angle,scn_pattern_colors,scn_fill_format_construction,scn_getter_creates_xml_trace,scn_read_only_members"
+reason = "T18: every fill type and transition, gradient angle and stops, pattern colours and the XML formatting getters create, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/dml/test_fill.py::Describe_GradFill::it_knows_the_gradient_angle"
+disposition = "covered-by:scn_fill_transitions_all_pairs,scn_gradient_stops_and_angle,scn_pattern_colors,scn_fill_format_construction,scn_getter_creates_xml_trace,scn_read_only_members"
+reason = "T18: every fill type and transition, gradient angle and stops, pattern colours and the XML formatting getters create, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/dml/test_fill.py::Describe_GradFill::it_can_change_the_gradient_angle"
+disposition = "covered-by:scn_fill_transitions_all_pairs,scn_gradient_stops_and_angle,scn_pattern_colors,scn_fill_format_construction,scn_getter_creates_xml_trace,scn_read_only_members"
+reason = "T18: every fill type and transition, gradient angle and stops, pattern colours and the XML formatting getters create, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/dml/test_fill.py::Describe_GradFill::it_raises_on_non_linear_gradient"
+disposition = "covered-by:scn_fill_transitions_all_pairs,scn_gradient_stops_and_angle,scn_pattern_colors,scn_fill_format_construction,scn_getter_creates_xml_trace,scn_read_only_members"
+reason = "T18: every fill type and transition, gradient angle and stops, pattern colours and the XML formatting getters create, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/dml/test_fill.py::Describe_GradFill::it_knows_its_fill_type"
+disposition = "covered-by:scn_fill_transitions_all_pairs,scn_gradient_stops_and_angle,scn_pattern_colors,scn_fill_format_construction,scn_getter_creates_xml_trace,scn_read_only_members"
+reason = "T18: every fill type and transition, gradient angle and stops, pattern colours and the XML formatting getters create, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/dml/test_fill.py::Describe_GrpFill"
+disposition = "covered-by:scn_fill_transitions_all_pairs,scn_gradient_stops_and_angle,scn_pattern_colors,scn_fill_format_construction,scn_getter_creates_xml_trace,scn_read_only_members"
+reason = "T18: every fill type and transition, gradient angle and stops, pattern colours and the XML formatting getters create, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/dml/test_fill.py::Describe_NoFill"
+disposition = "covered-by:scn_fill_transitions_all_pairs,scn_gradient_stops_and_angle,scn_pattern_colors,scn_fill_format_construction,scn_getter_creates_xml_trace,scn_read_only_members"
+reason = "T18: every fill type and transition, gradient angle and stops, pattern colours and the XML formatting getters create, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/dml/test_fill.py::Describe_NoneFill"
+disposition = "covered-by:scn_fill_transitions_all_pairs,scn_gradient_stops_and_angle,scn_pattern_colors,scn_fill_format_construction,scn_getter_creates_xml_trace,scn_read_only_members"
+reason = "T18: every fill type and transition, gradient angle and stops, pattern colours and the XML formatting getters create, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/dml/test_fill.py::Describe_PattFill::it_knows_its_fill_type"
+disposition = "covered-by:scn_fill_transitions_all_pairs,scn_gradient_stops_and_angle,scn_pattern_colors,scn_fill_format_construction,scn_getter_creates_xml_trace,scn_read_only_members"
+reason = "T18: every fill type and transition, gradient angle and stops, pattern colours and the XML formatting getters create, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/dml/test_fill.py::Describe_PattFill::it_knows_its_pattern"
+disposition = "covered-by:scn_fill_transitions_all_pairs,scn_gradient_stops_and_angle,scn_pattern_colors,scn_fill_format_construction,scn_getter_creates_xml_trace,scn_read_only_members"
+reason = "T18: every fill type and transition, gradient angle and stops, pattern colours and the XML formatting getters create, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/dml/test_fill.py::Describe_PattFill::it_can_change_its_pattern"
+disposition = "covered-by:scn_fill_transitions_all_pairs,scn_gradient_stops_and_angle,scn_pattern_colors,scn_fill_format_construction,scn_getter_creates_xml_trace,scn_read_only_members"
+reason = "T18: every fill type and transition, gradient angle and stops, pattern colours and the XML formatting getters create, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/dml/test_fill.py::Describe_SolidFill::it_knows_its_fill_type"
+disposition = "covered-by:scn_fill_transitions_all_pairs,scn_gradient_stops_and_angle,scn_pattern_colors,scn_fill_format_construction,scn_getter_creates_xml_trace,scn_read_only_members"
+reason = "T18: every fill type and transition, gradient angle and stops, pattern colours and the XML formatting getters create, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/dml/test_fill.py::Describe_GradientStops"
+disposition = "covered-by:scn_fill_transitions_all_pairs,scn_gradient_stops_and_angle,scn_pattern_colors,scn_fill_format_construction,scn_getter_creates_xml_trace,scn_read_only_members"
+reason = "T18: every fill type and transition, gradient angle and stops, pattern colours and the XML formatting getters create, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/dml/test_fill.py::Describe_GradientStop::it_knows_its_position"
+disposition = "covered-by:scn_fill_transitions_all_pairs,scn_gradient_stops_and_angle,scn_pattern_colors,scn_fill_format_construction,scn_getter_creates_xml_trace,scn_read_only_members"
+reason = "T18: every fill type and transition, gradient angle and stops, pattern colours and the XML formatting getters create, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/dml/test_fill.py::Describe_GradientStop::it_can_change_its_position"
+disposition = "covered-by:scn_fill_transitions_all_pairs,scn_gradient_stops_and_angle,scn_pattern_colors,scn_fill_format_construction,scn_getter_creates_xml_trace,scn_read_only_members"
+reason = "T18: every fill type and transition, gradient angle and stops, pattern colours and the XML formatting getters create, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/dml/test_fill.py::Describe_GradientStop::it_raises_on_position_out_of_range"
+disposition = "covered-by:scn_fill_transitions_all_pairs,scn_gradient_stops_and_angle,scn_pattern_colors,scn_fill_format_construction,scn_getter_creates_xml_trace,scn_read_only_members"
+reason = "T18: every fill type and transition, gradient angle and stops, pattern colours and the XML formatting getters create, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/dml/test_line.py::DescribeLineFormat::it_knows_its_dash_style"
+disposition = "covered-by:scn_line_width_dash_fill,scn_line_format_construction"
+reason = "T18: LineFormat width, dash style, fill and colour over fixture and generated shapes, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/dml/test_line.py::DescribeLineFormat::it_can_change_its_dash_style"
+disposition = "covered-by:scn_line_width_dash_fill,scn_line_format_construction"
+reason = "T18: LineFormat width, dash style, fill and colour over fixture and generated shapes, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_dml.py"
+disposition = "covered-by:scn_oxml_color_luminance,scn_oxml_fill_factories,scn_oxml_blip_crop"
+reason = "T18: the hand-written members of the colour, gradient, pattern, blip-fill and background element classes, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/test_slide.py::DescribeSlide::it_knows_whether_it_follows_the_mstr_bkgd"
+disposition = "covered-by:scn_background_slide_and_master"
+reason = "T18: Slide.follow_master_background and slide, layout and master backgrounds, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_graphfrm.py::DescribeGraphicFrame::it_raises_on_shadow"
+disposition = "covered-by:scn_shadow_inherit"
+reason = "T18: test_graphfrm.py imports pptx.chart.chart before any test runs, so it cannot run unchanged until the chart task; scn_shadow_inherit records GraphicFrame.shadow raising NotImplementedError on both sides."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_connector.py::DescribeConnector::it_knows_its_begin_point_x_location"
+disposition = "covered-by:scn_connector_four_quadrants,scn_connector_set_points,scn_connector_from_corpus,scn_connect_to_shape_sites,scn_connector_line_format,scn_connector_in_group,scn_connector_construction"
+reason = "T19: connector begin and end points in all four quadrants, every setter branch and range edge, connecting to shape sites, line format, and the failures, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_connector.py::DescribeConnector::it_can_change_its_begin_point_x_location"
+disposition = "covered-by:scn_connector_four_quadrants,scn_connector_set_points,scn_connector_from_corpus,scn_connect_to_shape_sites,scn_connector_line_format,scn_connector_in_group,scn_connector_construction"
+reason = "T19: connector begin and end points in all four quadrants, every setter branch and range edge, connecting to shape sites, line format, and the failures, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_connector.py::DescribeConnector::it_knows_its_begin_point_y_location"
+disposition = "covered-by:scn_connector_four_quadrants,scn_connector_set_points,scn_connector_from_corpus,scn_connect_to_shape_sites,scn_connector_line_format,scn_connector_in_group,scn_connector_construction"
+reason = "T19: connector begin and end points in all four quadrants, every setter branch and range edge, connecting to shape sites, line format, and the failures, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_connector.py::DescribeConnector::it_can_change_its_begin_point_y_location"
+disposition = "covered-by:scn_connector_four_quadrants,scn_connector_set_points,scn_connector_from_corpus,scn_connect_to_shape_sites,scn_connector_line_format,scn_connector_in_group,scn_connector_construction"
+reason = "T19: connector begin and end points in all four quadrants, every setter branch and range edge, connecting to shape sites, line format, and the failures, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_connector.py::DescribeConnector::it_knows_its_end_point_x_location"
+disposition = "covered-by:scn_connector_four_quadrants,scn_connector_set_points,scn_connector_from_corpus,scn_connect_to_shape_sites,scn_connector_line_format,scn_connector_in_group,scn_connector_construction"
+reason = "T19: connector begin and end points in all four quadrants, every setter branch and range edge, connecting to shape sites, line format, and the failures, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_connector.py::DescribeConnector::it_can_change_its_end_point_x_location"
+disposition = "covered-by:scn_connector_four_quadrants,scn_connector_set_points,scn_connector_from_corpus,scn_connect_to_shape_sites,scn_connector_line_format,scn_connector_in_group,scn_connector_construction"
+reason = "T19: connector begin and end points in all four quadrants, every setter branch and range edge, connecting to shape sites, line format, and the failures, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_connector.py::DescribeConnector::it_knows_its_end_point_y_location"
+disposition = "covered-by:scn_connector_four_quadrants,scn_connector_set_points,scn_connector_from_corpus,scn_connect_to_shape_sites,scn_connector_line_format,scn_connector_in_group,scn_connector_construction"
+reason = "T19: connector begin and end points in all four quadrants, every setter branch and range edge, connecting to shape sites, line format, and the failures, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_connector.py::DescribeConnector::it_can_change_its_end_point_y_location"
+disposition = "covered-by:scn_connector_four_quadrants,scn_connector_set_points,scn_connector_from_corpus,scn_connect_to_shape_sites,scn_connector_line_format,scn_connector_in_group,scn_connector_construction"
+reason = "T19: connector begin and end points in all four quadrants, every setter branch and range edge, connecting to shape sites, line format, and the failures, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_connector.py::DescribeConnector::it_provides_access_to_its_line_format"
+disposition = "covered-by:scn_connector_four_quadrants,scn_connector_set_points,scn_connector_from_corpus,scn_connect_to_shape_sites,scn_connector_line_format,scn_connector_in_group,scn_connector_construction"
+reason = "T19: connector begin and end points in all four quadrants, every setter branch and range edge, connecting to shape sites, line format, and the failures, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_freeform.py::DescribeFreeformBuilder::it_knows_the_shape_x_offset"
+disposition = "covered-by:scn_freeform_closed_open_scaled_offset,scn_freeform_contours_and_repeat,scn_freeform_number_types,scn_freeform_sequence_protocol,scn_freeform_state_attributes,scn_freeform_vertices_and_arguments,scn_build_freeform_arguments,scn_freeform_drawing_operations"
+reason = "T19: freeform builds over start positions, scales, origins, contours and number types, the sequence protocol and drawing operations, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_freeform.py::DescribeFreeformBuilder::it_knows_the_shape_y_offset"
+disposition = "covered-by:scn_freeform_closed_open_scaled_offset,scn_freeform_contours_and_repeat,scn_freeform_number_types,scn_freeform_sequence_protocol,scn_freeform_state_attributes,scn_freeform_vertices_and_arguments,scn_build_freeform_arguments,scn_freeform_drawing_operations"
+reason = "T19: freeform builds over start positions, scales, origins, contours and number types, the sequence protocol and drawing operations, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_freeform.py::DescribeFreeformBuilder::it_knows_the_local_coordinate_width_to_help"
+disposition = "covered-by:scn_freeform_closed_open_scaled_offset,scn_freeform_contours_and_repeat,scn_freeform_number_types,scn_freeform_sequence_protocol,scn_freeform_state_attributes,scn_freeform_vertices_and_arguments,scn_build_freeform_arguments,scn_freeform_drawing_operations"
+reason = "T19: freeform builds over start positions, scales, origins, contours and number types, the sequence protocol and drawing operations, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_freeform.py::DescribeFreeformBuilder::it_knows_the_local_coordinate_height_to_help"
+disposition = "covered-by:scn_freeform_closed_open_scaled_offset,scn_freeform_contours_and_repeat,scn_freeform_number_types,scn_freeform_sequence_protocol,scn_freeform_state_attributes,scn_freeform_vertices_and_arguments,scn_build_freeform_arguments,scn_freeform_drawing_operations"
+reason = "T19: freeform builds over start positions, scales, origins, contours and number types, the sequence protocol and drawing operations, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_freeform.py::Describe_Close::it_can_add_close_a_contour"
+disposition = "covered-by:scn_freeform_closed_open_scaled_offset,scn_freeform_contours_and_repeat,scn_freeform_number_types,scn_freeform_sequence_protocol,scn_freeform_state_attributes,scn_freeform_vertices_and_arguments,scn_build_freeform_arguments,scn_freeform_drawing_operations"
+reason = "T19: freeform builds over start positions, scales, origins, contours and number types, the sequence protocol and drawing operations, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_autoshape.py::DescribeShape::and_it_creates_a_txBody_if_needed"
+disposition = "covered-by:scn_shape_text_frame_access,scn_text_escaping"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeTextFrame::it_can_add_a_paragraph_to_itself"
+disposition = "covered-by:scn_text_frame_structure,scn_shape_text_frame_access"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeTextFrame::it_knows_its_autosize_setting"
+disposition = "covered-by:scn_text_frame_properties"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeTextFrame::it_can_change_its_autosize_setting"
+disposition = "covered-by:scn_text_frame_properties"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeTextFrame::it_can_clear_itself_of_content"
+disposition = "covered-by:scn_text_frame_structure,scn_shape_text_frame_access"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeTextFrame::it_knows_its_margin_settings"
+disposition = "covered-by:scn_text_frame_properties"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeTextFrame::it_can_change_its_margin_settings"
+disposition = "covered-by:scn_text_frame_properties"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeTextFrame::it_knows_its_vertical_alignment"
+disposition = "covered-by:scn_text_frame_properties"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeTextFrame::it_can_change_its_vertical_alignment"
+disposition = "covered-by:scn_text_frame_properties"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeTextFrame::it_knows_its_word_wrap_setting"
+disposition = "covered-by:scn_text_frame_properties"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeTextFrame::it_can_change_its_word_wrap_setting"
+disposition = "covered-by:scn_text_frame_properties"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeTextFrame::it_provides_access_to_its_paragraphs"
+disposition = "covered-by:scn_text_frame_structure,scn_shape_text_frame_access"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeTextFrame::it_raises_on_attempt_to_set_margin_to_non_int"
+disposition = "covered-by:scn_text_frame_properties"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeTextFrame::it_can_replace_the_text_it_contains"
+disposition = "covered-by:scn_text_escaping,scn_text_getters_on_fixtures,scn_text_frame_structure"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeFont::it_knows_its_bold_setting"
+disposition = "covered-by:scn_font_props_tristate,scn_inherited_formatting_reads"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeFont::it_can_change_its_bold_setting"
+disposition = "covered-by:scn_font_props_tristate,scn_inherited_formatting_reads"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeFont::it_knows_its_italic_setting"
+disposition = "covered-by:scn_font_props_tristate,scn_inherited_formatting_reads"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeFont::it_can_change_its_italic_setting"
+disposition = "covered-by:scn_font_props_tristate,scn_inherited_formatting_reads"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeFont::it_knows_its_language_id"
+disposition = "covered-by:scn_font_props_tristate,scn_inherited_formatting_reads"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeFont::it_can_change_its_language_id_setting"
+disposition = "covered-by:scn_font_props_tristate,scn_inherited_formatting_reads"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeFont::it_knows_its_underline_setting"
+disposition = "covered-by:scn_font_props_tristate,scn_inherited_formatting_reads"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeFont::it_can_change_its_underline_setting"
+disposition = "covered-by:scn_font_props_tristate,scn_inherited_formatting_reads"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeFont::it_knows_its_size"
+disposition = "covered-by:scn_font_props_tristate,scn_inherited_formatting_reads"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeFont::it_can_change_its_size"
+disposition = "covered-by:scn_font_props_tristate,scn_inherited_formatting_reads"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeFont::it_knows_its_latin_typeface"
+disposition = "covered-by:scn_font_props_tristate,scn_inherited_formatting_reads"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeFont::it_can_change_its_latin_typeface"
+disposition = "covered-by:scn_font_props_tristate,scn_inherited_formatting_reads"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeFont::it_provides_access_to_its_color"
+disposition = "covered-by:scn_font_color_and_fill"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeFont::it_provides_access_to_its_fill"
+disposition = "covered-by:scn_font_color_and_fill"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::Describe_Paragraph::it_can_add_a_line_break"
+disposition = "covered-by:scn_text_escaping,scn_text_frame_structure"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::Describe_Paragraph::it_can_add_a_run"
+disposition = "covered-by:scn_text_escaping,scn_text_frame_structure"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::Describe_Paragraph::it_knows_its_horizontal_alignment"
+disposition = "covered-by:scn_paragraph_props_all_values"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::Describe_Paragraph::it_can_change_its_horizontal_alignment"
+disposition = "covered-by:scn_paragraph_props_all_values"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::Describe_Paragraph::it_can_clear_itself_of_content"
+disposition = "covered-by:scn_text_escaping,scn_text_frame_structure"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::Describe_Paragraph::it_knows_its_indentation_level"
+disposition = "covered-by:scn_paragraph_props_all_values"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::Describe_Paragraph::it_can_change_its_indentation_level"
+disposition = "covered-by:scn_paragraph_props_all_values"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::Describe_Paragraph::it_knows_its_line_spacing"
+disposition = "covered-by:scn_line_spacing_lines_vs_length"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::Describe_Paragraph::it_can_change_its_line_spacing"
+disposition = "covered-by:scn_line_spacing_lines_vs_length"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::Describe_Paragraph::it_provides_access_to_its_runs"
+disposition = "covered-by:scn_text_escaping,scn_text_frame_structure"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::Describe_Paragraph::it_knows_its_space_after"
+disposition = "covered-by:scn_paragraph_props_all_values"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::Describe_Paragraph::it_can_change_its_space_after"
+disposition = "covered-by:scn_paragraph_props_all_values"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::Describe_Paragraph::it_knows_its_space_before"
+disposition = "covered-by:scn_paragraph_props_all_values"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::Describe_Paragraph::it_can_change_its_space_before"
+disposition = "covered-by:scn_paragraph_props_all_values"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::Describe_Paragraph::it_knows_what_text_it_contains"
+disposition = "covered-by:scn_text_escaping,scn_text_frame_structure"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::Describe_Paragraph::it_can_change_its_text"
+disposition = "covered-by:scn_text_escaping,scn_text_frame_structure"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::Describe_Run::it_can_get_the_text_of_the_run"
+disposition = "covered-by:scn_text_escaping,scn_font_props_tristate,scn_run_hyperlink_create_change_clear_shared_rel"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::Describe_Run::it_can_change_its_text"
+disposition = "covered-by:scn_text_escaping,scn_font_props_tristate,scn_run_hyperlink_create_change_clear_shared_rel"
+reason = "T21: the text objects compared with python-pptx over fixture and generated text frames, the upstream test builds them from mocks."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/shapes/test_graphfrm.py"
+disposition = "covered-by:scn_graphic_frame_factories,scn_graphic_data_members"
+reason = "T23: the three frame factories, compared with python-pptx over argument variants, and the frame members they feed."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_table.py::DescribeCT_Table"
+disposition = "covered-by:scn_oxml_new_tbl,scn_oxml_table_rows_columns_and_cells"
+reason = "T23: new_tbl over its argument grid and tc/iter_tcs over indexes and mutation."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_table.py::DescribeTcRange"
+disposition = "covered-by:scn_oxml_tc_range_through_merge_and_split,scn_merge_every_cell_mixed_rectangle,scn_split_restores"
+reason = "T23: TcRange is internal; merge and split run every corner pair over plain, commented, ragged and pre-merged tables."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_graphfrm.py"
+disposition = "covered-by:scn_graphic_frame_kinds,scn_chart_on_table_frame_raises"
+reason = "T23: has_chart, has_table and shape_type over chart, table, OLE and unknown graphic data."
+
+[[override]]
+match = "tests/upstream_unit/src/test_table.py::DescribeTableBooleanProperties"
+disposition = "covered-by:scn_table_build_style_flags,scn_oxml_table_flags"
+reason = "T23: every flag read, set and rejected on a built table and on parsed tblPr variants."
+
+[[override]]
+match = "tests/upstream_unit/src/test_table.py::Describe_Cell"
+disposition = "covered-by:scn_cell_margins_anchor_fill,scn_merge_every_cell_mixed_rectangle,scn_split_restores,scn_table_cells_and_iteration"
+reason = "T23: cell equality, roles, spans, margins, anchor, fill and text against python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/test_table.py::Describe_CellCollection"
+disposition = "covered-by:scn_resize_rows_cols_propagates_frame,scn_table_cells_and_iteration"
+reason = "T23: length, indexed access and its range error."
+
+[[override]]
+match = "tests/upstream_unit/src/test_table.py::Describe_Column"
+disposition = "covered-by:scn_resize_rows_cols_propagates_frame"
+reason = "T23: column width read and write with frame propagation."
+
+[[override]]
+match = "tests/upstream_unit/src/test_table.py::Describe_ColumnCollection"
+disposition = "covered-by:scn_resize_rows_cols_propagates_frame"
+reason = "T23: column length, iteration, indexed access and its range error."
+
+[[override]]
+match = "tests/upstream_unit/src/test_table.py::Describe_Row"
+disposition = "covered-by:scn_resize_rows_cols_propagates_frame"
+reason = "T23: row height read and write with frame propagation."
+
+[[override]]
+match = "tests/upstream_unit/src/test_table.py::Describe_RowCollection"
+disposition = "covered-by:scn_resize_rows_cols_propagates_frame"
+reason = "T23: row length, iteration, indexed access and its range error."
+
+[[override]]
+match = "tests/upstream_unit/src/test_action.py::DescribeActionSetting::it_knows_its_action_type"
+disposition = "covered-by:scn_click_action_each_kind_pptm,scn_hover_actions"
+reason = "T29: ActionSetting.action over each of the sixteen click-action kinds of act-props.pptm is compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/test_action.py::DescribeHyperlink::it_knows_when_theres_no_url"
+disposition = "covered-by:scn_hyperlink_address_assignment,scn_click_action_each_kind_pptm"
+reason = "T29: Hyperlink.address with and without an action element is compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_slide.py::DescribeCT_NotesMaster::it_can_create_a_default_notesMaster_element"
+disposition = "covered-by:scn_notes_element_factories"
+reason = "T29: the default notes master element is compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_slide.py::DescribeCT_NotesSlide::it_can_create_a_new_notes_element"
+disposition = "covered-by:scn_notes_element_factories"
+reason = "T29: the new notes element is compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::DescribeNotesSlideShapes::it_knows_notes_slide_placeholder_basenames"
+disposition = "covered-by:scn_notes_slide_members"
+reason = "T29: NotesSlideShapes.ph_basename over every placeholder type is compared with python-pptx; the test module imports rusty_pptx.media, which the picture task brings."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/shapes/test_picture.py::DescribeCT_Picture::it_can_create_a_new_pic_element"
+disposition = "covered-by:scn_ct_picture_templates_and_factories"
+reason = "T20c: the factories are compared with python-pptx over escaped, malformed and wrong-arity arguments, with the template strings themselves."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/shapes/test_picture.py::DescribeCT_Picture::it_can_create_a_new_video_pic_element"
+disposition = "covered-by:scn_ct_picture_templates_and_factories"
+reason = "T20c: the factories are compared with python-pptx over escaped, malformed and wrong-arity arguments, with the template strings themselves."
+
+[[override]]
+match = "tests/upstream_unit/src/parts/test_image.py::DescribeImagePart::it_knows_its_pixel_dimensions_to_help"
+disposition = "covered-by:scn_image_part_construct_and_properties,scn_image_part_native_size_and_scale"
+reason = "T20c (T20b scenarios): the pixel size comes from the same image part scenarios."
+
+[[override]]
+match = "tests/upstream_unit/src/parts/test_image.py::DescribeImage::it_knows_its_PIL_properties_to_help"
+disposition = "covered-by:scn_image_properties_each_format"
+reason = "T20c (T20b scenarios): the PIL properties are compared with python-pptx for every format."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_base.py::Describe_PlaceholderFormat::it_knows_its_idx"
+disposition = "covered-by:scn_placeholder_format"
+reason = "T20c: idx and type are read from every placeholder of the decks and compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_base.py::Describe_PlaceholderFormat::it_knows_its_type"
+disposition = "covered-by:scn_placeholder_format"
+reason = "T20c: idx and type are read from every placeholder of the decks and compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_picture.py::Describe_BasePicture::it_knows_its_cropping"
+disposition = "covered-by:scn_picture_cropping_properties"
+reason = "T20c: every crop side is read and written with valid and invalid values and compared with python-pptx, then saved and reopened."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_picture.py::Describe_BasePicture::it_can_change_its_cropping"
+disposition = "covered-by:scn_picture_cropping_properties"
+reason = "T20c: every crop side is read and written with valid and invalid values and compared with python-pptx, then saved and reopened."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_picture.py::Describe_BasePicture::it_provides_access_to_its_outline"
+disposition = "covered-by:scn_picture_image_shape_type_and_outline"
+reason = "T20c: line, ln and get_or_add_ln are compared with python-pptx on the picture decks."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_picture.py::DescribePicture::it_knows_its_masking_shape"
+disposition = "covered-by:scn_picture_masking_shape"
+reason = "T20c: the masking shape is read, set to members and to invalid values, and removed, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_picture.py::DescribePicture::it_can_change_its_masking_shape"
+disposition = "covered-by:scn_picture_masking_shape"
+reason = "T20c: the masking shape is read, set to members and to invalid values, and removed, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_placeholder.py::Describe_BaseSlidePlaceholder::it_provides_override_dimensions_when_present"
+disposition = "covered-by:scn_inherited_geometry,scn_placeholder_class_structure"
+reason = "T20c: the inherited and overridden dimensions of every placeholder kind are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_placeholder.py::Describe_BaseSlidePlaceholder::it_can_override_inherited_dimensions"
+disposition = "covered-by:scn_inherited_geometry,scn_placeholder_class_structure"
+reason = "T20c: the inherited and overridden dimensions of every placeholder kind are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_placeholder.py::DescribeBasePlaceholder::it_knows_its_idx_value"
+disposition = "covered-by:scn_base_placeholder_properties"
+reason = "T20c: idx, orient, ph_type and sz are read from the master and layout placeholders and compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_placeholder.py::DescribeBasePlaceholder::it_knows_its_orient_value"
+disposition = "covered-by:scn_base_placeholder_properties"
+reason = "T20c: idx, orient, ph_type and sz are read from the master and layout placeholders and compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_placeholder.py::DescribeBasePlaceholder::it_raises_on_ph_orient_when_not_a_placeholder"
+disposition = "covered-by:scn_base_placeholder_properties"
+reason = "T20c: idx, orient, ph_type and sz are read from the master and layout placeholders and compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_placeholder.py::DescribeBasePlaceholder::it_knows_its_sz_value"
+disposition = "covered-by:scn_base_placeholder_properties"
+reason = "T20c: idx, orient, ph_type and sz are read from the master and layout placeholders and compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_placeholder.py::DescribeBasePlaceholder::it_knows_its_placeholder_type"
+disposition = "covered-by:scn_base_placeholder_properties"
+reason = "T20c: idx, orient, ph_type and sz are read from the master and layout placeholders and compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::DescribeSlidePlaceholders::it_knows_how_many_placeholders_it_contains"
+disposition = "covered-by:scn_placeholder_idx_lookup_keyerror"
+reason = "T20c: lookup, iteration order and length of the slide placeholders are compared with python-pptx, with the KeyError text."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_placeholder.py::Describe_BaseSlidePlaceholder::it_knows_its_shape_type"
+disposition = "covered-by:scn_placeholder_populated_kinds,scn_placeholder_class_structure"
+reason = "T20c: the module imports the notes classes (NotesSlidePart, NotesMaster, NotesSlidePlaceholders), which are not ported yet, so it cannot be imported on rusty_pptx; the shape type is compared with python-pptx for every placeholder kind."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_placeholder.py::DescribeLayoutPlaceholder::it_uses_InheritsDimensions_mixin"
+disposition = "covered-by:scn_placeholder_class_structure"
+reason = "T20c: the module imports the notes classes, which are not ported yet; the mixin appears in the bases and the MRO of every placeholder class, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_xmlwriter.py::Describe_AreaChartXmlWriter"
+disposition = "covered-by:scn_xml_bytes_golden,scn_chart_source_read_trace,scn_every_chart_type_disposition"
+reason = "T26b: the text each writer produces for the same data shapes is compared byte for byte with python-pptx on every type of that writer, and the reads it makes are traced."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_xmlwriter.py::Describe_BarChartXmlWriter"
+disposition = "covered-by:scn_xml_bytes_golden,scn_chart_source_read_trace,scn_every_chart_type_disposition"
+reason = "T26b: the text each writer produces for the same data shapes is compared byte for byte with python-pptx on every type of that writer, and the reads it makes are traced."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_xmlwriter.py::Describe_BubbleChartXmlWriter"
+disposition = "covered-by:scn_xml_bytes_golden,scn_chart_source_read_trace,scn_every_chart_type_disposition"
+reason = "T26b: the text each writer produces for the same data shapes is compared byte for byte with python-pptx on every type of that writer, and the reads it makes are traced."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_xmlwriter.py::Describe_DoughnutChartXmlWriter"
+disposition = "covered-by:scn_xml_bytes_golden,scn_chart_source_read_trace,scn_every_chart_type_disposition"
+reason = "T26b: the text each writer produces for the same data shapes is compared byte for byte with python-pptx on every type of that writer, and the reads it makes are traced."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_xmlwriter.py::Describe_LineChartXmlWriter"
+disposition = "covered-by:scn_xml_bytes_golden,scn_chart_source_read_trace,scn_every_chart_type_disposition"
+reason = "T26b: the text each writer produces for the same data shapes is compared byte for byte with python-pptx on every type of that writer, and the reads it makes are traced."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_xmlwriter.py::Describe_PieChartXmlWriter"
+disposition = "covered-by:scn_xml_bytes_golden,scn_chart_source_read_trace,scn_every_chart_type_disposition"
+reason = "T26b: the text each writer produces for the same data shapes is compared byte for byte with python-pptx on every type of that writer, and the reads it makes are traced."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_xmlwriter.py::Describe_RadarChartXmlWriter"
+disposition = "covered-by:scn_xml_bytes_golden,scn_chart_source_read_trace,scn_every_chart_type_disposition"
+reason = "T26b: the text each writer produces for the same data shapes is compared byte for byte with python-pptx on every type of that writer, and the reads it makes are traced."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_xmlwriter.py::Describe_XyChartXmlWriter"
+disposition = "covered-by:scn_xml_bytes_golden,scn_chart_source_read_trace,scn_every_chart_type_disposition"
+reason = "T26b: the text each writer produces for the same data shapes is compared byte for byte with python-pptx on every type of that writer, and the reads it makes are traced."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_xmlwriter.py::Describe_BubbleSeriesXmlWriter"
+disposition = "covered-by:scn_xml_bytes_golden,scn_chart_source_read_trace"
+reason = "T26b: the series fragments are inside every XY and bubble chart the golden scenario writes; a series writer is private, its text is what xml_bytes shows."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_xmlwriter.py::Describe_XySeriesXmlWriter"
+disposition = "covered-by:scn_xml_bytes_golden,scn_chart_source_read_trace"
+reason = "T26b: the series fragments are inside every XY and bubble chart the golden scenario writes; a series writer is private, its text is what xml_bytes shows."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_xmlwriter.py::Describe_CategorySeriesXmlWriter::it_knows_its_val_XML"
+disposition = "covered-by:scn_xml_bytes_golden,scn_chart_source_read_trace,scn_value_text_through_cpython"
+reason = "T26b: the mock-driven test asserts the c:val text; the scenarios compare it with python-pptx over real data and every value type."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_xmlwriter.py::DescribeChartXmlWriter"
+disposition = "covered-by:scn_every_chart_type_disposition,scn_writer_objects"
+reason = "T26b: the dispatch the mock-driven tests assert (29 types to 8 classes, the rest raising) is read from the oracle for all 73 members, plus the seed matrix."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_data.py::Describe_BaseChartData::it_can_generate_chart_part_XML_for_its_data"
+disposition = "covered-by:scn_xml_bytes_golden,scn_value_text_through_cpython"
+reason = "T26b: xml_bytes is compared with python-pptx for 29 chart types over 14 data shapes and each kind of value."
+
+[[override]]
+match = "tests/upstream_unit/src/parts/test_chart.py::DescribeChartPart::it_can_construct_from_chart_type_and_data"
+disposition = "covered-by:scn_attached_chart_graph_after_reopen,scn_add_chart_failure_leaves_no_part,scn_chart_workbook_get_set_update"
+reason = "T26b: ChartPart.new is run for real; partnames, relationships, the workbook and the failure states are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/parts/test_chart.py::DescribeChartPart::it_provides_access_to_the_chart_object"
+disposition = "covered-by:scn_chart_part_read_model"
+reason = "T26a: the lazy chart is compared on every chart deck, with identity."
+
+[[override]]
+match = "tests/upstream_unit/src/parts/test_chart.py::DescribeChartPart::it_provides_access_to_the_chart_workbook"
+disposition = "covered-by:scn_chart_part_read_model,scn_chart_workbook_get_set_update"
+reason = "T26a/T26b: the lazy workbook is compared with identity, and its xlsx_part, update and set paths against python-pptx and a stand-in."
+
+[[override]]
+match = "tests/upstream_unit/src/parts/test_slide.py::DescribeSlidePart::it_can_add_a_chart_part"
+disposition = "covered-by:scn_attached_chart_graph_after_reopen,scn_add_chart_failure_leaves_no_part"
+reason = "T26b: add_chart_part is the path of every add_chart call the scenarios make."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_placeholder.py::DescribeChartPlaceholder::it_can_insert_a_chart_into_itself"
+disposition = "covered-by:scn_chart_placeholder_insert_chart"
+reason = "T26b: insert_chart is run on the chart placeholders of a real deck and the frame, geometry and XML are compared."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::Describe_BaseGroupShapes::it_can_add_a_chart"
+disposition = "covered-by:scn_add_chart_returns_graphicframe,scn_attached_chart_graph_after_reopen"
+reason = "T26b: add_chart on a slide and in a group, with its return value, ids and names."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::Describe_BaseGroupShapes::it_adds_a_chart_graphicFrame_to_help"
+disposition = "covered-by:scn_add_chart_returns_graphicframe"
+reason = "T26b: _add_chart_graphicFrame is what add_chart calls; its element is recorded in every case."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_marker.py::DescribeMarker::it_knows_its_size"
+disposition = "covered-by:scn_marker_props"
+reason = "T27c: scn_marker_props compares every value of the setters, the leftover c:size or c:symbol after a rejected value, the getters over well-formed and malformed XML, on a c:ser and a c:dPt, with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_marker.py::DescribeMarker::it_can_change_its_size"
+disposition = "covered-by:scn_marker_props"
+reason = "T27c: scn_marker_props compares every value of the setters, the leftover c:size or c:symbol after a rejected value, the getters over well-formed and malformed XML, on a c:ser and a c:dPt, with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_marker.py::DescribeMarker::it_knows_its_style"
+disposition = "covered-by:scn_marker_props"
+reason = "T27c: scn_marker_props compares every value of the setters, the leftover c:size or c:symbol after a rejected value, the getters over well-formed and malformed XML, on a c:ser and a c:dPt, with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_marker.py::DescribeMarker::it_can_change_its_style"
+disposition = "covered-by:scn_marker_props"
+reason = "T27c: scn_marker_props compares every value of the setters, the leftover c:size or c:symbol after a rejected value, the getters over well-formed and malformed XML, on a c:ser and a c:dPt, with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_marker.py::DescribeMarker::it_provides_access_to_its_format"
+disposition = "private-interaction"
+reason = "T27c: the test asserts the mock calls get_or_add_marker and ChartFormat(marker); scn_marker_props records the XML before and after Marker.format on a bare series, a crowded series and a c:dPt (labels 'format before', 'format after', 'format facts', 'crowded ser format') and that the cached value wraps the c:marker element."
+
+[[override]]
+match = "tests/upstream_unit/src/dml/test_chtfmt.py"
+disposition = "private-interaction"
+reason = "T27c: the tests assert mock calls on get_or_add_spPr, FillFormat.from_fill_parent and LineFormat; scn_chart_format_creates_spPr records, for sixteen parent elements, the children after fill and after line, the cached identity, the type names and the failures on None, object() and a parent without c:spPr (labels '<parent> after fill', '<parent> after line', '<parent> fill', '<parent> line')."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_point.py::DescribeBubblePoints"
+disposition = "covered-by:scn_points_access"
+reason = "T27a: the point sequences' lengths over every source and the indexed access, with the comparisons, the bounds and a subclass overriding __len__, are compared with python-pptx on hand-made series and on real charts."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_point.py::DescribeCategoryPoints"
+disposition = "covered-by:scn_points_access"
+reason = "T27a: the point sequences' lengths over every source and the indexed access, with the comparisons, the bounds and a subclass overriding __len__, are compared with python-pptx on hand-made series and on real charts."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_point.py::DescribePoint"
+disposition = "private-interaction"
+reason = "T27a: the tests assert mock calls on DataLabel(ser, idx), ChartFormat(dPt) and Marker(dPt); scn_point_format_marker_label_create_xml records the dPt XML after each of Point.format, Point.marker and Point.data_label (insertion order, an existing dPt, spelled-differently idx, rejected indexes) and the saved file reopened."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_point.py::DescribeXyPoints"
+disposition = "covered-by:scn_points_access"
+reason = "T27a: the point sequences' lengths over every source and the indexed access, with the comparisons, the bounds and a subclass overriding __len__, are compared with python-pptx on hand-made series and on real charts."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_point.py::Describe_BasePoints::it_raises_on_indexed_access_out_of_range"
+disposition = "covered-by:scn_points_access"
+reason = "T27a: the point sequences' lengths over every source and the indexed access, with the comparisons, the bounds and a subclass overriding __len__, are compared with python-pptx on hand-made series and on real charts."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_point.py::Describe_BasePoints::it_supports_indexed_access"
+disposition = "private-interaction"
+reason = "T27a: the test asserts a mock of __len__ and Point(ser, idx); scn_points_access records the Point returned for each index, including a subclass overriding __len__."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_series.py::DescribeBarSeries::it_can_change_whether_it_inverts_if_negative"
+disposition = "covered-by:scn_series_props"
+reason = "T27a: the defaults, every written value, the rejected values and what a rejected write leaves behind are compared with python-pptx, on a real chart and on hand-made series, with the saved file reopened."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_series.py::DescribeBarSeries::it_knows_whether_it_should_invert_if_negative"
+disposition = "covered-by:scn_series_props"
+reason = "T27a: the defaults, every written value, the rejected values and what a rejected write leaves behind are compared with python-pptx, on a real chart and on hand-made series, with the saved file reopened."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_series.py::DescribeLineSeries::it_can_change_whether_it_uses_curve_smoothing"
+disposition = "covered-by:scn_series_props"
+reason = "T27a: the defaults, every written value, the rejected values and what a rejected write leaves behind are compared with python-pptx, on a real chart and on hand-made series, with the saved file reopened."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_series.py::DescribeLineSeries::it_knows_whether_it_should_use_curve_smoothing"
+disposition = "covered-by:scn_series_props"
+reason = "T27a: the defaults, every written value, the rejected values and what a rejected write leaves behind are compared with python-pptx, on a real chart and on hand-made series, with the saved file reopened."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_series.py::DescribeSeriesCollection::it_supports_indexed_access"
+disposition = "private-interaction"
+reason = "T27a: the tests mock _SeriesFactory and the sers tuple; scn_series_collection_indexing indexes the real tuple with every kind of key and iterates, reverses and searches the collection."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_series.py::DescribeSeriesCollection::it_supports_len"
+disposition = "covered-by:scn_series_collection_indexing,scn_series_subtype_errors"
+reason = "T27a: the length of a collection over a plot area and over an xChart, and its changes after an element is removed, are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_series.py::Describe_BaseCategorySeries::it_knows_its_values"
+disposition = "covered-by:scn_sparse_indices_missing_cache,scn_number_text_through_cpython,scn_series_props"
+reason = "T27a: the values of category and XY series over sparse, duplicated, out-of-order and missing points, empty and malformed number text and a count of 100000, are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_series.py::Describe_BaseCategorySeries::it_provides_access_to_its_data_labels"
+disposition = "private-interaction"
+reason = "T27a: the tests mock DataLabels and get_or_add_dLbls; scn_series_props records the c:dLbls XML the first read of data_labels creates, for each series kind."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_series.py::Describe_BaseCategorySeries::it_provides_access_to_its_points"
+disposition = "private-interaction"
+reason = "T27a: the tests mock the points classes; scn_series_props records the class each series kind returns, its identity and its length."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_series.py::Describe_BaseSeries::it_knows_its_name"
+disposition = "covered-by:scn_series_props,scn_number_text_through_cpython"
+reason = "T27a: the name and the index of series over every c:tx shape, a huge idx, a missing idx and the interpreter's digit limit are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_series.py::Describe_BaseSeries::it_knows_its_position_in_the_series_sequence"
+disposition = "covered-by:scn_series_props,scn_number_text_through_cpython"
+reason = "T27a: the name and the index of series over every c:tx shape, a huge idx, a missing idx and the interpreter's digit limit are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_series.py::Describe_BaseSeries::it_provides_access_to_its_format"
+disposition = "private-interaction"
+reason = "T27a: the test mocks ChartFormat and asserts ChartFormat(ser); scn_series_props reads format on every series kind and records its identity and the XML it creates (none)."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_series.py::Describe_BubbleSeries"
+disposition = "private-interaction"
+reason = "T27a: the tests mock the points classes; scn_series_props records the class each series kind returns, its identity and its length."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_series.py::Describe_MarkerMixin"
+disposition = "private-interaction"
+reason = "T27a: the test mocks Marker and asserts Marker(ser); scn_series_props reads marker on line, XY and radar series, records its identity and the XML it creates (none), and assigns and deletes it."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_series.py::Describe_SeriesFactory"
+disposition = "private-interaction"
+reason = "T27a: the tests mock the series classes and assert the call SeriesCls(ser); scn_series_subtype_errors builds the class for every xChart tag, the NotImplementedError for the others and the detached and None cases."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_series.py::Describe_XySeries::it_knows_its_values"
+disposition = "covered-by:scn_sparse_indices_missing_cache,scn_number_text_through_cpython,scn_series_props"
+reason = "T27a: the values of category and XY series over sparse, duplicated, out-of-order and missing points, empty and malformed number text and a count of 100000, are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_series.py::Describe_XySeries::it_provides_access_to_its_points"
+disposition = "private-interaction"
+reason = "T27a: the tests mock the points classes; scn_series_props records the class each series kind returns, its identity and its length."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::Describe_OleObjectElementCreator"
+disposition = "covered-by:scn_embed_docx_pptx_xlsx_custom_progid_icon,scn_ole_failure_states"
+reason = "T24: the creator is private and not bound; its icon, size, progId, name and part rules run through add_ole_object for every PROG_ID member, a str, an int and a missing progId, default and custom icons and sizes, and every failing input, compared with python-pptx including the parts and rels left behind."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::Describe_BaseGroupShapes::it_can_add_an_ole_object"
+disposition = "covered-by:scn_embed_docx_pptx_xlsx_custom_progid_icon"
+reason = "T24: add_ole_object on a slide and on a group (extents recalculated) is compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::Describe_MoviePicElementCreator"
+disposition = "covered-by:scn_add_movie_default_custom_poster,scn_add_movie_failure_states,scn_add_movie_stream_trace,scn_video_dedupe_mime"
+reason = "T24: the creator is private and not bound; the shape name, the video and media rIds, the poster frame from a path, a stream and the default bytes, and the stream calls run through add_movie, compared with python-pptx including the state a failure leaves."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::DescribeSlideShapes::it_can_add_a_movie"
+disposition = "covered-by:scn_add_movie_default_custom_poster,scn_video_dedupe_mime"
+reason = "T24: add_movie is compared with python-pptx over streams, paths, posters and mime types."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_shapetree.py::DescribeSlideShapes::it_adds_a_video_timing_to_help"
+disposition = "covered-by:scn_add_movie_default_custom_poster,scn_add_movie_to_a_slide_with_timing"
+reason = "T24: the timing XML is compared with python-pptx for a first movie, later ones, and a slide that already has p:timing."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_picture.py::DescribeMovie::it_provides_access_to_its_media_format"
+disposition = "covered-by:scn_movie_props"
+reason = "T24: media_format, poster_frame (an image, and None without a blip) and the two enum members are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/shapes/test_picture.py::DescribeMovie::it_provides_access_to_its_poster_frame_image"
+disposition = "covered-by:scn_movie_props"
+reason = "T24: media_format, poster_frame (an image, and None without a blip) and the two enum members are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/test_media.py::DescribeVideo::it_can_construct_from_a_path"
+disposition = "covered-by:scn_video_value_object,scn_video_from_path_or_stream"
+reason = "T24: Video built from a path, a stream and a blob, its file name and extension rules over every mime type and file name, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/test_media.py::DescribeVideo::it_can_construct_from_a_stream"
+disposition = "covered-by:scn_video_value_object,scn_video_from_path_or_stream"
+reason = "T24: Video built from a path, a stream and a blob, its file name and extension rules over every mime type and file name, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/test_media.py::DescribeVideo::it_can_construct_from_a_blob"
+disposition = "covered-by:scn_video_value_object,scn_video_from_path_or_stream"
+reason = "T24: Video built from a path, a stream and a blob, its file name and extension rules over every mime type and file name, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/test_media.py::DescribeVideo::it_knows_a_filename_for_the_video"
+disposition = "covered-by:scn_video_value_object,scn_video_from_path_or_stream"
+reason = "T24: Video built from a path, a stream and a blob, its file name and extension rules over every mime type and file name, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/parts/test_media.py::DescribeMediaPart::it_can_construct_from_a_media_object"
+disposition = "covered-by:scn_media_part_new_and_sha1"
+reason = "T24: MediaPart.new is compared with python-pptx, including the partname and content type it gives."
+
+[[override]]
+match = "tests/upstream_unit/src/parts/test_slide.py::DescribeSlidePart::it_can_add_an_embedded_ole_object_part"
+disposition = "covered-by:scn_embedded_ole_part_reltypes,scn_embed_docx_pptx_xlsx_custom_progid_icon"
+reason = "T24: the relationship type for each PROG_ID member, a str and an int, and the calls made on the object file, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/parts/test_slide.py::DescribeSlidePart::it_can_get_or_add_a_video_part"
+disposition = "covered-by:scn_video_media_part_rids"
+reason = "T24: the media and video rIds, reused for the same bytes and across slides, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/test_package.py::DescribePackage::it_can_get_or_add_a_media_part"
+disposition = "covered-by:scn_get_or_add_media_part_dedupe"
+reason = "T24: get_or_add_media_part finds by bytes whatever the mime type, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/test_package.py::DescribePackage::it_knows_the_next_available_media_partname"
+disposition = "covered-by:scn_media_partnames"
+reason = "T24: next_media_partname over gaps, extensions, an index-less partname and parts outside /ppt/media, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/test_package.py::DescribePackage::it_provides_access_to_its_MediaParts_object"
+disposition = "covered-by:scn_get_or_add_media_part_dedupe"
+reason = "T24: Package._media_parts is cached and iterates the media parts, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/test_package.py::Describe_MediaParts"
+disposition = "covered-by:scn_get_or_add_media_part_dedupe"
+reason = "T24: iteration order and de-duplication, lookup by hash and get_or_add, including a related part without sha1, compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_fonts.py::Describe_HeadTable::it_reads_its_macStyle_field_to_help"
+disposition = "covered-by:scn_font_file_keys"
+reason = "T22g: the family and the bold and italic bits read from whole and damaged font files, compared with python-pptx; the upstream test reads a private field of a mocked table."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_layout.py::Describe_BinarySearchTree"
+disposition = "covered-by:scn_fit_text_search_order"
+reason = "T22g: every width and height compared, in the order python-pptx probes them, compared with python-pptx; the upstream tests build the private tree."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_layout.py::Describe_LineSource"
+disposition = "covered-by:scn_fit_text_search_order"
+reason = "T22g: the candidate lines and their order, compared with python-pptx; the upstream tests use the private line source."
+
+[[override]]
+match = "tests/upstream_unit/src/text/test_text.py::DescribeTextFrame::it_calculates_its_effective_size_to_help_fit_text"
+disposition = "covered-by:scn_fit_text_applies,scn_fit_text_reads_through_python"
+reason = "T22g: the extents with margins set and the members they are read through, compared with python-pptx; the upstream test reads the private property over a mocked parent."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_category.py::DescribeCategories::it_knows_its_length"
+disposition = "covered-by:scn_category_edge_labels,scn_read_every_chart_in_corpus"
+reason = "T27b: the lengths over absent, zero, negative, textual and sparse point counts and over every chart of the corpus are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_category.py::DescribeCategories::it_knows_its_depth"
+disposition = "covered-by:scn_category_edge_labels,scn_deep_category_levels"
+reason = "T27b: the depth with no series, no c:cat, flat, empty and hierarchical caches and thousands of levels is compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_category.py::DescribeCategories::it_provides_a_flattened_representation"
+disposition = "covered-by:scn_category_edge_labels,scn_category_overrides,scn_deep_category_levels"
+reason = "T27b: the label tuples over sparse, unordered, empty and malformed levels, through subclasses and through thousands of levels are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_category.py::DescribeCategory::it_extends_str"
+disposition = "covered-by:scn_chart_category_point,scn_chart_category_placeholder"
+reason = "T27b: Category over a point and without one is compared with python-pptx, its string value included."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_category.py::DescribeCategoryLevel::it_knows_its_length"
+disposition = "covered-by:scn_plots_and_categories_indexing,scn_category_edge_labels"
+reason = "T27b: each level's length over real and hand-made levels is compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_category.py::DescribeCategories::it_can_iterate_over_the_categories_it_contains"
+disposition = "private-interaction"
+reason = "T27b: the test indexes or iterates a mock element; scn_plots_and_categories_indexing indexes real categories and levels with every kind of key and iterates, reverses and searches them."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_category.py::DescribeCategories::it_provides_access_to_its_levels"
+disposition = "private-interaction"
+reason = "T27b: the test asserts calls of a mocked CategoryLevel; scn_plots_and_categories_indexing and scn_category_overrides compare the levels of real charts and the class looked up in the module at call time."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_category.py::DescribeCategories::it_supports_indexed_access"
+disposition = "private-interaction"
+reason = "T27b: the test indexes or iterates a mock element; scn_plots_and_categories_indexing indexes real categories and levels with every kind of key and iterates, reverses and searches them."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_category.py::DescribeCategoryLevel::it_supports_indexed_access"
+disposition = "private-interaction"
+reason = "T27b: the test indexes or iterates a mock element; scn_plots_and_categories_indexing indexes real categories and levels with every kind of key and iterates, reverses and searches them."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_chart.py::DescribeChart::it_knows_its_style"
+disposition = "covered-by:scn_chart_font_and_style"
+reason = "T27b: the style over absent, valid and malformed c:style elements is compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_chart.py::DescribeChart::it_can_change_its_style"
+disposition = "covered-by:scn_chart_font_and_style,scn_chart_self_reads"
+reason = "T27b: every accepted and rejected style, what is left after a rejection and the saved file are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_chart.py::Describe_Plots::it_supports_len"
+disposition = "covered-by:scn_plots_indexing"
+reason = "T27b: the length of the plots over real and hand-made plot areas is compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_chart.py::DescribeChart::it_knows_its_chart_type"
+disposition = "private-interaction"
+reason = "T27b: the test mocks PlotTypeInspector; scn_chart_type_through_self replaces it and the plots and compares the calls and the failures with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_chart.py::DescribeChart::it_provides_access_to_its_font"
+disposition = "private-interaction"
+reason = "T27b: the test asserts mock calls down to Font(defRPr); scn_chart_font_and_style compares the c:txPr XML the first read creates, the cached identity and the failure without a paragraph."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_chart.py::DescribeChart::it_provides_access_to_its_plots"
+disposition = "private-interaction"
+reason = "T27b: the test mocks _Plots; scn_chart_font_and_style and scn_chart_type_through_self compare the object built, its identity, the missing-element errors and the class looked up at call time."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_chart.py::DescribeChart::it_provides_access_to_its_series"
+disposition = "private-interaction"
+reason = "T27b: the test mocks SeriesCollection; scn_chart_font_and_style and scn_chart_type_through_self compare the object built, its identity, the missing-element errors and the class looked up at call time."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_chart.py::Describe_Plots::it_supports_indexed_access"
+disposition = "private-interaction"
+reason = "T27b: the test mocks PlotFactory; scn_plots_indexing indexes and slices real plot areas with every kind of key."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_plot.py::Describe_BasePlot::it_knows_whether_it_has_data_labels"
+disposition = "covered-by:scn_absent_optional_elements"
+reason = "T27b: scn_absent_optional_elements reads the value over every spelling of the child and assigns every accepted and rejected value, on a fresh and on a reused element, comparing the XML after each statement."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_plot.py::Describe_BasePlot::it_can_change_whether_it_has_data_labels"
+disposition = "covered-by:scn_absent_optional_elements,scn_plot_self_reads"
+reason = "T27b: scn_absent_optional_elements reads the value over every spelling of the child and assigns every accepted and rejected value, on a fresh and on a reused element, comparing the XML after each statement."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_plot.py::Describe_BasePlot::it_knows_whether_it_varies_color_by_category"
+disposition = "covered-by:scn_absent_optional_elements"
+reason = "T27b: scn_absent_optional_elements reads the value over every spelling of the child and assigns every accepted and rejected value, on a fresh and on a reused element, comparing the XML after each statement."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_plot.py::Describe_BasePlot::it_can_change_whether_it_varies_color_by_category"
+disposition = "covered-by:scn_absent_optional_elements,scn_plot_self_reads"
+reason = "T27b: scn_absent_optional_elements reads the value over every spelling of the child and assigns every accepted and rejected value, on a fresh and on a reused element, comparing the XML after each statement."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_plot.py::DescribeBarPlot::it_knows_its_gap_width"
+disposition = "covered-by:scn_absent_optional_elements"
+reason = "T27b: scn_absent_optional_elements reads the value over every spelling of the child and assigns every accepted and rejected value, on a fresh and on a reused element, comparing the XML after each statement."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_plot.py::DescribeBarPlot::it_can_change_its_gap_width"
+disposition = "covered-by:scn_absent_optional_elements,scn_plot_self_reads"
+reason = "T27b: scn_absent_optional_elements reads the value over every spelling of the child and assigns every accepted and rejected value, on a fresh and on a reused element, comparing the XML after each statement."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_plot.py::DescribeBarPlot::it_knows_how_much_it_overlaps_the_adjacent_bar"
+disposition = "covered-by:scn_absent_optional_elements"
+reason = "T27b: scn_absent_optional_elements reads the value over every spelling of the child and assigns every accepted and rejected value, on a fresh and on a reused element, comparing the XML after each statement."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_plot.py::DescribeBarPlot::it_can_change_how_much_it_overlaps_the_adjacent_bar"
+disposition = "covered-by:scn_absent_optional_elements,scn_plot_self_reads"
+reason = "T27b: scn_absent_optional_elements reads the value over every spelling of the child and assigns every accepted and rejected value, on a fresh and on a reused element, comparing the XML after each statement."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_plot.py::DescribeBubblePlot::it_knows_its_bubble_scale"
+disposition = "covered-by:scn_absent_optional_elements"
+reason = "T27b: scn_absent_optional_elements reads the value over every spelling of the child and assigns every accepted and rejected value, on a fresh and on a reused element, comparing the XML after each statement."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_plot.py::DescribeBubblePlot::it_can_change_its_bubble_scale"
+disposition = "covered-by:scn_absent_optional_elements,scn_plot_self_reads"
+reason = "T27b: scn_absent_optional_elements reads the value over every spelling of the child and assigns every accepted and rejected value, on a fresh and on a reused element, comparing the XML after each statement."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_plot.py::DescribePlotTypeInspector::it_can_determine_the_chart_type_of_a_plot"
+disposition = "covered-by:scn_chart_type_matrix,scn_chart_type_of_added_charts"
+reason = "T27b: every branch of the nine decision tables over hand-made xCharts, and every chart type add_chart writes, is compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_plot.py::DescribePlotFactory::it_contructs_a_plot_object_from_a_plot_element"
+disposition = "private-interaction"
+reason = "T27b: the test mocks the plot classes; scn_unknown_plot_kind builds every kind from a real element, the unsupported tags and a replaced class included."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_plot.py::Describe_BasePlot::it_knows_which_chart_it_belongs_to"
+disposition = "private-interaction"
+reason = "T27b: scn_plot_foreign_elements and scn_plots_indexing compare the chart a plot holds."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_plot.py::Describe_BasePlot::it_provides_access_to_its_categories"
+disposition = "private-interaction"
+reason = "T27b: the test mocks Categories; scn_plot_properties_saved and scn_plot_foreign_elements compare the object built, its identity and the class looked up at call time."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_plot.py::Describe_BasePlot::it_provides_access_to_its_series"
+disposition = "private-interaction"
+reason = "T27b: the test mocks SeriesCollection; scn_plot_properties_saved and scn_plot_foreign_elements compare the object built, its identity and the class looked up at call time."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_plot.py::Describe_BasePlot::it_provides_access_to_the_data_labels"
+disposition = "private-interaction"
+reason = "T27b: the test mocks DataLabels; scn_absent_optional_elements and scn_plot_foreign_elements compare the object built, a new one per read, and the failure without c:dLbls."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_datalabel.py::DescribeDataLabel"
+disposition = "covered-by:scn_label_upstream_inputs"
+reason = "T28b: scn_label_upstream_inputs runs every input of the class's fixtures (a series with no labels, an empty c:dLbls, labels with and without the index, c:strRef, c:rich, c:dLblPos and c:txPr) through every DataLabel member on python-pptx and rusty_pptx and records the XML; scn_data_label_per_point adds the index and value cases."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_datalabel.py::DescribeDataLabels"
+disposition = "covered-by:scn_labels_upstream_inputs"
+reason = "T28b: scn_labels_upstream_inputs reads and sets each show switch over every child state of the fixtures and runs the numFmt, sourceLinked and c:txPr inputs; scn_legend_labels adds positions, rejected values and stand-in elements."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_legend.py"
+disposition = "covered-by:scn_legend_upstream_inputs"
+reason = "T28b: scn_legend_upstream_inputs runs every input of the DescribeLegend fixtures through every Legend member on both libraries and records the XML; scn_legend_props adds rejected values and stand-in elements."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_datalabel.py::DescribeDataLabel::it_provides_access_to_its_text_frame"
+disposition = "covered-by:scn_label_upstream_inputs,scn_data_label_per_point"
+reason = "T28b: the test asserts TextFrame(rich, self); scn_data_label_per_point records text_frame's type, that it is new on each read, that its _parent is the label and the XML it creates, and that an overridden _get_or_add_rich answers the element the TextFrame wraps (labels 'text_frame', 'overridden element')."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_datalabel.py::DescribeDataLabel::it_gets_or_adds_rich_element_to_help"
+disposition = "covered-by:scn_label_upstream_inputs,scn_data_label_per_point"
+reason = "T28b: _get_or_add_rich is recorded by scn_data_label_per_point on a series without labels, again on the same label, over a c:strRef label and handed an overridden _get_or_add_dLbl, with the series XML after each (labels '_get_or_add_rich', 'strRef replaced', 'handed _get_or_add_rich')."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_datalabel.py::DescribeDataLabels::it_provides_access_to_its_font"
+disposition = "covered-by:scn_labels_upstream_inputs,scn_legend_labels"
+reason = "T28b: the test asserts Font(defRPr); scn_legend_labels records the font's type, that it is cached, the c:txPr it creates and the XML after a change through it, and a stand-in element shows defRPr read (labels 'font', 'bold', 'spy read font log')."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_chart.py::DescribeChart::it_knows_whether_it_has_a_title"
+disposition = "covered-by:scn_titles,scn_titles_foreign_elements"
+reason = "T28c: has_title is read and assigned over real charts and hand-made elements, with the c:chart XML after each assignment."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_chart.py::DescribeChart::it_can_change_whether_it_has_a_title"
+disposition = "covered-by:scn_titles,scn_titles_foreign_elements"
+reason = "T28c: has_title is read and assigned over real charts and hand-made elements, with the c:chart XML after each assignment."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_chart.py::DescribeChart::it_knows_whether_it_has_a_legend"
+disposition = "covered-by:scn_titles,scn_titles_foreign_elements"
+reason = "T28c: has_legend is read and assigned over real charts and hand-made elements, with the c:chart XML after each assignment."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_chart.py::DescribeChart::it_can_change_whether_it_has_a_legend"
+disposition = "covered-by:scn_titles,scn_titles_foreign_elements"
+reason = "T28c: has_legend is read and assigned over real charts and hand-made elements, with the c:chart XML after each assignment."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_chart.py::DescribeChart::it_raises_when_no_category_axis"
+disposition = "covered-by:scn_titles,scn_titles_foreign_elements"
+reason = "T28c: the missing-axis ValueError is compared with python-pptx on a pie chart and on hand-made plot areas."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_chart.py::DescribeChart::it_raises_when_no_value_axis"
+disposition = "covered-by:scn_titles,scn_titles_foreign_elements"
+reason = "T28c: the missing-axis ValueError is compared with python-pptx on a pie chart and on hand-made plot areas."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_chart.py::DescribeChartTitle::it_knows_whether_it_has_a_text_frame"
+disposition = "covered-by:scn_titles,scn_titles_foreign_elements"
+reason = "T28c: has_text_frame is read and assigned over every shape of c:title, with the XML after each assignment."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_chart.py::DescribeChartTitle::it_can_change_whether_it_has_a_text_frame"
+disposition = "covered-by:scn_titles,scn_titles_foreign_elements"
+reason = "T28c: has_text_frame is read and assigned over every shape of c:title, with the XML after each assignment."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_chart.py::DescribeChart::it_provides_access_to_the_chart_title"
+disposition = "private-interaction"
+reason = "T28c: the test asserts mock calls; scn_titles and scn_titles_callee_looked_up_in_order compare the object built, the c:title the read creates and the class looked up at call time."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_chart.py::DescribeChart::it_provides_access_to_the_category_axis"
+disposition = "private-interaction"
+reason = "T28c: the test asserts mock calls; scn_titles and scn_titles_callee_looked_up_in_order compare the axis class chosen for category, date and XY charts, the element given to it and the lookup order."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_chart.py::DescribeChart::it_provides_access_to_the_value_axis"
+disposition = "private-interaction"
+reason = "T28c: the test asserts mock calls; scn_titles and scn_titles_callee_looked_up_in_order compare the c:valAx chosen with one and two of them and the lookup order."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_chart.py::DescribeChart::it_provides_access_to_its_legend"
+disposition = "private-interaction"
+reason = "T28c: the test asserts mock calls; scn_titles and scn_titles_callee_looked_up_in_order compare the Legend built, None without c:legend and the class looked up at call time."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_chart.py::DescribeChart::it_can_replace_the_chart_data"
+disposition = "private-interaction"
+reason = "T28c: the test asserts mock calls; scn_replace_data_read_order, scn_rewriter_module_names and scn_rewriter_callee_looked_up_in_order replace the factory, the rewriter and the workbook and compare the calls, their order and what is saved."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_chart.py::DescribeChartTitle::it_provides_access_to_its_format"
+disposition = "private-interaction"
+reason = "T28c: the test asserts mock calls; scn_titles and scn_titles_callee_looked_up_in_order compare the cached ChartFormat over the c:title and the class looked up at call time."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_chart.py::DescribeChartTitle::it_provides_access_to_its_text_frame"
+disposition = "private-interaction"
+reason = "T28c: the test asserts mock calls; scn_titles and scn_titles_replaced_element_methods compare the TextFrame, the c:rich the read creates and the element methods called."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_xmlwriter.py::DescribeSeriesXmlRewriterFactory"
+disposition = "private-interaction"
+reason = "T28c: the test mocks the rewriter classes; scn_rewriter_factory compares the class for every XL_CHART_TYPE member and other keys, and scn_rewriter_module_names replaces the classes and the enum and compares the reads."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_xmlwriter.py::Describe_BaseSeriesXmlRewriter"
+disposition = "private-interaction"
+reason = "T28c: the tests mock the private methods or assert XML on a hand-made plot area; scn_rewriter_factory runs add, trim and adjust over real plot areas with every kind of count, scn_rewriter_foreign_elements logs their statements and scn_rewriter_callee_looked_up_in_order overrides them."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_xmlwriter.py::Describe_BubbleSeriesXmlRewriter"
+disposition = "private-interaction"
+reason = "T28c: the test compares the XML of one rewritten c:ser; scn_replace_data_add_remove_reorder_series and scn_rewriter_factory compare it with python-pptx, and scn_rewriter_foreign_elements the statements made on the series."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_xmlwriter.py::Describe_CategorySeriesXmlRewriter"
+disposition = "private-interaction"
+reason = "T28c: the test compares the XML of one rewritten c:ser; scn_replace_data_add_remove_reorder_series and scn_rewriter_factory compare it with python-pptx, and scn_rewriter_foreign_elements the statements made on the series."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_xmlwriter.py::Describe_XySeriesXmlRewriter"
+disposition = "private-interaction"
+reason = "T28c: the test compares the XML of one rewritten c:ser; scn_replace_data_add_remove_reorder_series and scn_rewriter_factory compare it with python-pptx, and scn_rewriter_foreign_elements the statements made on the series."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::Describe_BaseAxis::it_knows_whether_it_has_major_gridlines"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_props_secondary_absent"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_props_secondary_absent adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::Describe_BaseAxis::it_can_change_whether_it_has_major_gridlines"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_props_secondary_absent"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_props_secondary_absent adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::Describe_BaseAxis::it_knows_whether_it_has_minor_gridlines"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_props_secondary_absent"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_props_secondary_absent adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::Describe_BaseAxis::it_can_change_whether_it_has_minor_gridlines"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_props_secondary_absent"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_props_secondary_absent adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::Describe_BaseAxis::it_knows_whether_it_has_a_title"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_props_secondary_absent"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_props_secondary_absent adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::Describe_BaseAxis::it_can_change_whether_it_has_a_title"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_props_secondary_absent"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_props_secondary_absent adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::Describe_BaseAxis::it_knows_its_major_tick_setting"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_props_secondary_absent"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_props_secondary_absent adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::Describe_BaseAxis::it_can_change_its_major_tick_mark"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_props_secondary_absent"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_props_secondary_absent adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::Describe_BaseAxis::it_knows_its_maximum_scale"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_props_secondary_absent"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_props_secondary_absent adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::Describe_BaseAxis::it_can_change_its_maximum_scale"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_props_secondary_absent"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_props_secondary_absent adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::Describe_BaseAxis::it_knows_its_minimum_scale"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_props_secondary_absent"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_props_secondary_absent adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::Describe_BaseAxis::it_can_change_its_minimum_scale"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_props_secondary_absent"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_props_secondary_absent adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::Describe_BaseAxis::it_knows_its_minor_tick_setting"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_props_secondary_absent"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_props_secondary_absent adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::Describe_BaseAxis::it_can_change_its_minor_tick_mark"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_props_secondary_absent"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_props_secondary_absent adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::Describe_BaseAxis::it_knows_whether_it_renders_in_reverse_order"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_props_secondary_absent"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_props_secondary_absent adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::Describe_BaseAxis::it_can_change_whether_it_renders_in_reverse_order"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_props_secondary_absent"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_props_secondary_absent adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::Describe_BaseAxis::it_knows_its_tick_label_position"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_props_secondary_absent"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_props_secondary_absent adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::Describe_BaseAxis::it_can_change_its_tick_label_position"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_props_secondary_absent"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_props_secondary_absent adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::Describe_BaseAxis::it_knows_whether_it_is_visible"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_visible_bool_semantics"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_visible_bool_semantics adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::Describe_BaseAxis::it_can_change_whether_it_is_visible"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_visible_bool_semantics"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_visible_bool_semantics adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::Describe_BaseAxis::it_provides_access_to_its_title"
+disposition = "covered-by:scn_axis_title_ticklabels_gridlines,scn_axis_reads_self_as_upstream"
+reason = "T28a: the test asserts that AxisTitle is called over the axis element (for the title, the c:title) and its result returned; scn_axis_title_ticklabels_gridlines records the type axis_title answers, the element it wraps, its caching and the XML, and scn_axis_reads_self_as_upstream replaces the module name AxisTitle while self is read, so the lookup order is compared."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::Describe_BaseAxis::it_provides_access_to_its_format"
+disposition = "covered-by:scn_axis_title_ticklabels_gridlines,scn_axis_reads_self_as_upstream"
+reason = "T28a: the test asserts that ChartFormat is called over the axis element (for the title, the c:title) and its result returned; scn_axis_title_ticklabels_gridlines records the type format answers, the element it wraps, its caching and the XML, and scn_axis_reads_self_as_upstream replaces the module name ChartFormat while self is read, so the lookup order is compared."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::Describe_BaseAxis::it_provides_access_to_its_major_gridlines"
+disposition = "covered-by:scn_axis_title_ticklabels_gridlines,scn_axis_reads_self_as_upstream"
+reason = "T28a: the test asserts that MajorGridlines is called over the axis element (for the title, the c:title) and its result returned; scn_axis_title_ticklabels_gridlines records the type major_gridlines answers, the element it wraps, its caching and the XML, and scn_axis_reads_self_as_upstream replaces the module name MajorGridlines while self is read, so the lookup order is compared."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::Describe_BaseAxis::it_provides_access_to_the_tick_labels"
+disposition = "covered-by:scn_axis_title_ticklabels_gridlines,scn_axis_reads_self_as_upstream"
+reason = "T28a: the test asserts that TickLabels is called over the axis element (for the title, the c:title) and its result returned; scn_axis_title_ticklabels_gridlines records the type tick_labels answers, the element it wraps, its caching and the XML, and scn_axis_reads_self_as_upstream replaces the module name TickLabels while self is read, so the lookup order is compared."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::DescribeAxisTitle::it_knows_whether_it_has_a_text_frame"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_title_ticklabels_gridlines"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_title_ticklabels_gridlines adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::DescribeAxisTitle::it_can_change_whether_it_has_a_text_frame"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_title_ticklabels_gridlines"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_title_ticklabels_gridlines adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::DescribeAxisTitle::it_provides_access_to_its_format"
+disposition = "covered-by:scn_axis_title_ticklabels_gridlines,scn_axis_reads_self_as_upstream"
+reason = "T28a: the test asserts ChartFormat(title); scn_axis_title_ticklabels_gridlines records the format type, the XML before and after a fill through it and its caching, and scn_axis_reads_self_as_upstream replaces the module name ChartFormat."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::DescribeAxisTitle::it_provides_access_to_its_text_frame"
+disposition = "covered-by:scn_axis_title_ticklabels_gridlines,scn_axis_reads_self_as_upstream"
+reason = "T28a: the test asserts TextFrame(c:rich, self); scn_axis_title_ticklabels_gridlines records that text_frame is new on each read, that its _parent is the title and the XML it creates, and scn_axis_reads_self_as_upstream replaces the module name TextFrame."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::DescribeMajorGridlines::it_provides_access_to_its_format"
+disposition = "covered-by:scn_axis_title_ticklabels_gridlines,scn_axis_reads_self_as_upstream"
+reason = "T28a: the test asserts that c:majorGridlines is added and ChartFormat is called over it; scn_axis_title_ticklabels_gridlines records the wrapped element tag, the XML in schema order on all three axes and the cached format after removal, and scn_axis_reads_self_as_upstream replaces the module name ChartFormat."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::DescribeTickLabels::it_provides_access_to_its_font"
+disposition = "covered-by:scn_axis_title_ticklabels_gridlines,scn_axis_reads_self_as_upstream"
+reason = "T28a: the test asserts Font(defRPr); scn_axis_title_ticklabels_gridlines records the font type, its caching, the c:txPr it creates and a change through it, and scn_axis_reads_self_as_upstream replaces the module name Font."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::DescribeTickLabels::it_adds_a_txPr_to_help_font"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_title_ticklabels_gridlines"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_title_ticklabels_gridlines adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::DescribeTickLabels::it_knows_its_number_format"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_title_ticklabels_gridlines"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_title_ticklabels_gridlines adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::DescribeTickLabels::it_can_change_its_number_format"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_title_ticklabels_gridlines"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_title_ticklabels_gridlines adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::DescribeTickLabels::it_knows_whether_its_number_format_is_linked"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_title_ticklabels_gridlines"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_title_ticklabels_gridlines adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::DescribeTickLabels::it_can_change_whether_its_number_format_is_linked"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_title_ticklabels_gridlines"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_title_ticklabels_gridlines adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::DescribeTickLabels::it_knows_its_offset"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_title_ticklabels_gridlines"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_title_ticklabels_gridlines adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::DescribeTickLabels::it_can_change_its_offset"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_title_ticklabels_gridlines"
+reason = "T28a: scn_axis_upstream_inputs runs every input of the fixture on all three axis elements, on python-pptx and rusty_pptx, and records what is read or the XML written; scn_axis_title_ticklabels_gridlines adds absent, malformed and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::DescribeValueAxis::it_knows_the_other_axis_crossing_type"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_crossing"
+reason = "T28a: scn_axis_upstream_inputs runs every plot area and value axis of the fixture on python-pptx and rusty_pptx and records what is read or the XML written; scn_axis_crossing adds the lookup of the crossing axis and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::DescribeValueAxis::it_can_change_the_other_axis_crossing_type"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_crossing"
+reason = "T28a: scn_axis_upstream_inputs runs every plot area and value axis of the fixture on python-pptx and rusty_pptx and records what is read or the XML written; scn_axis_crossing adds the lookup of the crossing axis and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::DescribeValueAxis::it_knows_the_other_axis_crossing_value"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_crossing"
+reason = "T28a: scn_axis_upstream_inputs runs every plot area and value axis of the fixture on python-pptx and rusty_pptx and records what is read or the XML written; scn_axis_crossing adds the lookup of the crossing axis and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::DescribeValueAxis::it_can_change_the_other_axis_crossing_value"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_crossing"
+reason = "T28a: scn_axis_upstream_inputs runs every plot area and value axis of the fixture on python-pptx and rusty_pptx and records what is read or the XML written; scn_axis_crossing adds the lookup of the crossing axis and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::DescribeValueAxis::it_knows_its_major_unit"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_crossing"
+reason = "T28a: scn_axis_upstream_inputs runs every plot area and value axis of the fixture on python-pptx and rusty_pptx and records what is read or the XML written; scn_axis_crossing adds the lookup of the crossing axis and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::DescribeValueAxis::it_can_change_its_major_unit"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_crossing"
+reason = "T28a: scn_axis_upstream_inputs runs every plot area and value axis of the fixture on python-pptx and rusty_pptx and records what is read or the XML written; scn_axis_crossing adds the lookup of the crossing axis and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::DescribeValueAxis::it_knows_its_minor_unit"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_crossing"
+reason = "T28a: scn_axis_upstream_inputs runs every plot area and value axis of the fixture on python-pptx and rusty_pptx and records what is read or the XML written; scn_axis_crossing adds the lookup of the crossing axis and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_axis.py::DescribeValueAxis::it_can_change_its_minor_unit"
+disposition = "covered-by:scn_axis_upstream_inputs,scn_axis_crossing"
+reason = "T28a: scn_axis_upstream_inputs runs every plot area and value axis of the fixture on python-pptx and rusty_pptx and records what is read or the XML written; scn_axis_crossing adds the lookup of the crossing axis and rejected inputs."
+
+[[override]]
+match = "tests/upstream_unit/src/parts/test_chart.py::DescribeChartWorkbook::but_it_returns_None_when_the_chart_has_no_xlsx_part"
+disposition = "covered-by:scn_chart_workbook_get_set_update"
+reason = "T28c, finishing T28: the scenario reads xlsx_part on a chart part without c:externalData (label 'bare before') and compares it and the relationships with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test___init__.py::DescribeOxmlParser"
+disposition = "covered-by:scn_namespace_prefixed_tag_and_blank_text"
+reason = "T09: Blank text removed by the parser and every NamespacePrefixedTag member are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_ns.py::DescribeNamespacePrefixedTag"
+disposition = "covered-by:scn_namespace_prefixed_tag_and_blank_text"
+reason = "T09: Blank text removed by the parser and every NamespacePrefixedTag member are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test___init__.py::DescribeParseXml::it_prefers_to_parse_bytes"
+disposition = "covered-by:scn_oxml_helpers"
+reason = "T09: parse_xml over bytes and text with and without an encoding declaration, namespaces and nsuri are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test___init__.py::DescribeParseXml::but_accepts_unicode_providing_there_is_no_encoding_declaration"
+disposition = "covered-by:scn_oxml_helpers"
+reason = "T09: parse_xml over bytes and text with and without an encoding declaration, namespaces and nsuri are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_ns.py::DescribeNamespaces"
+disposition = "covered-by:scn_oxml_helpers"
+reason = "T09: parse_xml over bytes and text with and without an encoding declaration, namespaces and nsuri are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/oxml/test_ns.py::DescribeNsuri"
+disposition = "covered-by:scn_oxml_helpers"
+reason = "T09: parse_xml over bytes and text with and without an encoding declaration, namespaces and nsuri are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/opc/test_oxml.py::DescribeCT_Default"
+disposition = "covered-by:tests/xml/test_oxml_generated.py::test_attribute_get_set_matches_upstream"
+reason = "T12: The attribute reads of the three elements are generated accessors, compared with python-pptx per class."
+
+[[override]]
+match = "tests/upstream_unit/src/opc/test_oxml.py::DescribeCT_Override"
+disposition = "covered-by:tests/xml/test_oxml_generated.py::test_attribute_get_set_matches_upstream"
+reason = "T12: The attribute reads of the three elements are generated accessors, compared with python-pptx per class."
+
+[[override]]
+match = "tests/upstream_unit/src/opc/test_oxml.py::DescribeCT_Relationship::it_provides_read_access_to_xml_values"
+disposition = "covered-by:tests/xml/test_oxml_generated.py::test_attribute_get_set_matches_upstream"
+reason = "T12: The attribute reads of the three elements are generated accessors, compared with python-pptx per class."
+
+[[override]]
+match = "tests/upstream_unit/src/opc/test_oxml.py::DescribeCT_Relationship::it_constructs_an_internal_relationship_when_no_target_mode_is_provided"
+disposition = "covered-by:scn_relationship_value_objects,scn_opc_serialized,opc::tests::oxml_hand_members_match_the_fast_writers"
+reason = "T12: The relationships XML python-pptx and rusty_pptx write, internal and external, is compared byte for byte, and the writer is pinned to the element members."
+
+[[override]]
+match = "tests/upstream_unit/src/opc/test_oxml.py::DescribeCT_Relationship::and_it_constructs_an_internal_relationship_when_target_mode_INTERNAL_is_specified"
+disposition = "covered-by:scn_relationship_value_objects,scn_opc_serialized,opc::tests::oxml_hand_members_match_the_fast_writers"
+reason = "T12: The relationships XML python-pptx and rusty_pptx write, internal and external, is compared byte for byte, and the writer is pinned to the element members."
+
+[[override]]
+match = "tests/upstream_unit/src/opc/test_oxml.py::DescribeCT_Relationship::and_it_constructs_an_external_relationship_when_target_mode_EXTERNAL_is_specified"
+disposition = "covered-by:scn_relationship_value_objects,scn_opc_serialized,opc::tests::oxml_hand_members_match_the_fast_writers"
+reason = "T12: The relationships XML python-pptx and rusty_pptx write, internal and external, is compared byte for byte, and the writer is pinned to the element members."
+
+[[override]]
+match = "tests/upstream_unit/src/opc/test_oxml.py::DescribeCT_Relationships"
+disposition = "covered-by:scn_relationship_value_objects,scn_opc_serialized,opc::tests::oxml_hand_members_match_the_fast_writers"
+reason = "T12: The relationships XML python-pptx and rusty_pptx write, internal and external, is compared byte for byte, and the writer is pinned to the element members."
+
+[[override]]
+match = "tests/upstream_unit/src/opc/test_oxml.py::DescribeCT_Types::it_provides_access_to_default_child_elements"
+disposition = "covered-by:tests/xml/test_oxml_generated.py::test_generated_accessors_match_upstream_insertions"
+reason = "T12: default_lst and override_lst are generated accessors, compared with python-pptx on empty and populated elements."
+
+[[override]]
+match = "tests/upstream_unit/src/opc/test_oxml.py::DescribeCT_Types::it_provides_access_to_override_child_elements"
+disposition = "covered-by:tests/xml/test_oxml_generated.py::test_generated_accessors_match_upstream_insertions"
+reason = "T12: default_lst and override_lst are generated accessors, compared with python-pptx on empty and populated elements."
+
+[[override]]
+match = "tests/upstream_unit/src/opc/test_oxml.py::DescribeCT_Types::it_should_have_empty_list_on_no_matching_elements"
+disposition = "covered-by:tests/xml/test_oxml_generated.py::test_generated_accessors_match_upstream_insertions"
+reason = "T12: default_lst and override_lst are generated accessors, compared with python-pptx on empty and populated elements."
+
+[[override]]
+match = "tests/upstream_unit/src/opc/test_oxml.py::DescribeCT_Types::it_can_construct_a_new_types_element"
+disposition = "covered-by:scn_opc_serialized,opc::tests::oxml_hand_members_match_the_fast_writers"
+reason = "T12: The content types XML is compared with python-pptx, and the writer is pinned to the element members."
+
+[[override]]
+match = "tests/upstream_unit/src/opc/test_oxml.py::DescribeCT_Types::it_can_build_types_element_incrementally"
+disposition = "covered-by:scn_opc_serialized,opc::tests::oxml_hand_members_match_the_fast_writers"
+reason = "T12: The content types XML is compared with python-pptx, and the writer is pinned to the element members."
+
+[[override]]
+match = "tests/upstream_unit/src/opc/test_oxml.py::Describe_serialize_part_xml"
+disposition = "covered-by:tests/xml/test_roundtrip.py::test_round_trip_corpus"
+reason = "T12: Every parsed part of every corpus deck serializes to the bytes python-pptx writes."
+
+[[override]]
+match = "tests/upstream_unit/src/opc/test_serialized.py::Describe_DirPkgReader"
+disposition = "covered-by:scn_opc_serialized"
+reason = "T12: Containment, blobs and the missing-member error of the directory and zip readers, and the writer as a context manager, are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/opc/test_serialized.py::Describe_ZipPkgReader::it_knows_whether_it_contains_a_partname"
+disposition = "covered-by:scn_opc_serialized"
+reason = "T12: Containment, blobs and the missing-member error of the directory and zip readers, and the writer as a context manager, are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/opc/test_serialized.py::Describe_ZipPkgReader::it_can_get_a_blob_by_partname"
+disposition = "covered-by:scn_opc_serialized"
+reason = "T12: Containment, blobs and the missing-member error of the directory and zip readers, and the writer as a context manager, are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/opc/test_serialized.py::Describe_ZipPkgReader::but_it_raises_KeyError_when_requested_member_is_not_present"
+disposition = "covered-by:scn_opc_serialized"
+reason = "T12: Containment, blobs and the missing-member error of the directory and zip readers, and the writer as a context manager, are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/opc/test_serialized.py::Describe_ZipPkgWriter::it_has_an__enter__method_for_context_management"
+disposition = "covered-by:scn_opc_serialized"
+reason = "T12: Containment, blobs and the missing-member error of the directory and zip readers, and the writer as a context manager, are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/opc/test_serialized.py::Describe_ZipPkgReader::it_loads_the_package_blobs_on_first_access_to_help"
+disposition = "private-interaction"
+reason = "T12: Asserts on the private `_blobs` cache; the blobs a reader returns are compared by scn_opc_serialized."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_category.py::DescribeCategory::it_knows_its_idx"
+disposition = "covered-by:scn_chart_category_placeholder,scn_chart_category_point,scn_chart_category_from_chart"
+reason = "T13: Category.idx and .label with no c:pt, over a stand-in point and over real chart categories are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/chart/test_category.py::DescribeCategory::it_knows_its_label"
+disposition = "covered-by:scn_chart_category_placeholder,scn_chart_category_point,scn_chart_category_from_chart"
+reason = "T13: Category.idx and .label with no c:pt, over a stand-in point and over real chart categories are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/parts/test_coreprops.py::DescribeCorePropertiesPart::it_knows_the_string_property_values"
+disposition = "covered-by:scn_core_props_text_values,scn_core_props_read"
+reason = "T15: Every text property read from a built element and from corpus decks is compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/parts/test_coreprops.py::DescribeCorePropertiesPart::it_can_change_the_string_property_values"
+disposition = "covered-by:scn_core_props_text_set,scn_core_props_xml_shape"
+reason = "T15: Every text property assigned, with the XML written and the reopened deck, is compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/parts/test_coreprops.py::DescribeCorePropertiesPart::it_knows_the_date_property_values"
+disposition = "covered-by:scn_core_props_timestamp_texts,scn_core_props_read"
+reason = "T15: Date properties read from timestamp texts and corpus decks are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/parts/test_coreprops.py::DescribeCorePropertiesPart::it_can_change_the_date_property_values"
+disposition = "covered-by:scn_core_props_dates"
+reason = "T15: Every date property assigned, with the XML written and the reopened deck, is compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/parts/test_coreprops.py::DescribeCorePropertiesPart::it_can_change_the_revision_number"
+disposition = "covered-by:scn_core_props_revision"
+reason = "T15: Revision reads and writes are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/parts/test_coreprops.py::DescribeCorePropertiesPart::it_can_construct_a_default_core_props"
+disposition = "covered-by:scn_core_props_default_part"
+reason = "T15: CorePropertiesPart.default and its values are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/test_presentation.py::DescribePresentation::it_knows_the_height_of_its_slides"
+disposition = "covered-by:scn_slide_size_read"
+reason = "T15: Slide width and height of corpus decks and of a deck without p:sldSz are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/test_presentation.py::DescribePresentation::it_knows_the_width_of_its_slides"
+disposition = "covered-by:scn_slide_size_read"
+reason = "T15: Slide width and height of corpus decks and of a deck without p:sldSz are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/test_presentation.py::DescribePresentation::it_can_change_the_height_of_its_slides"
+disposition = "covered-by:scn_slide_size_write,scn_slide_size_missing_element"
+reason = "T15: Assigned slide sizes, with and without p:sldSz, and the reopened deck are compared with python-pptx."
+
+[[override]]
+match = "tests/upstream_unit/src/test_presentation.py::DescribePresentation::it_can_change_the_width_of_its_slides"
+disposition = "covered-by:scn_slide_size_write,scn_slide_size_missing_element"
+reason = "T15: Assigned slide sizes, with and without p:sldSz, and the reopened deck are compared with python-pptx."

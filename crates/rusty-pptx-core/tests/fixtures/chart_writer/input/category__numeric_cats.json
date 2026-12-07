@@ -1,0 +1,87 @@
+{
+ "categories": {
+  "are_dates": {
+   "v": false
+  },
+  "are_numeric": {
+   "v": true
+  },
+  "depth": {
+   "v": 1
+  },
+  "items": [
+   {
+    "label": "1",
+    "nsv": {
+     "false": {
+      "v": "1"
+     },
+     "true": {
+      "v": "1"
+     }
+    }
+   },
+   {
+    "label": "2.5",
+    "nsv": {
+     "false": {
+      "v": "2.5"
+     },
+     "true": {
+      "v": "2.5"
+     }
+    }
+   },
+   {
+    "label": "3",
+    "nsv": {
+     "false": {
+      "v": "3"
+     },
+     "true": {
+      "v": "3"
+     }
+    }
+   }
+  ],
+  "leaf_count": {
+   "v": 3
+  },
+  "levels": [
+   [
+    [
+     0,
+     "1"
+    ],
+    [
+     1,
+     "2.5"
+    ],
+    [
+     2,
+     "3"
+    ]
+   ]
+  ],
+  "number_format": {
+   "v": "General"
+  }
+ },
+ "kind": "category",
+ "series": [
+  {
+   "categories_ref": "Sheet1!$A$2:$A$4",
+   "index": 0,
+   "len": 3,
+   "name": "S",
+   "name_ref": "Sheet1!$B$1",
+   "number_format": "General",
+   "values": [
+    "1",
+    "2",
+    "3"
+   ],
+   "values_ref": "Sheet1!$B$2:$B$4"
+  }
+ ]
+}

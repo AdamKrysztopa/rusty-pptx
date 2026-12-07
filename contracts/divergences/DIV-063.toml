@@ -1,0 +1,13 @@
+id = "DIV-063"
+title = "A font file truncated while open"
+input_class = "safety"
+owner_task = "T22e"
+approval = "pending"
+due = "T35"
+delta = "rusty_pptx reads font files up to and including 8 MiB into a heap snapshot on every platform. A zero-length file yields an empty heap buffer. Linux, macOS and Windows use a private, read-only mapping for files larger than 8 MiB. All other platforms read files of every size into memory."
+scope = "This applies to fonts opened by path, including those cached by rendered_size. Later truncation or in-place writes leave a heap snapshot intact. For a mapped font on Linux, accessing a page wholly beyond the new end of the file can terminate the process with SIGBUS, as it can in Pillow. On macOS the private mapping survives truncation. Windows rejects truncation while the mapped section exists. In-place writes can change the bytes visible through a private mapping."
+status_note = "T22e owner approval remains pending, due T35. The decision is whether to avoid a full heap copy for large fonts while accepting the Linux SIGBUS risk and possible changes to mapped bytes after in-place writes. The referenced macOS tests use a DejaVuSans.ttf fixture below the mapping threshold and cover the heap-backed case."
+refs = [
+  { kind = "cargo", package = "rusty-pptx-core", target = "test:font_metrics", path = "a_font_file_truncated_while_open_is_measured_as_pillow" },
+  { kind = "cargo", package = "rusty-pptx-core", target = "test:font_metrics", path = "a_font_file_truncated_while_open_is_measured_as_pillow_rendered_size" },
+]

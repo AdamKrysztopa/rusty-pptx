@@ -1,0 +1,10 @@
+id = "DIV-004"
+title = "image parity is judged on Python 3.13"
+input_class = "supported"
+owner_task = "T20"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+delta = "Pillow 13 requires Python 3.11 or later, so the oracle on Python 3.9 and 3.10 runs an older version of Pillow. Expected image and font values come from Pillow 13.0.0 on CPython 3.13. Parity is judged in that environment."
+scope = "Oracle runs on Python versions earlier than 3.11."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/oracle/scenarios/test_shapes_picture.py::scn_add_picture_each_format_and_size_combo" },
+]

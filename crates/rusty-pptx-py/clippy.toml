@@ -1,0 +1,25 @@
+# A class or a function reaches the extension module only through kit::register (see
+# src/kit/register.rs, the one file that allows these lints); the core's integer type is named only
+# in kit::text. scripts/check_bindings.py is an early lint; these rules, the sealed kit traits and
+# tests/kit/test_registry.py are the guarantee.
+disallowed-types = [
+  { path = "rusty_pptx_core::py::PyInt", reason = "an int becomes text or a core int only through kit::text" },
+]
+disallowed-methods = [
+  { path = "pyo3::types::PyModuleMethods::add_class", reason = "use kit::register" },
+  { path = "pyo3::types::PyModuleMethods::add_function", reason = "use kit::register_function" },
+  { path = "pyo3::types::PyModuleMethods::add_wrapped", reason = "use kit::register" },
+  { path = "pyo3::types::PyModuleMethods::add_submodule", reason = "use kit::register" },
+  { path = "pyo3::types::PyModuleMethods::add", reason = "use kit::constant, kit::register or kit::register_function_as" },
+  { path = "pyo3::impl_::pyfunction::WrapPyFunctionArg::wrap_pyfunction", reason = "use kit::register_function or kit::function_object" },
+  { path = "pyo3::Bound::new", reason = "an instance of a pyclass is made by kit::new" },
+  { path = "pyo3::Py::new", reason = "an instance of a pyclass is made by kit::new" },
+  { path = "pyo3::pyclass_init::PyClassInitializer::create_class_object", reason = "an instance of a pyclass is made by kit::new" },
+  { path = "pyo3::types::PyModule::from_code", reason = "Python built from source is made in kit::source" },
+  { path = "pyo3::Python::eval", reason = "Python built from source is made in kit::source" },
+  { path = "pyo3::Python::run", reason = "Python built from source is made in kit::source" },
+  { path = "pyo3::ffi::Py_EnterRecursiveCall", reason = "use kit::recursion::Reentry or CUnits" },
+  { path = "pyo3::ffi::Py_LeaveRecursiveCall", reason = "use kit::recursion::Reentry or CUnits" },
+  { path = "rusty_pptx_core::xml::PinGuard::node", reason = "an id taken from a pin must hold its package (reclaim): use Element::node_id, or kit::pins" },
+  { path = "rusty_pptx_core::xml::PinGuard::node_and_keep", reason = "use element::pin_loc or kit::pins, keeping the pin beside the id or holding the package (reclaim)" },
+]

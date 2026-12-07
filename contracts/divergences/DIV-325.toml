@@ -1,0 +1,12 @@
+id = "DIV-325"
+title = "Pillow's malformed-image diagnostic on stderr"
+input_class = "synthetic"
+owner_task = "T20a"
+approval = [{ note = "FIX10 landing follow-up authorizes accepting this exact recorded warning pair", owner = "owner", date = "2026-12-07" }]
+delta = "The pinned python-pptx oracle emits one Pillow UserWarning about corrupt EXIF data in the existing malformed-image scenario. rusty_pptx produces empty stderr. The measured warning originates at line 950 of Pillow 11.3.0 and line 982 of Pillow 13.0.0."
+scope = "The complete oracle stderr is one of the two measured warning strings for scn_bad_and_unsupported_images and the candidate stderr is empty. The harness compares all other stderr and outcomes normally."
+refs = [
+  { kind = "pytest", lane = "standard", node = "tests/oracle/scenarios/test_parts_image.py::scn_bad_and_unsupported_images" },
+  { kind = "pytest", lane = "standard", node = "tests/oracle/test_harness.py::test_div_325_compares_equal_for_the_measured_warning" },
+  { kind = "pytest", lane = "standard", node = "tests/oracle/test_harness.py::test_div_325_keeps_other_warning_differences" },
+]

@@ -1,0 +1,101 @@
+{
+ "categories": {
+  "are_dates": {
+   "v": false
+  },
+  "are_numeric": {
+   "v": false
+  },
+  "depth": {
+   "v": 3
+  },
+  "items": [
+   {
+    "label": "North",
+    "nsv": {
+     "false": {
+      "v": "North"
+     },
+     "true": {
+      "v": "North"
+     }
+    }
+   }
+  ],
+  "leaf_count": {
+   "v": 4
+  },
+  "levels": [
+   [
+    [
+     0,
+     "Jan"
+    ],
+    [
+     1,
+     "Feb"
+    ],
+    [
+     2,
+     "Mar"
+    ],
+    [
+     3,
+     "Apr"
+    ]
+   ],
+   [
+    [
+     0,
+     "Q1"
+    ],
+    [
+     2,
+     "Q2"
+    ]
+   ],
+   [
+    [
+     0,
+     "North"
+    ]
+   ]
+  ],
+  "number_format": {
+   "v": "General"
+  }
+ },
+ "kind": "category",
+ "series": [
+  {
+   "categories_ref": "Sheet1!$A$2:$C$5",
+   "index": 0,
+   "len": 4,
+   "name": "S1",
+   "name_ref": "Sheet1!$D$1",
+   "number_format": "General",
+   "values": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "values_ref": "Sheet1!$D$2:$D$5"
+  },
+  {
+   "categories_ref": "Sheet1!$A$2:$C$5",
+   "index": 1,
+   "len": 4,
+   "name": "S2",
+   "name_ref": "Sheet1!$E$1",
+   "number_format": "General",
+   "values": [
+    "5",
+    "6",
+    "7",
+    "8"
+   ],
+   "values_ref": "Sheet1!$E$2:$E$5"
+  }
+ ]
+}

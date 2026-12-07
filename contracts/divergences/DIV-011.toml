@@ -1,0 +1,11 @@
+id = "DIV-011"
+title = "slice assignment of an ancestor"
+input_class = "safety"
+owner_task = "T10"
+approval = [{ note = "approved", owner = "owner", date = "2026-11-27" }]
+delta = "In lxml, `element[slice] = elements` checks for a cycle only when it reaches an assigned element that is `element` itself or one of its ancestors. When the operation appends because the slice runs to the end of the children, for example `a[1:] = [r]` on `<r><a><b/><c/></a></r>`, lxml has already removed the slice's old children before raising ValueError(\"cannot append parent to itself\"). The tree is left as `<r><a><b/></a></r>`. When the operation inserts before an existing child, for example `a[0:1] = [r]`, lxml performs no check and links a cycle, corrupting its tree. rusty_pptx checks every assigned element before changing anything and raises the same ValueError with the same message; the tree is unchanged."
+scope = "Slice assignment whose sequence contains the target element or an ancestor of it."
+refs = [
+  { kind = "pytest", lane = "hooks", node = "tests/xml/test_tree_differential.py::test_divergence_slice_assignment_of_ancestor" },
+  { kind = "cargo", package = "rusty-pptx-core", target = "lib", path = "xml::tree_tests::replace_slice_rejects_ancestor_before_touching_tree" },
+]
