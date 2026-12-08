@@ -21,6 +21,36 @@ COMPILERS = ("cargo", "rustc", "clippy-driver", "cc", "clang", "ld")
 TAIL = 1 << 16
 """Bytes of a child's output that are read back; the rest stays on disk."""
 GUARD = "RUSTY_PPTX_GUARDED"
+PEAK_RSS = """
+import resource, sys
+def peak_rss(resource=resource, platform=sys.platform, open=open):
+    # On Linux ru_maxrss also counts the spawner: execve folds the old image's high-water
+    # mark into it. VmHWM is this image's alone.
+    if platform == "linux":
+        with open("/proc/self/status", "rb") as status:
+            for line in status:
+                if line.startswith(b"VmHWM:"):
+                    return int(line.split()[1]) * 1024
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return peak if platform == "darwin" else peak * 1024
+"""
+"""Source for a child program: the most bytes it has held itself."""
+WATCHDOG = (
+    PEAK_RSS
+    + """
+import os, threading, time
+def watch(mib, seconds=float("inf"), says=""):
+    def poll():
+        start = time.monotonic()
+        while peak_rss() < mib * 2**20 and time.monotonic() - start < seconds:
+            time.sleep(0.02)
+        if says:
+            print(says, flush=True)
+        os._exit(97)
+    threading.Thread(target=poll, daemon=True).start()
+"""
+)
+"""Source for a child program: `watch` ends it with status 97 past `mib` or `seconds`."""
 
 
 class MemoryUnmeasured(RuntimeError):

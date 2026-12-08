@@ -47,7 +47,7 @@ def corpus_objects(corpus_roots):
 
 def test_the_corpus_reaches_every_class(corpus_objects):
     assert set(corpus_objects) == set(SCHEMA)
-    assert len(SCHEMA) == 37
+    assert len(SCHEMA) == 39
 
 
 def test_every_object_pickles_copies_and_compares(corpus_objects):

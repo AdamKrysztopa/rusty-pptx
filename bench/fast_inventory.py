@@ -37,7 +37,6 @@ sys.path.insert(0, str(REPO))
 
 from bench import receipts
 
-SCRATCH = REPO / "features" / "_scratch" / "fp6"
 DECK300 = REPO / "bench" / "fixtures" / "deck300.pptx"
 JOBS = ("inventory", "metadata", "thumbnail", "extract")
 SPEEDUP_MIN = 50.0
@@ -607,11 +606,7 @@ def main() -> None:
     if args.deck:
         decks = {p.stem: p for p in args.deck}
     else:
-        decks = {
-            "deck300": DECK300,
-            "small": SCRATCH / "small.pptx",
-            "large": SCRATCH / "large.pptx",
-        }
+        decks = {"deck300": DECK300, "small": None, "large": None}
     if args.dry_run:
         print(
             json.dumps(
@@ -631,25 +626,26 @@ def main() -> None:
         )
         return
     generated = None
-    if not args.deck:
-        from tests import child_watch
-
-        SCRATCH.mkdir(parents=True, exist_ok=True)
-        made = child_watch.run(
-            [str(args.oracle_python), "-I", str(SCRIPT), "--prepare", str(SCRATCH)],
-            TIMEOUT,
-        )
-        if made.kind != "ok":
-            raise SystemExit(f"deck generation {made.kind}: {made.stderr[-1500:]}")
-        generated = json.loads(made.stdout)
-    SCRATCH.mkdir(parents=True, exist_ok=True)
+    scratch = Path(tempfile.mkdtemp(prefix="fp6-"))
     try:
+        if not args.deck:
+            from tests import child_watch
+
+            made = child_watch.run(
+                [str(args.oracle_python), "-I", str(SCRIPT), "--prepare", str(scratch)],
+                TIMEOUT,
+            )
+            if made.kind != "ok":
+                raise SystemExit(f"deck generation {made.kind}: {made.stderr[-1500:]}")
+            generated = json.loads(made.stdout)
+            decks["small"] = scratch / "small.pptx"
+            decks["large"] = scratch / "large.pptx"
         report = measure(
             args.candidate_python,
             args.oracle_python,
             args.pairs,
             decks,
-            SCRATCH,
+            scratch,
             not args.allow_different_minors,
         )
         report["generated_decks"] = generated
@@ -657,8 +653,10 @@ def main() -> None:
             args.out.write_text(json.dumps(report, indent=1), encoding="utf-8")
         print_table(report)
     finally:
-        if generated and not args.keep_decks:
-            shutil.rmtree(SCRATCH, ignore_errors=True)
+        if generated and args.keep_decks:
+            print(f"decks kept in {scratch}", file=sys.stderr)
+        else:
+            shutil.rmtree(scratch, ignore_errors=True)
 
 
 if __name__ == "__main__":

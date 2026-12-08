@@ -42,6 +42,8 @@ class Result:
     level: float
     status: str
     reason: str = ""
+    blocked: bool = False
+    """A miss only at the level an earlier step stopped at; its own step's level holds."""
 
 
 @dataclass(frozen=True)
@@ -129,20 +131,30 @@ def step_down(
     stopped_level = None
     for j, i in enumerate(order):
         h, boot = entries[i]
-        level = stopped_level if stopped_level is not None else alpha / (k - j)
+        own = alpha / (k - j)
+        earlier = stopped_level
+        level = own if earlier is None else earlier
         reasons = list(h.blockers)
         if not h.valid:
             reasons.insert(0, h.reason or "correctness failure")
         elif len(h.samples) < protocol.BLOCKS:
             reasons.append(f"n={len(h.samples)} < {protocol.BLOCKS} blocks")
+
+        def bound_at(at, h=h, boot=boot):
+            return min(lower_bound(boot, at), sign_lower_bound(sorted(h.samples), at))
+
         if h.samples:
-            bound = min(
-                lower_bound(boot, level), sign_lower_bound(sorted(h.samples), level)
-            )
+            bound = bound_at(level)
             estimate = _as_ratio(h.kind, statistics.median(h.samples))
         else:
             bound, estimate = -math.inf, math.nan
         passes = not reasons and bound >= math.log(h.threshold)
+        blocked = (
+            earlier is not None
+            and not reasons
+            and not passes
+            and bound_at(own) >= math.log(h.threshold)
+        )
         if stopped_level is None and not passes:
             stopped_level = level
         if not h.valid:
@@ -166,6 +178,7 @@ def step_down(
             level,
             status,
             "; ".join(reasons),
+            blocked,
         )
     return [results[i] for i in range(k)]
 

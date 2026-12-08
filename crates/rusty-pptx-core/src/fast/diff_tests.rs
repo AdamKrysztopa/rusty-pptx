@@ -37,6 +37,9 @@ fn shape(id: i64, name: &str) -> ShapeModel {
         chart: None,
         picture: None,
         shapes: Vec::new(),
+        hidden: false,
+        alt_text: None,
+        alt_title: None,
     }
 }
 
@@ -58,6 +61,7 @@ fn slide(index: i64, slide_id: i64, shapes: Vec<ShapeModel>) -> SlideModel {
         shapes,
         notes: None,
         part_index: None,
+        hidden: false,
     }
 }
 

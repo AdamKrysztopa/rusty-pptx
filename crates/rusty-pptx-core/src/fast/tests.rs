@@ -6,6 +6,7 @@ use super::{FastError, extract};
 use crate::opc::Package;
 use crate::opc::zipio::{Deflated, ZipWriter};
 
+mod bullets;
 mod fp7;
 
 pub(super) const NS: &str = "xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" \
@@ -60,6 +61,8 @@ pub(super) struct Builder {
     pub extra_sld_ids: String,
     pub layout_shapes: String,
     pub master_shapes: String,
+    /// What follows `p:cSld` in the master.
+    pub master_children: String,
 }
 
 pub(super) fn builder() -> Builder {
@@ -71,6 +74,7 @@ pub(super) fn builder() -> Builder {
         extra_sld_ids: String::new(),
         layout_shapes: String::new(),
         master_shapes: String::new(),
+        master_children: String::new(),
     }
 }
 
@@ -164,7 +168,7 @@ impl Builder {
         );
         members.push((
             "ppt/slideMasters/slideMaster1.xml".into(),
-            format!("<p:sldMaster {NS}><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>{}</p:spTree></p:cSld></p:sldMaster>", self.master_shapes),
+            format!("<p:sldMaster {NS}><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>{}</p:spTree></p:cSld>{}</p:sldMaster>", self.master_shapes, self.master_children),
         ));
         members.push((
             "ppt/slideMasters/_rels/slideMaster1.xml.rels".into(),
@@ -1223,7 +1227,38 @@ fn every_diagnostic_code_has_a_deck_that_reports_it_and_the_set_is_closed() {
     let broken_chart = |plots: &str| chart_deck(plots);
     let cat_without_v = "<c:cat><c:strRef><c:f>S!A1</c:f><c:strCache><c:ptCount val=\"1\"/><c:pt idx=\"0\"/></c:strCache></c:strRef></c:cat>";
     let no_order = "<c:ser><c:idx val=\"0\"/></c:ser>";
+    let sections = |ids: &str| Builder {
+        presentation_children: format!(
+            "<p:extLst><p:ext uri=\"x\"><p14:sectionLst xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\"><p14:section><p14:sldIdLst>{ids}</p14:sldIdLst></p14:section></p14:sectionLst></p:ext></p:extLst>"
+        ),
+        ..builder()
+    };
+    let marked = |p_pr: &str| builder().slide(slide(&text_shape(2, &format!("<a:p>{p_pr}</a:p>"))));
     let decks: Vec<(&str, Builder)> = vec![
+        ("bad-level", marked("<a:pPr lvl=\"9\"/>")),
+        (
+            "bullet-conflict",
+            marked("<a:pPr><a:buNone/><a:buBlip/></a:pPr>"),
+        ),
+        (
+            "style-unreadable",
+            Builder {
+                master_shapes: "<p:sp>".to_owned(),
+                ..builder().slide(slide(
+                    &placeholder_sp(
+                        2,
+                        "idx=\"1\"",
+                        "<a:xfrm><a:off x=\"1\" y=\"1\"/><a:ext cx=\"1\" cy=\"1\"/></a:xfrm>",
+                    )
+                    .replace("</p:sp>", "<p:txBody><a:p/></p:txBody></p:sp>"),
+                ))
+            },
+        ),
+        ("section-dangling-slide", sections("<p14:sldId id=\"9\"/>")),
+        (
+            "section-duplicate-slide",
+            sections("<p14:sldId id=\"256\"/><p14:sldId id=\"256\"/>").slide(slide("")),
+        ),
         (
             "bad-int",
             builder().slide(slide(&sp(
@@ -1307,13 +1342,24 @@ fn every_diagnostic_code_has_a_deck_that_reports_it_and_the_set_is_closed() {
     ];
     let mut seen = std::collections::BTreeSet::new();
     for (code, b) in &decks {
-        let found = codes_of(b);
+        let recorded_only = matches!(*code, "bad-level" | "bullet-conflict" | "style-unreadable");
+        let found = if recorded_only {
+            // Only the lean reader: the other one parses every part on opening.
+            let deck = read_with(&b.bytes(), true, 1).unwrap();
+            deck.diagnostics.iter().map(|d| d.code).collect()
+        } else {
+            codes_of(b)
+        };
         assert!(found.contains(code), "{code}: {found:?}");
         seen.extend(found);
-        assert!(
-            matches!(b.parse_err(true), FastError::Strict(_) | FastError::Core(_)),
-            "{code}"
-        );
+        if recorded_only {
+            continue;
+        }
+        match b.parse_err(true) {
+            FastError::Strict(d) => assert_eq!(d.code, *code),
+            FastError::Core(_) if matches!(*code, "missing-part" | "notes-unreadable") => {}
+            other => panic!("{code}: {other}"),
+        }
     }
     for code in &seen {
         assert!(super::model::DIAGNOSTIC_CODES.contains(code), "{code}");
@@ -1424,16 +1470,16 @@ mod json {
     use serde_json::{Value, json};
 
     use super::super::model::{
-        CategoriesModel, CellModel, ChartModel, CorePropsModel, DeckModel, Diagnostic, Moment,
-        NotesModel, ParagraphModel, PartModel, PictureModel, PlaceholderModel, PlotModel, RelModel,
-        RowModel, RunModel, SeriesModel, ShapeModel, SlideModel, Span, TableModel, TextFrameModel,
-        Underline,
+        BulletModel, CategoriesModel, CellModel, ChartModel, CorePropsModel, DeckModel, Diagnostic,
+        Moment, NotesModel, ParagraphModel, PartModel, PictureModel, PlaceholderModel, PlotModel,
+        RelModel, RowModel, RunModel, SectionModel, SeriesModel, ShapeModel, SlideModel, Span,
+        TableModel, TextFrameModel, Underline,
     };
     use super::{builder, slide, sp, text_shape};
 
     fn to_value(deck: &DeckModel) -> Value {
         let mut out = Vec::new();
-        deck.write_mirror_json(&mut out);
+        deck.write_mirror_json(&mut out).unwrap();
         serde_json::from_slice(&out).expect("the writer emits valid JSON")
     }
 
@@ -1453,6 +1499,9 @@ mod json {
             chart: None,
             picture: None,
             shapes: Vec::new(),
+            hidden: false,
+            alt_text: None,
+            alt_title: None,
         }
     }
 
@@ -1470,6 +1519,12 @@ mod json {
                     ..RunModel::default()
                 }],
                 spans: vec![Span::Run(0)],
+                bullet: Some(std::sync::Arc::new(BulletModel {
+                    kind: "autonum",
+                    char: None,
+                    scheme: Some("arabicPeriod".into()),
+                    start_at: Some(2),
+                })),
             }],
         }
     }
@@ -1545,6 +1600,7 @@ mod json {
                     series: Vec::new(),
                 },
             ],
+            title: None,
         });
         let mut pic = bare_shape(15, "picture");
         pic.picture = Some(PictureModel {
@@ -1582,7 +1638,9 @@ mod json {
                         text_frame: Some(frame("note", Underline::Single)),
                         frame_in_source: true,
                         placeholder_index: 3,
+                        hidden: false,
                     }),
+                    hidden: false,
                     part_index: Some(1),
                 },
                 SlideModel {
@@ -1595,6 +1653,7 @@ mod json {
                     shapes: vec![bare_shape(2, "autoshape")],
                     notes: None,
                     part_index: None,
+                    hidden: false,
                 },
             ],
             parts: vec![
@@ -1626,6 +1685,11 @@ mod json {
                     path: None,
                 },
             ],
+            sections: vec![SectionModel {
+                section_id: Some("{A}".into()),
+                name: None,
+                slide_ids: vec![256, 257],
+            }],
         }
     }
 
@@ -1761,6 +1825,7 @@ mod json {
                     ..SeriesModel::default()
                 }],
             }],
+            title: None,
         });
         let mut deck = DeckModel::default();
         deck.slides.push(SlideModel {
@@ -1773,6 +1838,7 @@ mod json {
             shapes: vec![shape],
             notes: None,
             part_index: None,
+            hidden: false,
         });
         let v = to_value(&deck);
         let got = at(
@@ -1812,7 +1878,7 @@ mod json {
             ..DeckModel::default()
         };
         let mut out = Vec::new();
-        deck.write_mirror_json(&mut out);
+        deck.write_mirror_json(&mut out).unwrap();
         let text = std::str::from_utf8(&out).expect("UTF-8");
         assert!(
             text.bytes().all(|b| b >= 0x20),

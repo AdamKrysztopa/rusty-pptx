@@ -419,11 +419,13 @@ def add_placeholder_field(root: pathlib.Path, default: str | None) -> None:
 
 
 def set_restore_defaults(root: pathlib.Path, value: str, old: str = "{}") -> None:
-    edit(
-        root / "scripts" / "fast_schema.py",
-        f"RESTORE_DEFAULTS: dict[tuple[str, str], object] = {old}\n",
-        f"RESTORE_DEFAULTS: dict[tuple[str, str], object] = {value}\n",
-    )
+    """Adds `value` to the generator's restore defaults, in place of the `old` it added before."""
+
+    def lines(added: str) -> str:
+        update = "" if added == "{}" else f"RESTORE_DEFAULTS.update({added})\n"
+        return f"{update}\n\nclass SchemaError(Exception):\n"
+
+    edit(root / "scripts" / "fast_schema.py", lines(old), lines(value))
 
 
 @pytest.mark.parametrize("default", ["None", "0", "()"])

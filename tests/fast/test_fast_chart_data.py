@@ -677,6 +677,7 @@ def test_the_export_schema_agrees_with_what_the_oracle_found(fp7_charts):
         "plots",
         "number_formats",
         "diagnostics",
+        "title",
     ]
     assert tree["chart_type"] == "LINE_MARKERS"
     assert [d["code"] for d in tree["diagnostics"]] == ["chart-unknown-plot"]

@@ -97,7 +97,10 @@ def test_the_stub_declares_exactly_the_operations_and_reports():
         ),
         ("-> MergeReport: ...\n\n@final", "-> SplitReport: ...\n\n@final"),
         ("def masters_reused(self) -> int", "def masters_reused(self) -> str"),
-        ("def slide_ids(self) -> tuple[int, ...]", "def slide_ids(self) -> list[int]"),
+        (
+            "def slide_ids(self) -> tuple[int, ...]: ...\n    @property\n    def dropped_links",
+            "def slide_ids(self) -> list[int]: ...\n    @property\n    def dropped_links",
+        ),
         (
             "class SplitReport:\n    @property",
             "class SplitReport:\n    @property\n    def extra(self) -> int: ...\n    @property",
@@ -105,14 +108,14 @@ def test_the_stub_declares_exactly_the_operations_and_reports():
         ("@final\nclass MergeReport", "class MergeReport"),
         ("LinkDrop = tuple[int, str, str, str]", "LinkDrop = int"),
         (
-            "def slide_ids(self) -> tuple[int, ...]",
-            "def slide_ids(self, *, kind: int) -> tuple[int, ...]",
+            "def slide_ids(self) -> tuple[int, ...]: ...\n    @property\n    def dropped_links",
+            "def slide_ids(self, *, kind: int) -> tuple[int, ...]: ...\n    @property\n    def dropped_links",
         ),
         ("def merge(sources:", "def extra() -> None: ...\ndef merge(sources:"),
         ("def merge(sources:", "async def extra() -> None: ...\ndef merge(sources:"),
         (
-            "def slide_ids(self) -> tuple[int, ...]",
-            "def slide_ids(self, extra: int = ...) -> tuple[int, ...]",
+            "def slide_ids(self) -> tuple[int, ...]: ...\n    @property\n    def dropped_links",
+            "def slide_ids(self, extra: int = ...) -> tuple[int, ...]: ...\n    @property\n    def dropped_links",
         ),
         (
             "def dst(self) -> str: ...\n    @property\n    def source_slide_counts",

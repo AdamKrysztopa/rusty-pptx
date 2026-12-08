@@ -125,7 +125,7 @@ fn every_format_source_is_reported_in_plot_then_series_order_with_its_address() 
     let formats: Vec<_> = found[0]
         .number_formats
         .iter()
-        .map(|f| (f.path.clone(), f.source, f.code.as_str()))
+        .map(|f| (f.path.clone(), f.source, &*f.code))
         .collect();
     assert_eq!(
         formats,

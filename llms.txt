@@ -4,9 +4,19 @@
 
 Install with `pip install rusty-pptx` and import `rusty_pptx`. `rusty_pptx.fast` objects are read-only values. There are no runtime dependencies.
 
+## Coming next
+
+- 0.1.1 (planned for Monday, December 14, 2026) — `rusty_pptx.fast` will read SmartArt node text and levels in authored order and include the text in text exports.
+- 0.1.1 — `rusty_pptx.fast` will read Office 2016 waterfall, treemap, sunburst, funnel, box and whisker, histogram, and Pareto charts.
+- 0.2 — `fast.parse` will use lazy objects to reduce memory use on large decks. The release will also support very large decks.
+- 0.2 — Chart support will include axis titles, axis number formats, and the displayed text of chart titles linked to cells.
+- 0.2 — `diff` and `inventory` will cover hidden flags, alternative text, sections, and bullets.
+
+In 0.1.0, use `fast.read_part(src, partname)` to get the raw bytes of any package part and read SmartArt or chart XML directly.
+
 ## Docs
 
-- [README](https://raw.githubusercontent.com/AdamKrysztopa/rusty-pptx/HEAD/README.md): install, both APIs with tested examples, performance, platforms
+- [README](https://raw.githubusercontent.com/AdamKrysztopa/rusty-pptx/HEAD/README.md): install, both APIs with tested examples, platforms
 - [Skill for coding agents](https://raw.githubusercontent.com/AdamKrysztopa/rusty-pptx/HEAD/docs/agents/rusty-pptx/SKILL.md): which API to pick, recipes, pitfalls and limits
 
 ## API reference

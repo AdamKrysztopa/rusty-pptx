@@ -2,6 +2,7 @@
 //! core properties, parts and relationships. No Python lives here; a binding turns the
 //! [`model::DeckModel`] into objects.
 
+mod bullet;
 mod chart;
 mod chart_export;
 mod ctx;
@@ -15,6 +16,7 @@ mod mirror_json;
 mod props;
 mod root;
 mod search;
+mod sections;
 mod shape;
 mod table;
 mod text;
@@ -49,6 +51,6 @@ pub use extract::{ExtractOptions, extract, extract_with_options};
 pub use json::{MAX_INDENT, SCHEMA_VERSION};
 pub use lean::{LeanIndex, read as read_lean};
 pub use media::{MAX_EXTRACT_BYTES, MediaError};
-pub use root::{metadata, thumbnail};
+pub use root::{member_name, metadata, read_part, thumbnail};
 pub use search::{HitModel, Matcher, PatternError, REGEX_BUILT, search};
 pub use source::{Lookup, RelInfo, RelTarget, Source};

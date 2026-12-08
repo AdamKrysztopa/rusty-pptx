@@ -105,6 +105,15 @@ def test_a_field_of_the_wrong_type_is_refused_by_both(mirrors):
         models["Deck"].model_validate_json(blob)
 
 
+def test_a_bullet_kind_no_deck_has_is_refused_by_both(mirrors):
+    structs, models = mirrors
+    blob = b'{"kind":"picture","char":null,"scheme":null,"start_at":null}'
+    with pytest.raises(msgspec.ValidationError):
+        msgspec.json.decode(blob, type=structs["Bullet"])
+    with pytest.raises(pydantic.ValidationError):
+        models["Bullet"].model_validate_json(blob)
+
+
 # ----------------------------------------------------------------------------- from_native
 
 
@@ -154,7 +163,7 @@ def test_from_native_mirrors_every_object_of_the_corpus(corpus_roots, kind):
         assert same_fields(rebuild(mirror), root)
         assert rebuild(mirror) == root
     assert seen == set(SCHEMA)
-    assert len(seen) == len(LEDGER["classes"]) == 37
+    assert len(seen) == len(LEDGER["classes"]) == 39
 
 
 def sample_core_properties(revision):

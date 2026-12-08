@@ -17,6 +17,7 @@ class Deck(BaseModel):
     parts: tuple[Part, ...]
     relationships: tuple[Relationship, ...]
     diagnostics: tuple[Diagnostic, ...]
+    sections: tuple[Section, ...] = ...
 
 class SlideText(BaseModel):
     model_config: ClassVar[ConfigDict]
@@ -25,6 +26,7 @@ class SlideText(BaseModel):
     title: str | None
     text: str
     notes: str | None
+    hidden: bool = ...
 
 class CoreProperties(BaseModel):
     model_config: ClassVar[ConfigDict]
@@ -68,6 +70,7 @@ class Slide(BaseModel):
     shapes: tuple[Shape, ...]
     notes: Notes | None
     relationships: tuple[Relationship, ...]
+    hidden: bool = ...
 
 class Notes(BaseModel):
     model_config: ClassVar[ConfigDict]
@@ -93,6 +96,9 @@ class Shape(BaseModel):
     chart: Chart | None
     picture: Picture | None
     shapes: tuple[Shape, ...]
+    hidden: bool = ...
+    alt_text: str | None = ...
+    alt_title: str | None = ...
 
 class Placeholder(BaseModel):
     model_config: ClassVar[ConfigDict]
@@ -111,6 +117,7 @@ class Paragraph(BaseModel):
     level: int
     text: str
     runs: tuple[Run, ...]
+    bullet: Bullet | None = ...
 
 class Run(BaseModel):
     model_config: ClassVar[ConfigDict]
@@ -157,6 +164,7 @@ class Chart(BaseModel):
     partname: str
     chart_type: str | None
     plots: tuple[Plot, ...]
+    title: str | None = ...
 
 class ChartData(BaseModel):
     model_config: ClassVar[ConfigDict]
@@ -168,12 +176,14 @@ class ChartData(BaseModel):
     plots: tuple[Plot, ...]
     number_formats: tuple[ChartNumberFormat, ...]
     diagnostics: tuple[Diagnostic, ...]
+    title: str | None = ...
 
 class ChartNumberFormat(BaseModel):
     model_config: ClassVar[ConfigDict]
     path: tuple[int, ...]
     source: str
     code: str
+    source_linked: bool | None = ...
 
 class Plot(BaseModel):
     model_config: ClassVar[ConfigDict]
@@ -320,6 +330,19 @@ class MergeReport(BaseModel):
     dropped_links: tuple[tuple[int, str, str, str], ...]
     omitted_metadata: tuple[str, ...]
 
+class Section(BaseModel):
+    model_config: ClassVar[ConfigDict]
+    section_id: str | None
+    name: str | None
+    slide_ids: tuple[int, ...]
+
+class Bullet(BaseModel):
+    model_config: ClassVar[ConfigDict]
+    kind: Literal['char', 'autonum', 'blip']
+    char: str | None
+    scheme: str | None
+    start_at: int | None
+
 @overload
 def from_native(value: _fast.Deck) -> Deck: ...
 
@@ -430,3 +453,9 @@ def from_native(value: _fast.SplitReport) -> SplitReport: ...
 
 @overload
 def from_native(value: _fast.MergeReport) -> MergeReport: ...
+
+@overload
+def from_native(value: _fast.Section) -> Section: ...
+
+@overload
+def from_native(value: _fast.Bullet) -> Bullet: ...

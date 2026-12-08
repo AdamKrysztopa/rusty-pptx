@@ -12,6 +12,7 @@ FIELDS: dict[str, tuple[str, ...]] = {
         "parts",
         "relationships",
         "diagnostics",
+        "sections",
     ),
     "CoreProperties": (
         "title",
@@ -42,6 +43,7 @@ FIELDS: dict[str, tuple[str, ...]] = {
         "shapes",
         "notes",
         "relationships",
+        "hidden",
     ),
     "Notes": ("partname", "text_frame"),
     "Shape": (
@@ -60,10 +62,15 @@ FIELDS: dict[str, tuple[str, ...]] = {
         "chart",
         "picture",
         "shapes",
+        "hidden",
+        "alt_text",
+        "alt_title",
     ),
     "Placeholder": ("type", "idx"),
+    "Section": ("section_id", "name", "slide_ids"),
     "TextFrame": ("paragraphs",),
-    "Paragraph": (*ADDR, "level", "text", "runs"),
+    "Paragraph": (*ADDR, "level", "text", "runs", "bullet"),
+    "Bullet": ("kind", "char", "scheme", "start_at"),
     "Run": (
         *ADDR,
         "text",
@@ -85,7 +92,7 @@ FIELDS: dict[str, tuple[str, ...]] = {
         "span_width",
     ),
     "Picture": ("r_id", "partname", "content_type"),
-    "Chart": ("partname", "chart_type", "plots"),
+    "Chart": ("partname", "chart_type", "plots", "title"),
     "Plot": (*ADDR, "kind", "categories", "series"),
     "Categories": ("labels", "depth", "flattened_labels"),
     "Series": (*ADDR, "name", "index", "values", "x_values", "bubble_sizes"),
@@ -128,6 +135,11 @@ DIAGNOSTIC_CODES = (
     "chart-multilevel-dropped",
     "chart-malformed",
     "notes-unreadable",
+    "section-dangling-slide",
+    "section-duplicate-slide",
+    "bad-level",
+    "bullet-conflict",
+    "style-unreadable",
 )
 
 ALIASES = {
@@ -155,6 +167,7 @@ TYPES: dict[str, dict[str, str]] = {
         "parts": "tuple[Part, ...]",
         "relationships": "tuple[Relationship, ...]",
         "diagnostics": "tuple[Diagnostic, ...]",
+        "sections": "tuple[Section, ...]",
     },
     "CoreProperties": {
         **dict.fromkeys(
@@ -197,6 +210,7 @@ TYPES: dict[str, dict[str, str]] = {
         "shapes": "tuple[Shape, ...]",
         "notes": "Notes | None",
         "relationships": "tuple[Relationship, ...]",
+        "hidden": "bool",
     },
     "Notes": {"partname": STR, "text_frame": "TextFrame | None"},
     "Shape": {
@@ -212,14 +226,29 @@ TYPES: dict[str, dict[str, str]] = {
         "chart": "Chart | None",
         "picture": "Picture | None",
         "shapes": "tuple[Shape, ...]",
+        "hidden": "bool",
+        "alt_text": OPT_STR,
+        "alt_title": OPT_STR,
     },
     "Placeholder": {"type": STR, "idx": INT},
+    "Section": {
+        "section_id": OPT_STR,
+        "name": OPT_STR,
+        "slide_ids": "tuple[int, ...]",
+    },
     "TextFrame": {"paragraphs": "tuple[Paragraph, ...]"},
     "Paragraph": {
         **ADDR_TYPES,
         "level": INT,
         "text": STR,
         "runs": "tuple[Run, ...]",
+        "bullet": "Bullet | None",
+    },
+    "Bullet": {
+        "kind": "Literal['char', 'autonum', 'blip']",
+        "char": OPT_STR,
+        "scheme": OPT_STR,
+        "start_at": OPT_INT,
     },
     "Run": {
         **ADDR_TYPES,
@@ -246,6 +275,7 @@ TYPES: dict[str, dict[str, str]] = {
         "partname": STR,
         "chart_type": OPT_STR,
         "plots": "tuple[Plot, ...]",
+        "title": OPT_STR,
     },
     "Plot": {
         **ADDR_TYPES,
@@ -312,13 +342,14 @@ DIFF_TYPES: dict[str, dict[str, str]] = {
 
 PARSE_SOURCE = "str | PathLike[str] | bytes | bytearray | memoryview | BinaryIO"
 
-SLIDE_TEXT_FIELDS = ("index", "slide_id", "title", "text", "notes")
+SLIDE_TEXT_FIELDS = ("index", "slide_id", "title", "text", "notes", "hidden")
 SLIDE_TEXT_TYPES = {
     "index": INT,
     "slide_id": INT,
     "title": OPT_STR,
     "text": STR,
     "notes": OPT_STR,
+    "hidden": "bool",
 }
 
 HIT_FIELDS = ("source", "slide_index", "slide_id", "path", "start", "end", "text")
@@ -385,14 +416,18 @@ FUNCTIONS: dict[str, tuple[tuple[tuple[str, str], ...], str]] = {
     "parse": ((("strict", "bool"), ("effective", "bool")), "Deck"),
     "chart_data": ((), "tuple[ChartData, ...]"),
     "to_json": ((("indent", "int | None"),), "bytes"),
-    "to_markdown": ((("notes", "bool"), ("tables", "bool")), "str"),
+    "to_markdown": (
+        (("notes", "bool"), ("tables", "bool"), ("include_hidden", "bool")),
+        "str",
+    ),
     "extract_text": (
-        (("notes", "bool"), ("tables", "bool")),
+        (("notes", "bool"), ("tables", "bool"), ("include_hidden", "bool")),
         "tuple[SlideText, ...]",
     ),
     "inventory": ((), "Inventory"),
     "metadata": ((), "CoreProperties"),
     "thumbnail": ((), "bytes | None"),
+    "read_part": ((), "bytes"),
     "extract_media": ((("workers", "int | None"),), "tuple[MediaItem, ...]"),
 }
 
@@ -404,8 +439,9 @@ EXPORT_FIELDS: dict[str, tuple[str, ...]] = {
         "plots",
         "number_formats",
         "diagnostics",
+        "title",
     ),
-    "ChartNumberFormat": ("path", "source", "code"),
+    "ChartNumberFormat": ("path", "source", "code", "source_linked"),
 }
 
 EXPORT_TYPES: dict[str, dict[str, str]] = {
@@ -416,8 +452,14 @@ EXPORT_TYPES: dict[str, dict[str, str]] = {
         "plots": "tuple[Plot, ...]",
         "number_formats": "tuple[ChartNumberFormat, ...]",
         "diagnostics": "tuple[Diagnostic, ...]",
+        "title": OPT_STR,
     },
-    "ChartNumberFormat": {"path": "tuple[int, ...]", "source": STR, "code": STR},
+    "ChartNumberFormat": {
+        "path": "tuple[int, ...]",
+        "source": STR,
+        "code": STR,
+        "source_linked": OPT_BOOL,
+    },
 }
 
 EXPORT_METHODS: dict[str, dict[str, str]] = {"ChartData": {"to_csv": "str"}}
@@ -450,7 +492,10 @@ EDIT_TYPES: dict[str, dict[str, str]] = {
 }
 EDIT_FUNCTIONS = ("replace_text", "set_core_properties", "fill_template")
 
-POSITIONAL = {"extract_media": (("dest_dir", "str | PathLike[str]"),)}
+POSITIONAL = {
+    "extract_media": (("dest_dir", "str | PathLike[str]"),),
+    "read_part": (("partname", "str"),),
+}
 """Positional parameters after `src`, as (name, annotation)."""
 
 SOURCES = "Iterable[_Source]"
@@ -465,6 +510,7 @@ BATCH: dict[str, tuple[tuple, tuple, str]] = {
             ("regex", "bool", False),
             ("ignore_case", "bool", False),
             ("notes", "bool", True),
+            ("include_hidden", "bool", True),
             ("workers", "int | None", None),
         ),
         "list[Hit]",
@@ -488,6 +534,7 @@ BATCH: dict[str, tuple[tuple, tuple, str]] = {
         (
             ("notes", "bool", False),
             ("tables", "bool", True),
+            ("include_hidden", "bool", True),
             ("workers", "int | None", None),
             ("on_error", ON_ERROR, "raise"),
         ),

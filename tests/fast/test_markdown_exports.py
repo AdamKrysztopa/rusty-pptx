@@ -71,7 +71,7 @@ def test_the_goldens_cover_what_the_markdown_must_decide():
         ("## Slide 3\n", "an empty title has no suffix"),
         ("## Slide 5\n", "no title shape"),
         ("## Slide 2 — Centered title\n\nsub", "a centered title is not repeated"),
-        ("## Slide 4 — Same\n\nSame\n", "a body paragraph equal to the title stays"),
+        ("## Slide 4 — Same\n\n- Same\n", "a body paragraph equal to the title stays"),
         ("deep\n\nshallow\n\nafter groups", "nested groups depth first"),
         (
             "a\\*b\\_c\\[d\\]e\\`f\\|g\\\\h \\~ &amp; &lt; &gt; ok<br>after break7",

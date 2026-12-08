@@ -44,6 +44,9 @@ metadata.__module__ = __name__
 thumbnail = _native._fast_thumbnail
 thumbnail.__module__ = __name__
 
+read_part = _native._fast_read_part
+read_part.__module__ = __name__
+
 extract_media = _native._fast_extract_media
 extract_media.__module__ = __name__
 
@@ -77,6 +80,7 @@ split.__module__ = __name__
 merge = _native._fast_merge
 merge.__module__ = __name__
 
+Bullet = _native.FastBullet
 Categories = _native.FastCategories
 Cell = _native.FastCell
 Chart = _native.FastChart
@@ -96,6 +100,7 @@ Paragraph = _native.FastParagraph
 Part = _native.FastPart
 Picture = _native.FastPicture
 Placeholder = _native.FastPlaceholder
+Section = _native.FastSection
 Plot = _native.FastPlot
 Relationship = _native.FastRelationship
 ReplaceReport = _native.FastReplaceReport
@@ -117,6 +122,7 @@ TextSpan = _native.FastTextSpan
 
 __all__ = [
     "SCHEMA_VERSION",
+    "Bullet",
     "Categories",
     "Cell",
     "Chart",
@@ -142,6 +148,7 @@ __all__ = [
     "ReplaceReport",
     "Row",
     "Run",
+    "Section",
     "SelectReport",
     "Series",
     "Shape",
@@ -166,6 +173,7 @@ __all__ = [
     "metadata",
     "parse",
     "parse_many",
+    "read_part",
     "replace_text",
     "search",
     "select_slides",

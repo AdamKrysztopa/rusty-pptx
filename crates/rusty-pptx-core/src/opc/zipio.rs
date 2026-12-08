@@ -1092,6 +1092,23 @@ impl<'a> ZipArchive<'a> {
         budget: &MemberBudget,
         on_warn: &mut dyn FnMut(&str) -> Result<()>,
     ) -> Result<Vec<u8>> {
+        self.read_member(index, budget, on_warn, false)
+    }
+
+    /// `read_budgeted` that refuses a member whose content is not as long as its record
+    /// declares, or whose compressed stream lacks its end, where `ZipFile.read` returns what is
+    /// there. An LZMA stream need not mark its end.
+    pub(crate) fn read_declared(&self, index: usize, budget: &MemberBudget) -> Result<Vec<u8>> {
+        self.read_member(index, budget, &mut |_| Ok(()), true)
+    }
+
+    fn read_member(
+        &self,
+        index: usize,
+        budget: &MemberBudget,
+        on_warn: &mut dyn FnMut(&str) -> Result<()>,
+        declared: bool,
+    ) -> Result<Vec<u8>> {
         let mut reservation = MemberReservation::new(budget);
         let e = &self.entries[index];
         let data = &self.data;
@@ -1140,11 +1157,22 @@ impl<'a> ZipArchive<'a> {
         if e.compress_size > 0 && feed.rest().is_empty() {
             return Err(Error::Eof(String::new()));
         }
-        let (mut out, stream_end) = decode(&mut feed, e.file_size, &mut reservation)?;
+        let (mut out, stream_end, decoded) = decode(&mut feed, e.file_size, &mut reservation)?;
         let truncated = available < e.compress_size || feed.short();
         out.truncate(usize::try_from(e.file_size).unwrap_or(usize::MAX));
         if !stream_end && truncated && (out.len() as u64) < e.file_size {
             return Err(Error::Eof(String::new()));
+        }
+        let unended = !stream_end && !matches!(e.method, STORED | LZMA);
+        if declared && decoded > e.file_size && e.file_size >= MAX_MEMBER_BYTES as u64 {
+            return Err(Error::Memory);
+        }
+        if declared && (decoded != e.file_size || unended) {
+            return Err(bad(format!(
+                "Member {} does not hold the {} bytes its record declares",
+                crate::py::repr_str(&e.name),
+                e.file_size
+            )));
         }
         if crc32fast::hash(&out) != e.crc {
             return Err(bad(format!(
@@ -1293,7 +1321,10 @@ impl ZipArchive<'_> {
 }
 
 /// Decompressed bytes and whether the stream's end marker was reached.
-type Decoder = fn(&mut Feed<'_>, u64, &mut MemberReservation<'_>) -> Result<(Vec<u8>, bool)>;
+/// The output kept, whether the compressed stream ended, and how many bytes it decoded to.
+type Decoded = (Vec<u8>, bool, u64);
+
+type Decoder = fn(&mut Feed<'_>, u64, &mut MemberReservation<'_>) -> Result<Decoded>;
 
 /// What a decoder that needs its whole input at once is given: the rest of the member.
 fn whole<'f>(feed: &'f mut Feed<'_>) -> Result<Cow<'f, [u8]>> {
@@ -1316,11 +1347,7 @@ fn whole<'f>(feed: &'f mut Feed<'_>) -> Result<Cow<'f, [u8]>> {
     }
 }
 
-fn stored(
-    feed: &mut Feed<'_>,
-    _: u64,
-    reservation: &mut MemberReservation<'_>,
-) -> Result<(Vec<u8>, bool)> {
+fn stored(feed: &mut Feed<'_>, _: u64, reservation: &mut MemberReservation<'_>) -> Result<Decoded> {
     let mut out = Vec::new();
     reservation.reserve(
         &mut out,
@@ -1330,7 +1357,8 @@ fn stored(
         feed.refill()?;
         let rest = feed.rest();
         if rest.is_empty() {
-            return Ok((out, false));
+            let decoded = out.len() as u64;
+            return Ok((out, false, decoded));
         }
         out.extend_from_slice(rest);
         let n = rest.len();
@@ -1348,6 +1376,7 @@ const ZSTANDARD: u16 = 93;
 struct Sink<'a, 'b> {
     out: Vec<u8>,
     keep: usize,
+    decoded: u64,
     reservation: &'a mut MemberReservation<'b>,
     failed: bool,
 }
@@ -1363,12 +1392,14 @@ impl<'a, 'b> Sink<'a, 'b> {
         Ok(Self {
             out,
             keep: usize::try_from(file_size).unwrap_or(usize::MAX),
+            decoded: 0,
             reservation,
             failed: false,
         })
     }
 
     fn push(&mut self, data: &[u8]) {
+        self.decoded += data.len() as u64;
         let room = self.keep.saturating_sub(self.out.len());
         let data = &data[..data.len().min(room)];
         if self.failed || data.is_empty() {
@@ -1388,11 +1419,11 @@ impl<'a, 'b> Sink<'a, 'b> {
         }
     }
 
-    fn finish(self, eof: bool) -> Result<(Vec<u8>, bool)> {
+    fn finish(self, eof: bool) -> Result<Decoded> {
         if self.failed {
             Err(Error::Memory)
         } else {
-            Ok((self.out, eof))
+            Ok((self.out, eof, self.decoded))
         }
     }
 }
@@ -1404,7 +1435,7 @@ fn bunzip(
     feed: &mut Feed<'_>,
     file_size: u64,
     reservation: &mut MemberReservation<'_>,
-) -> Result<(Vec<u8>, bool)> {
+) -> Result<Decoded> {
     let input = whole(feed)?;
     let input: &[u8] = &input;
     let mut d = bzip2::Decompress::new(false);
@@ -1434,15 +1465,15 @@ fn unlzma(
     feed: &mut Feed<'_>,
     file_size: u64,
     reservation: &mut MemberReservation<'_>,
-) -> Result<(Vec<u8>, bool)> {
+) -> Result<Decoded> {
     let input = whole(feed)?;
     let input: &[u8] = &input;
     if input.len() <= 4 {
-        return Ok((Vec::new(), false));
+        return Ok((Vec::new(), false, 0));
     }
     let psize = u16_at(input, 2) as usize;
     if input.len() <= 4 + psize {
-        return Ok((Vec::new(), false));
+        return Ok((Vec::new(), false, 0));
     }
     let props = &input[4..4 + psize];
     let options_error = || Error::Lzma("Invalid or unsupported options".into());
@@ -1485,7 +1516,7 @@ fn unzstd(
     feed: &mut Feed<'_>,
     file_size: u64,
     reservation: &mut MemberReservation<'_>,
-) -> Result<(Vec<u8>, bool)> {
+) -> Result<Decoded> {
     let input = whole(feed)?;
     let input: &[u8] = &input;
     let mut sink = Sink::new(input.len(), file_size, reservation)?;
@@ -1569,12 +1600,11 @@ fn decode_extra(
 /// Raw inflate as `ZipExtFile.read()` drives `zlib.decompressobj(-15)`: output is kept up to
 /// `file_size`, and input keeps being decoded (so its errors surface) until the stream ends,
 /// the input runs out, or the output reaches the 1 GiB read window that covers `file_size`.
-/// Returns the kept output and whether the stream end was reached.
 fn inflate(
     feed: &mut Feed<'_>,
     file_size: u64,
     reservation: &mut MemberReservation<'_>,
-) -> Result<(Vec<u8>, bool)> {
+) -> Result<Decoded> {
     const WINDOW: u128 = 1 << 30;
     let limit = (file_size as u128).div_ceil(WINDOW).max(1) * WINDOW;
     let keep = usize::try_from(file_size).unwrap_or(usize::MAX);
@@ -1586,7 +1616,7 @@ fn inflate(
     loop {
         let (before_in, before_out) = (d.total_in(), d.total_out());
         if before_out as u128 >= limit {
-            return Ok((out, false));
+            return Ok((out, false, before_out));
         }
         feed.refill()?;
         let rest = feed.rest();
@@ -1608,10 +1638,10 @@ fn inflate(
         })?;
         feed.advance((d.total_in() - before_in) as usize);
         if status == Status::StreamEnd {
-            return Ok((out, true));
+            return Ok((out, true, d.total_out()));
         }
         if d.total_in() == before_in && d.total_out() == before_out {
-            return Ok((out, false));
+            return Ok((out, false, before_out));
         }
     }
 }

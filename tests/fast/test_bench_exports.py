@@ -181,5 +181,5 @@ def test_the_timed_oracle_json_walk_has_the_diagnostics_list_and_renames_nothing
     assert done.returncode == 0, done.stderr[-2000:]
     walked = json.loads(done.stdout)
     assert walked["before"] == walked["after"]
-    assert walked["keys"][-2:] == ["relationships", "diagnostics"]
+    assert walked["keys"][-3:] == ["relationships", "diagnostics", "sections"]
     assert walked["tree"]["diagnostics"] == []

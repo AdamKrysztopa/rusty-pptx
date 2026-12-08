@@ -4,17 +4,22 @@
 from __future__ import annotations
 
 import datetime  # noqa: F401
+import functools
 from typing import Literal, Optional, Tuple, Union  # noqa: F401
 
 import pydantic
 
 from rusty_pptx import _native
 
-_CONFIG = pydantic.ConfigDict(frozen=True)
+
+class _Model(pydantic.BaseModel):
+    model_config = pydantic.ConfigDict(frozen=True)
+    __setstate__ = functools.partialmethod(_native._fast_pydantic_setstate)
+
 
 Deck = pydantic.create_model(
     "Deck",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     schema_version=("int", ...),
     slide_width=("Optional[int]", ...),
@@ -24,20 +29,22 @@ Deck = pydantic.create_model(
     parts=("Tuple[Part, ...]", ...),
     relationships=("Tuple[Relationship, ...]", ...),
     diagnostics=("Tuple[Diagnostic, ...]", ...),
+    sections=("Tuple[Section, ...]", ()),
 )
 SlideText = pydantic.create_model(
     "SlideText",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     index=("int", ...),
     slide_id=("int", ...),
     title=("Optional[str]", ...),
     text=("str", ...),
     notes=("Optional[str]", ...),
+    hidden=("bool", False),
 )
 CoreProperties = pydantic.create_model(
     "CoreProperties",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     title=("str", ...),
     subject=("str", ...),
@@ -57,7 +64,7 @@ CoreProperties = pydantic.create_model(
 )
 Part = pydantic.create_model(
     "Part",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     partname=("str", ...),
     content_type=("Optional[str]", ...),
@@ -65,7 +72,7 @@ Part = pydantic.create_model(
 )
 Relationship = pydantic.create_model(
     "Relationship",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     r_id=("str", ...),
     reltype=("str", ...),
@@ -74,7 +81,7 @@ Relationship = pydantic.create_model(
 )
 Slide = pydantic.create_model(
     "Slide",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     index=("int", ...),
     slide_id=("int", ...),
@@ -85,17 +92,18 @@ Slide = pydantic.create_model(
     shapes=("Tuple[Shape, ...]", ...),
     notes=("Optional[Notes]", ...),
     relationships=("Tuple[Relationship, ...]", ...),
+    hidden=("bool", False),
 )
 Notes = pydantic.create_model(
     "Notes",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     partname=("str", ...),
     text_frame=("Optional[TextFrame]", ...),
 )
 Shape = pydantic.create_model(
     "Shape",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     slide_index=("int", ...),
     slide_id=("int", ...),
@@ -114,23 +122,26 @@ Shape = pydantic.create_model(
     chart=("Optional[Chart]", ...),
     picture=("Optional[Picture]", ...),
     shapes=("Tuple[Shape, ...]", ...),
+    hidden=("bool", False),
+    alt_text=("Optional[str]", None),
+    alt_title=("Optional[str]", None),
 )
 Placeholder = pydantic.create_model(
     "Placeholder",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     type=("str", ...),
     idx=("int", ...),
 )
 TextFrame = pydantic.create_model(
     "TextFrame",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     paragraphs=("Tuple[Paragraph, ...]", ...),
 )
 Paragraph = pydantic.create_model(
     "Paragraph",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     slide_index=("int", ...),
     slide_id=("int", ...),
@@ -138,10 +149,11 @@ Paragraph = pydantic.create_model(
     level=("int", ...),
     text=("str", ...),
     runs=("Tuple[Run, ...]", ...),
+    bullet=("Optional[Bullet]", None),
 )
 Run = pydantic.create_model(
     "Run",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     slide_index=("int", ...),
     slide_id=("int", ...),
@@ -156,21 +168,21 @@ Run = pydantic.create_model(
 )
 Table = pydantic.create_model(
     "Table",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     column_widths=("Tuple[int, ...]", ...),
     rows=("Tuple[Row, ...]", ...),
 )
 Row = pydantic.create_model(
     "Row",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     height=("int", ...),
     cells=("Tuple[Cell, ...]", ...),
 )
 Cell = pydantic.create_model(
     "Cell",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     slide_index=("int", ...),
     slide_id=("int", ...),
@@ -183,7 +195,7 @@ Cell = pydantic.create_model(
 )
 Picture = pydantic.create_model(
     "Picture",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     r_id=("Optional[str]", ...),
     partname=("Optional[str]", ...),
@@ -191,15 +203,16 @@ Picture = pydantic.create_model(
 )
 Chart = pydantic.create_model(
     "Chart",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     partname=("str", ...),
     chart_type=("Optional[str]", ...),
     plots=("Tuple[Plot, ...]", ...),
+    title=("Optional[str]", None),
 )
 ChartData = pydantic.create_model(
     "ChartData",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     slide_index=("int", ...),
     slide_id=("int", ...),
@@ -209,18 +222,20 @@ ChartData = pydantic.create_model(
     plots=("Tuple[Plot, ...]", ...),
     number_formats=("Tuple[ChartNumberFormat, ...]", ...),
     diagnostics=("Tuple[Diagnostic, ...]", ...),
+    title=("Optional[str]", None),
 )
 ChartNumberFormat = pydantic.create_model(
     "ChartNumberFormat",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     path=("Tuple[int, ...]", ...),
     source=("str", ...),
     code=("str", ...),
+    source_linked=("Optional[bool]", None),
 )
 Plot = pydantic.create_model(
     "Plot",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     slide_index=("int", ...),
     slide_id=("int", ...),
@@ -231,7 +246,7 @@ Plot = pydantic.create_model(
 )
 Categories = pydantic.create_model(
     "Categories",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     labels=("Tuple[str, ...]", ...),
     depth=("int", ...),
@@ -239,7 +254,7 @@ Categories = pydantic.create_model(
 )
 Series = pydantic.create_model(
     "Series",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     slide_index=("int", ...),
     slide_id=("int", ...),
@@ -252,7 +267,7 @@ Series = pydantic.create_model(
 )
 Diagnostic = pydantic.create_model(
     "Diagnostic",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     code=("str", ...),
     message=("str", ...),
@@ -262,7 +277,7 @@ Diagnostic = pydantic.create_model(
 )
 DeckDiff = pydantic.create_model(
     "DeckDiff",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     added_slides=("Tuple[SlideRef, ...]", ...),
     removed_slides=("Tuple[SlideRef, ...]", ...),
@@ -271,21 +286,21 @@ DeckDiff = pydantic.create_model(
 )
 SlideRef = pydantic.create_model(
     "SlideRef",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     index=("int", ...),
     slide_id=("int", ...),
 )
 SlideMove = pydantic.create_model(
     "SlideMove",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     before=("SlideRef", ...),
     after=("SlideRef", ...),
 )
 ShapeChange = pydantic.create_model(
     "ShapeChange",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     kind=("Literal['added', 'removed', 'modified']", ...),
     before_shape_id=("Optional[int]", ...),
@@ -297,7 +312,7 @@ ShapeChange = pydantic.create_model(
 )
 TextChange = pydantic.create_model(
     "TextChange",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     cell=("Optional[Tuple[int, int]]", ...),
     before_present=("bool", ...),
@@ -307,7 +322,7 @@ TextChange = pydantic.create_model(
 )
 TextSpan = pydantic.create_model(
     "TextSpan",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     before_start=("int", ...),
     before_end=("int", ...),
@@ -318,7 +333,7 @@ TextSpan = pydantic.create_model(
 )
 ReplaceReport = pydantic.create_model(
     "ReplaceReport",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     replacements=("int", ...),
     per_slide_counts=("Tuple[int, ...]", ...),
@@ -326,7 +341,7 @@ ReplaceReport = pydantic.create_model(
 )
 FillReport = pydantic.create_model(
     "FillReport",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     replacements=("int", ...),
     row_templates_expanded=("int", ...),
@@ -337,7 +352,7 @@ FillReport = pydantic.create_model(
 )
 Inventory = pydantic.create_model(
     "Inventory",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     slide_count=("int", ...),
     slide_width=("Optional[int]", ...),
@@ -351,7 +366,7 @@ Inventory = pydantic.create_model(
 )
 MediaItem = pydantic.create_model(
     "MediaItem",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     partname=("str", ...),
     content_type=("Optional[str]", ...),
@@ -361,7 +376,7 @@ MediaItem = pydantic.create_model(
 )
 Hit = pydantic.create_model(
     "Hit",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     source=("int", ...),
     slide_index=("int", ...),
@@ -373,7 +388,7 @@ Hit = pydantic.create_model(
 )
 SelectReport = pydantic.create_model(
     "SelectReport",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     dst=("str", ...),
     indices=("Tuple[int, ...]", ...),
@@ -383,13 +398,13 @@ SelectReport = pydantic.create_model(
 )
 SplitReport = pydantic.create_model(
     "SplitReport",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     outputs=("Tuple[SelectReport, ...]", ...),
 )
 MergeReport = pydantic.create_model(
     "MergeReport",
-    __config__=_CONFIG,
+    __base__=_Model,
     __module__=__name__,
     dst=("str", ...),
     source_slide_counts=("Tuple[int, ...]", ...),
@@ -399,14 +414,32 @@ MergeReport = pydantic.create_model(
     dropped_links=("Tuple[Tuple[int, str, str, str], ...]", ...),
     omitted_metadata=("Tuple[str, ...]", ...),
 )
+Section = pydantic.create_model(
+    "Section",
+    __base__=_Model,
+    __module__=__name__,
+    section_id=("Optional[str]", ...),
+    name=("Optional[str]", ...),
+    slide_ids=("Tuple[int, ...]", ...),
+)
+Bullet = pydantic.create_model(
+    "Bullet",
+    __base__=_Model,
+    __module__=__name__,
+    kind=("Literal['char', 'autonum', 'blip']", ...),
+    char=("Optional[str]", ...),
+    scheme=("Optional[str]", ...),
+    start_at=("Optional[int]", ...),
+)
 
-for _model in (Categories, Cell, Chart, ChartData, ChartNumberFormat, CoreProperties, Deck, DeckDiff, Diagnostic, FillReport, Hit, Inventory, MediaItem, MergeReport, Notes, Paragraph, Part, Picture, Placeholder, Plot, Relationship, ReplaceReport, Row, Run, SelectReport, Series, Shape, ShapeChange, Slide, SlideMove, SlideRef, SlideText, SplitReport, Table, TextChange, TextFrame, TextSpan,):
+for _model in (Bullet, Categories, Cell, Chart, ChartData, ChartNumberFormat, CoreProperties, Deck, DeckDiff, Diagnostic, FillReport, Hit, Inventory, MediaItem, MergeReport, Notes, Paragraph, Part, Picture, Placeholder, Plot, Relationship, ReplaceReport, Row, Run, Section, SelectReport, Series, Shape, ShapeChange, Slide, SlideMove, SlideRef, SlideText, SplitReport, Table, TextChange, TextFrame, TextSpan,):
     _model.model_rebuild(force=True)
 
 from_native = _native._fast_from_native_pydantic
 from_native.__module__ = __name__
 
 __all__ = [
+    "Bullet",
     "Categories",
     "Cell",
     "Chart",
@@ -431,6 +464,7 @@ __all__ = [
     "ReplaceReport",
     "Row",
     "Run",
+    "Section",
     "SelectReport",
     "Series",
     "Shape",

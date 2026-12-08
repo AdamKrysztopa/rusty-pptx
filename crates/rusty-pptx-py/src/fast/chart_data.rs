@@ -13,6 +13,7 @@ fast_class!(
         path: Vec<u32>,
         source: Py<PyString>,
         code: Py<PyString>,
+        source_linked: Option<bool>,
     },
     |s, py| format!(
         "<rusty_pptx.fast.ChartNumberFormat {} {}>",
@@ -33,6 +34,7 @@ fast_class!(
         plots: Py<PyTuple>,
         number_formats: Py<PyTuple>,
         diagnostics: Py<PyTuple>,
+        title: Option<Py<PyString>>,
     },
     |s, py| format!(
         "<rusty_pptx.fast.ChartData slide={} path={:?} {}>",
@@ -55,7 +57,8 @@ impl Materialise<'_> {
         let object = ChartNumberFormat {
             path: format.path.clone(),
             source: self.name(format.source),
-            code: self.repeated(&format.code),
+            code: self.shared_text(&format.code),
+            source_linked: format.source_linked,
         };
         Ok(kit::new(self.py, object)?.unbind())
     }
@@ -84,6 +87,7 @@ impl Materialise<'_> {
             plots,
             number_formats: self.tuple(formats)?,
             diagnostics: self.tuple(diagnostics)?,
+            title: self.title(model.chart.title.as_ref()),
         };
         Ok(kit::new(self.py, object)?.unbind())
     }

@@ -2,7 +2,8 @@
 
 use std::rc::Rc;
 
-use super::ctx::{Ctx, Res};
+use super::bullet::{Above, Inherits, Levels, style_level};
+use super::ctx::{Ctx, Res, xsd_bool};
 use super::model::{ParagraphModel, RunModel, Span, TextFrameModel, Underline};
 use super::names::Q;
 use super::source::{Lookup, Source};
@@ -42,27 +43,52 @@ impl<S: Source> Ctx<'_, S> {
         doc: &Document,
         body: NodeId,
         owner: S::Part,
+        inherits: Inherits,
     ) -> Res<TextFrameModel> {
         let q = Rc::clone(&self.q);
+        let list_style = doc.first_child_named(body, &q.lst_style)?;
+        let own = self.levels(doc, list_style, true)?;
+        let mut above = Above::Unread(inherits);
         let mut paragraphs = Vec::new();
         for p in doc.children(body)? {
             if !self.is(doc, p, &q.a_p)? {
                 continue;
             }
             self.path.push(paragraphs.len() as u32);
-            let paragraph = self.paragraph(doc, p, owner);
+            let paragraph = self.paragraph(doc, p, owner, &own, &mut above);
             self.path.pop();
             paragraphs.push(paragraph?);
         }
         Ok(TextFrameModel { paragraphs })
     }
 
-    fn paragraph(&mut self, doc: &Document, p: NodeId, owner: S::Part) -> Res<ParagraphModel> {
+    fn paragraph(
+        &mut self,
+        doc: &Document,
+        p: NodeId,
+        owner: S::Part,
+        own: &Levels,
+        above: &mut Above,
+    ) -> Res<ParagraphModel> {
         let q = Rc::clone(&self.q);
         let mut model = ParagraphModel::default();
+        let mut declared = None;
+        let mut level = 0;
         if let Some(p_pr) = doc.first_child_named(p, &q.p_pr)? {
             model.level = self.int_attr(doc, p_pr, &q.lvl)?.unwrap_or(0);
+            if !(0..=8).contains(&model.level) {
+                self.note(
+                    "bad-level",
+                    format!("paragraph level {} is outside 0 to 8", model.level),
+                );
+            }
+            level = doc.attr(p_pr, &q.lvl)?.map_or(0, style_level);
+            declared = self.declared(doc, p_pr, true)?;
         }
+        model.bullet = match declared.or_else(|| own.at(level)) {
+            Some(choice) => choice,
+            None => self.inherited_choice(above, owner, level)?.flatten(),
+        };
         let mut defaults: Option<Defaults> = None;
         for child in doc.children(p)? {
             if doc.kind(child)? != NodeKind::Element {
@@ -163,7 +189,7 @@ impl<S: Source> Ctx<'_, S> {
         Ok((run, explicit))
     }
 
-    /// An `xsd:boolean` attribute: `1`/`true`, `0`/`false`; anything else is `None` with a
+    /// An `xsd:boolean` attribute ([`xsd_bool`]); anything else is `None` with a
     /// `bad-enum` diagnostic.
     pub(super) fn bool_attr(
         &mut self,
@@ -171,15 +197,14 @@ impl<S: Source> Ctx<'_, S> {
         n: NodeId,
         name: &crate::xml::QName,
     ) -> Res<Option<bool>> {
-        match doc.attr(n, name)? {
-            None => Ok(None),
-            Some("1" | "true") => Ok(Some(true)),
-            Some("0" | "false") => Ok(Some(false)),
-            Some(other) => {
-                self.diag("bad-enum", format!("not a boolean: {other:?}"))?;
-                Ok(None)
-            }
+        let Some(text) = doc.attr(n, name)? else {
+            return Ok(None);
+        };
+        let value = xsd_bool(text);
+        if value.is_none() {
+            self.diag("bad-enum", format!("not a boolean: {text:?}"))?;
         }
+        Ok(value)
     }
 }
 

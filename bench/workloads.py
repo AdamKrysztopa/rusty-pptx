@@ -655,3 +655,12 @@ WORKLOADS: dict[str, Workload] = {
         ),
     )
 }
+
+
+def __getattr__(name: str):
+    """FW1–FW5, run by `bench.fp14_run`. Imported on demand: W0–W7 workers never load them."""
+    if name == "FAST_WORKLOADS":
+        from bench.fp14_jobs import FAST_WORKLOADS
+
+        return FAST_WORKLOADS
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

@@ -16,6 +16,7 @@ class Deck(Struct, frozen=True):
     parts: tuple[Part, ...]
     relationships: tuple[Relationship, ...]
     diagnostics: tuple[Diagnostic, ...]
+    sections: tuple[Section, ...] = ...
 
 class SlideText(Struct, frozen=True):
     index: int
@@ -23,6 +24,7 @@ class SlideText(Struct, frozen=True):
     title: str | None
     text: str
     notes: str | None
+    hidden: bool = ...
 
 class CoreProperties(Struct, frozen=True):
     title: str
@@ -62,6 +64,7 @@ class Slide(Struct, frozen=True):
     shapes: tuple[Shape, ...]
     notes: Notes | None
     relationships: tuple[Relationship, ...]
+    hidden: bool = ...
 
 class Notes(Struct, frozen=True):
     partname: str
@@ -85,6 +88,9 @@ class Shape(Struct, frozen=True):
     chart: Chart | None
     picture: Picture | None
     shapes: tuple[Shape, ...]
+    hidden: bool = ...
+    alt_text: str | None = ...
+    alt_title: str | None = ...
 
 class Placeholder(Struct, frozen=True):
     type: str
@@ -100,6 +106,7 @@ class Paragraph(Struct, frozen=True):
     level: int
     text: str
     runs: tuple[Run, ...]
+    bullet: Bullet | None = ...
 
 class Run(Struct, frozen=True):
     slide_index: int
@@ -140,6 +147,7 @@ class Chart(Struct, frozen=True):
     partname: str
     chart_type: str | None
     plots: tuple[Plot, ...]
+    title: str | None = ...
 
 class ChartData(Struct, frozen=True):
     slide_index: int
@@ -150,11 +158,13 @@ class ChartData(Struct, frozen=True):
     plots: tuple[Plot, ...]
     number_formats: tuple[ChartNumberFormat, ...]
     diagnostics: tuple[Diagnostic, ...]
+    title: str | None = ...
 
 class ChartNumberFormat(Struct, frozen=True):
     path: tuple[int, ...]
     source: str
     code: str
+    source_linked: bool | None = ...
 
 class Plot(Struct, frozen=True):
     slide_index: int
@@ -283,6 +293,17 @@ class MergeReport(Struct, frozen=True):
     dropped_links: tuple[tuple[int, str, str, str], ...]
     omitted_metadata: tuple[str, ...]
 
+class Section(Struct, frozen=True):
+    section_id: str | None
+    name: str | None
+    slide_ids: tuple[int, ...]
+
+class Bullet(Struct, frozen=True):
+    kind: Literal['char', 'autonum', 'blip']
+    char: str | None
+    scheme: str | None
+    start_at: int | None
+
 @overload
 def from_native(value: _fast.Deck) -> Deck: ...
 
@@ -393,3 +414,9 @@ def from_native(value: _fast.SplitReport) -> SplitReport: ...
 
 @overload
 def from_native(value: _fast.MergeReport) -> MergeReport: ...
+
+@overload
+def from_native(value: _fast.Section) -> Section: ...
+
+@overload
+def from_native(value: _fast.Bullet) -> Bullet: ...

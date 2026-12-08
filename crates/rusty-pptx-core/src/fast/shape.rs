@@ -1,13 +1,17 @@
 //! Shapes: the walk over a shape tree, kind, geometry (placeholders inherit it from layout and
 //! master as python-pptx's `shape.left` and friends do), pictures and groups.
 
+use std::collections::HashMap;
 use std::rc::Rc;
+use std::sync::{Arc, PoisonError};
 
 use super::budget::MAX_GROUP_DEPTH;
-use super::ctx::{Ctx, FastError, Res};
+use super::bullet::{Declared, Inherits, Levels};
+use super::ctx::{Ctx, FastError, Res, xsd_bool};
 use super::model::{PictureModel, PlaceholderModel, ShapeModel};
 use super::source::{Lookup, Source};
 use crate::enums::{PpPlaceholderType, PptxEnum, XmlEnum};
+use crate::error::Error;
 use crate::opc::constants::rt;
 use crate::oxml::pyval::PyVal;
 use crate::oxml::simpletypes::SimpleType;
@@ -24,12 +28,82 @@ pub(super) struct PhEntry {
     /// A `p:sp`, the only element a layout wraps in a class that inherits from the master.
     sp: bool,
     geom: [Option<i64>; 4],
+    bullets: Levels,
 }
 
-/// The placeholders of a layout or master, with the master a layout inherits from.
+/// The placeholders of a layout or master.
 pub(super) struct PhTable {
     entries: Vec<PhEntry>,
-    master: Option<Rc<PhTable>>,
+    /// The first entry with each index, which is how a layout is matched.
+    by_idx: HashMap<i64, usize>,
+    /// The first entry of each type, which is how a master is matched.
+    by_type: HashMap<PpPlaceholderType, usize>,
+    /// Title, body and other; only a master declares them.
+    text_styles: [Levels; 3],
+}
+
+#[derive(Default)]
+pub(super) enum Slot {
+    #[default]
+    Unread,
+    Unreadable(String),
+    Built(Arc<PhTable>),
+}
+
+/// A layout's placeholders and its master's.
+pub(super) struct Inheritance {
+    layout: Arc<PhTable>,
+    master: Option<Arc<PhTable>>,
+}
+
+/// Where one slide placeholder looks: entry numbers in an [`Inheritance`].
+pub(super) struct Chain {
+    base: Option<usize>,
+    above: Option<usize>,
+    style: usize,
+}
+
+fn text_style(ty: PpPlaceholderType) -> usize {
+    use PpPlaceholderType as T;
+    match ty {
+        T::Title | T::CenterTitle => 0,
+        T::Date | T::Footer | T::SlideNumber | T::Header => 2,
+        _ => 1,
+    }
+}
+
+impl Inheritance {
+    /// The master placeholder a layout one takes after, by type.
+    fn above(&self, base: &PhEntry) -> Option<usize> {
+        let wanted = master_type(base.ty)?;
+        self.master.as_ref()?.by_type.get(&wanted).copied()
+    }
+
+    /// The list styles a slide placeholder takes after, nearest first: the layout placeholder
+    /// with its index, the master placeholder of that one's kind, the master's text style.
+    /// Without such a layout placeholder only the last, by the slide placeholder's own type.
+    pub(super) fn chain(&self, ty: PpPlaceholderType, idx: i64) -> Chain {
+        let base = self.layout.by_idx.get(&idx).copied();
+        let entry = base.map(|n| &self.layout.entries[n]);
+        Chain {
+            base,
+            above: entry.and_then(|e| self.above(e)),
+            style: text_style(entry.map_or(ty, |e| e.ty)),
+        }
+    }
+
+    pub(super) fn at(&self, chain: &Chain, level: usize) -> Declared {
+        let own = chain
+            .base
+            .and_then(|n| self.layout.entries[n].bullets.at(level));
+        own.or_else(|| {
+            let master = self.master.as_ref()?;
+            let entry = chain
+                .above
+                .and_then(|n| master.entries[n].bullets.at(level));
+            entry.or_else(|| master.text_styles[chain.style].at(level))
+        })
+    }
 }
 
 /// `LayoutPlaceholder._base_placeholder`'s table; a type outside it is a `KeyError` upstream.
@@ -55,17 +129,16 @@ fn master_type(ty: PpPlaceholderType) -> Option<PpPlaceholderType> {
 
 /// What a slide placeholder reads of `slot` (left, top, width, height) when it has no value of
 /// its own: the layout placeholder with its index, which in turn asks the master by type.
-fn inherited(layout: &PhTable, idx: i64, slot: usize) -> Option<i64> {
-    let base = layout.entries.iter().find(|e| e.idx == idx)?;
+fn inherited(tables: &Inheritance, idx: i64, slot: usize) -> Option<i64> {
+    let base = &tables.layout.entries[*tables.layout.by_idx.get(&idx)?];
     if let Some(value) = base.geom[slot] {
         return Some(value);
     }
     if !base.sp {
         return None;
     }
-    let wanted = master_type(base.ty)?;
-    let master = layout.master.as_ref()?;
-    master.entries.iter().find(|e| e.ty == wanted)?.geom[slot]
+    let above = tables.above(base)?;
+    tables.master.as_ref()?.entries[above].geom[slot]
 }
 
 fn first_element_child(doc: &Document, n: NodeId) -> Res<Option<NodeId>> {
@@ -100,6 +173,14 @@ impl<S: Source> Ctx<'_, S> {
         Ok(out)
     }
 
+    /// The shape's own `p:cNvPr`, under its first child element.
+    pub(super) fn c_nv_pr(&self, doc: &Document, el: NodeId) -> Res<Option<NodeId>> {
+        Ok(match first_element_child(doc, el)? {
+            Some(nv) => doc.first_child_named(nv, &self.q.c_nv_pr)?,
+            None => None,
+        })
+    }
+
     pub(super) fn is_shape_tag(&self, doc: &Document, n: NodeId) -> Res<bool> {
         let name = doc.name(n)?;
         let q = &self.q;
@@ -121,10 +202,7 @@ impl<S: Source> Ctx<'_, S> {
         let q = Rc::clone(&self.q);
         let name = doc.name(el)?;
         let ph = self.ph_element(doc, el)?;
-        let c_nv_pr = match first_element_child(doc, el)? {
-            Some(nv) => doc.first_child_named(nv, &q.c_nv_pr)?,
-            None => None,
-        };
+        let c_nv_pr = self.c_nv_pr(doc, el)?;
         let shape_id = match c_nv_pr.map(|c| doc.attr(c, &q.id)).transpose()?.flatten() {
             Some(text) => self.int_text(text, "shape id")?.unwrap_or(0),
             None => 0,
@@ -133,6 +211,17 @@ impl<S: Source> Ctx<'_, S> {
             Some(c) => doc.attr(c, &q.name)?.unwrap_or_default().to_owned(),
             None => String::new(),
         };
+        let hidden = match c_nv_pr {
+            Some(c) => self.bool_attr(doc, c, &q.hidden)?.unwrap_or(false),
+            None => false,
+        };
+        let alt = |name: &QName| -> Res<Option<String>> {
+            Ok(match c_nv_pr {
+                Some(c) => doc.attr(c, name)?.map(str::to_owned),
+                None => None,
+            })
+        };
+        let (alt_text, alt_title) = (alt(&q.descr)?, alt(&q.title)?);
         let kind = self.kind(doc, el, &name, ph.is_some(), groups > 0)?;
         let placeholder = match ph {
             Some(ph) => Some(self.placeholder(doc, ph)?),
@@ -145,7 +234,7 @@ impl<S: Source> Ctx<'_, S> {
             && groups == 0
             && geom.iter().any(Option::is_none)
             && (name == q.sp || name == q.pic)
-            && let Some(layout) = self.layout_table(owner)?
+            && let Some(layout) = self.inheritance(owner)?
         {
             for (slot, value) in geom.iter_mut().enumerate() {
                 if value.is_none() {
@@ -162,7 +251,10 @@ impl<S: Source> Ctx<'_, S> {
         if name == q.sp
             && let Some(body) = doc.first_child_named(el, &q.tx_body)?
         {
-            text_frame = Some(self.text_frame(doc, body, owner)?);
+            let inherits = placeholder.map_or(Inherits::Presentation, |(ty, idx)| {
+                Inherits::Placeholder(ty, idx)
+            });
+            text_frame = Some(self.text_frame(doc, body, owner, inherits)?);
         } else if name == q.graphic_frame {
             if let Some(tbl) = self.graphic_child(doc, el, &q.tbl)? {
                 table = Some(self.table(doc, tbl, owner)?);
@@ -194,6 +286,9 @@ impl<S: Source> Ctx<'_, S> {
             chart,
             picture,
             shapes,
+            hidden,
+            alt_text,
+            alt_title,
         })
     }
 
@@ -278,7 +373,7 @@ impl<S: Source> Ctx<'_, S> {
             }
             let tx_box = match doc.first_child_named(el, &q.nv_sp_pr)? {
                 Some(nv) => match doc.first_child_named(nv, &q.c_nv_sp_pr)? {
-                    Some(c) => matches!(doc.attr(c, &q.tx_box)?, Some("1" | "true")),
+                    Some(c) => doc.attr(c, &q.tx_box)?.and_then(xsd_bool) == Some(true),
                     None => false,
                 },
                 None => false,
@@ -437,26 +532,91 @@ impl<S: Source> Ctx<'_, S> {
         Ok(model)
     }
 
-    /// The placeholders of the layout `slide` uses (and of its master), built once per part.
-    pub(super) fn layout_table(&mut self, slide: S::Part) -> Res<Option<Rc<PhTable>>> {
+    /// The placeholders of the layout `slide` uses and of its master, for geometry: a part of
+    /// the two that cannot be read is the parse's error.
+    pub(super) fn inheritance(&mut self, slide: S::Part) -> Res<Option<Inheritance>> {
         let Ok(layout) = self.src.related_by_type(Some(slide), rt::SLIDE_LAYOUT) else {
             return Ok(None);
         };
-        if let Some(table) = self.placeholders.get(&layout) {
-            return Ok(Some(Rc::clone(table)));
-        }
         let master = match self.src.related_by_type(Some(layout), rt::SLIDE_MASTER) {
-            Ok(master) => Some(self.ph_table(master, None)?),
+            Ok(master) => Some(self.ph_table(master)?),
             Err(_) => None,
         };
-        let table = self.ph_table(layout, master)?;
-        Ok(Some(table))
+        let layout = self.ph_table(layout)?;
+        Ok(Some(Inheritance { layout, master }))
     }
 
-    fn ph_table(&mut self, part: S::Part, master: Option<Rc<PhTable>>) -> Res<Rc<PhTable>> {
-        if let Some(table) = self.placeholders.get(&part) {
-            return Ok(Rc::clone(table));
+    /// The same for bullets, where such a part is only unavailable.
+    pub(super) fn style_inheritance(&mut self, slide: S::Part) -> Res<Option<Inheritance>> {
+        let Ok(part) = self.src.related_by_type(Some(slide), rt::SLIDE_LAYOUT) else {
+            return Ok(None);
+        };
+        let Some(layout) = self.style_table(part)? else {
+            return Ok(None);
+        };
+        let master = match self.src.related_by_type(Some(part), rt::SLIDE_MASTER) {
+            Ok(master) => self.style_table(master)?,
+            Err(_) => None,
+        };
+        Ok(Some(Inheritance { layout, master }))
+    }
+
+    /// `ph_table`, with a part that cannot be read noted once a slide. The failure is kept,
+    /// so that no later slide inflates and parses the part again.
+    fn style_table(&mut self, part: S::Part) -> Res<Option<Arc<PhTable>>> {
+        let why = match self.shared_table(part, true) {
+            Ok(Ok(table)) => return Ok(Some(table)),
+            Ok(Err(why)) => why,
+            Err(e) => unreadable(&e).ok_or(e)?,
+        };
+        let noted = Some((self.slide_index, part));
+        if self.unreadable != noted {
+            self.unreadable = noted;
+            let name = self.src.part_name(part);
+            self.note(
+                "style-unreadable",
+                format!("no bullet is inherited from {name}, which cannot be read: {why}"),
+            );
         }
+        Ok(None)
+    }
+
+    fn ph_table(&mut self, part: S::Part) -> Res<Arc<PhTable>> {
+        self.shared_table(part, false)?
+            .map_err(|why| Error::Value(why).into())
+    }
+
+    /// Built once a parse: lookup and build share the part's lock, so the first worker reads
+    /// while the others wait. `settle` takes the kept reason a part cannot be read; without it
+    /// the part is read again for its error. Only a failure of the part itself is kept.
+    fn shared_table(&mut self, part: S::Part, settle: bool) -> Res<Result<Arc<PhTable>, String>> {
+        if let Some(table) = self.placeholders.get(&part) {
+            return Ok(Ok(Arc::clone(table)));
+        }
+        let slot = self.common.slot(part);
+        let mut slot = slot.lock().unwrap_or_else(PoisonError::into_inner);
+        let table = match &*slot {
+            Slot::Built(table) => Arc::clone(table),
+            Slot::Unreadable(why) if settle => return Ok(Err(why.clone())),
+            Slot::Unread | Slot::Unreadable(_) => match self.read_table(part) {
+                Ok(table) => {
+                    let table = Arc::new(table);
+                    *slot = Slot::Built(Arc::clone(&table));
+                    table
+                }
+                Err(e) => {
+                    if let Some(why) = unreadable(&e) {
+                        *slot = Slot::Unreadable(why);
+                    }
+                    return Err(e);
+                }
+            },
+        };
+        self.placeholders.insert(part, Arc::clone(&table));
+        Ok(Ok(table))
+    }
+
+    fn read_table(&mut self, part: S::Part) -> Res<PhTable> {
         let q = Rc::clone(&self.q);
         let src = self.src;
         let doc = src.part_tree(part)?;
@@ -480,16 +640,48 @@ impl<S: Source> Ctx<'_, S> {
                 let name = doc.name(child)?;
                 let xfrm = self.xfrm(doc, child, &name)?;
                 let (geom, _) = self.read_xfrm(doc, xfrm, false)?;
+                let bullets = match doc.first_child_named(child, &q.tx_body)? {
+                    Some(body) => {
+                        let style = doc.first_child_named(body, &q.lst_style)?;
+                        self.levels(doc, style, false)?
+                    }
+                    None => Levels::default(),
+                };
                 entries.push(PhEntry {
                     ty: ty.unwrap_or(PpPlaceholderType::Object),
                     idx,
                     sp: name == q.sp,
                     geom,
+                    bullets,
                 });
             }
         }
-        let table = Rc::new(PhTable { entries, master });
-        self.placeholders.insert(part, Rc::clone(&table));
-        Ok(table)
+        let mut text_styles = <[Levels; 3]>::default();
+        if let Some(styles) = doc.first_child_named(doc.root(), &q.tx_styles)? {
+            for (slot, name) in text_styles.iter_mut().zip(&q.text_styles) {
+                let style = doc.first_child_named(styles, name)?;
+                *slot = self.levels(doc, style, false)?;
+            }
+        }
+        let (mut by_idx, mut by_type) = (HashMap::new(), HashMap::new());
+        for (n, entry) in entries.iter().enumerate() {
+            by_idx.entry(entry.idx).or_insert(n);
+            by_type.entry(entry.ty).or_insert(n);
+        }
+        Ok(PhTable {
+            entries,
+            by_idx,
+            by_type,
+            text_styles,
+        })
+    }
+}
+
+/// Why a part cannot be read, when the fault is the part's own: running out of memory or
+/// budget and a strict refusal belong to the parse.
+fn unreadable(e: &FastError) -> Option<String> {
+    match e {
+        FastError::Core(e) if !matches!(e, Error::Memory) => Some(e.to_string()),
+        _ => None,
     }
 }

@@ -11,18 +11,18 @@ import sys
 
 import pytest
 
-HEAD = """
+from tests import child_watch
+
+HEAD = (
+    child_watch.WATCHDOG
+    + """
 import gc, importlib, itertools, os, re, resource, sys, threading, time, weakref
-def _watch():
-    scale = 1 if sys.platform == "darwin" else 1024
-    while resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * scale < 768 * 2**20:
-        time.sleep(0.02)
-    os._exit(97)
-threading.Thread(target=_watch, daemon=True).start()
+watch(768)
 import @ROOT@ as lib
 def mod(name):
     return importlib.import_module(lib.__name__ + name)
 """
+)
 
 
 def run(root, source, timeout=20):
@@ -651,7 +651,7 @@ def test_a_call_waiting_for_the_package_lock_converts_with_the_limit_of_that_mom
     assert '"result": [700]' in out, out
 
 
-REVISION_CONTENDED = '\nimport io, json, os, random, resource, sys, threading, time\ndef _watch():\n    t0=time.monotonic()\n    while resource.getrusage(resource.RUSAGE_SELF).ru_maxrss < 768*2**20 and time.monotonic()-t0<60:\n        time.sleep(0.02)\n    os._exit(97)\nthreading.Thread(target=_watch, daemon=True).start()\nimport importlib\nlib = importlib.import_module("rusty_pptx")\nsys.set_int_max_str_digits(0)\nprs = lib.Presentation()\ncp = prs.core_properties\ncp.revision = int("1"*700)\nslide = prs.slides.add_slide(prs.slide_layouts[0])\ntree = slide.shapes._spTree\ntree.set("padding", random.Random(7).randbytes(14*2**20).hex())\nresult=[]; done=threading.Event()\ndef save():\n    prs.save(io.BytesIO()); done.set()\ndef read():\n    try:\n        v = cp.revision\n        result.append(len(str(v)) if v else v)\n    except Exception as e:\n        result.append(type(e).__name__+": "+str(e)[:50])\nsys.set_int_max_str_digits(START)\ns=threading.Thread(target=save); s.start(); time.sleep(0.03)\nw=threading.Thread(target=read); w.start(); time.sleep(0.05)\nwaiting = w.is_alive() and not done.is_set()\nsys.set_int_max_str_digits(AFTER)\nw.join(30); s.join(30)\nsys.set_int_max_str_digits(0)\n# what a direct read gives at the final limit, uncontended\nsys.set_int_max_str_digits(AFTER)\ntry:\n    v=cp.revision; direct = len(str(v)) if v else v\nexcept Exception as e:\n    direct = type(e).__name__\nprint(json.dumps({"START":START,"AFTER":AFTER,"waiting":waiting,"contended":result,"uncontended_at_after":direct}))\n'
+REVISION_CONTENDED = '\nimport io, json, os, random, resource, sys, threading, time\nwatch(768, 60)\nimport importlib\nlib = importlib.import_module("rusty_pptx")\nsys.set_int_max_str_digits(0)\nprs = lib.Presentation()\ncp = prs.core_properties\ncp.revision = int("1"*700)\nslide = prs.slides.add_slide(prs.slide_layouts[0])\ntree = slide.shapes._spTree\ntree.set("padding", random.Random(7).randbytes(14*2**20).hex())\nresult=[]; done=threading.Event()\ndef save():\n    prs.save(io.BytesIO()); done.set()\ndef read():\n    try:\n        v = cp.revision\n        result.append(len(str(v)) if v else v)\n    except Exception as e:\n        result.append(type(e).__name__+": "+str(e)[:50])\nsys.set_int_max_str_digits(START)\ns=threading.Thread(target=save); s.start(); time.sleep(0.03)\nw=threading.Thread(target=read); w.start(); time.sleep(0.05)\nwaiting = w.is_alive() and not done.is_set()\nsys.set_int_max_str_digits(AFTER)\nw.join(30); s.join(30)\nsys.set_int_max_str_digits(0)\n# what a direct read gives at the final limit, uncontended\nsys.set_int_max_str_digits(AFTER)\ntry:\n    v=cp.revision; direct = len(str(v)) if v else v\nexcept Exception as e:\n    direct = type(e).__name__\nprint(json.dumps({"START":START,"AFTER":AFTER,"waiting":waiting,"contended":result,"uncontended_at_after":direct}))\n'
 
 
 def contended_revision(start, after):
@@ -670,7 +670,7 @@ def test_core_properties_revision_converts_with_the_limit_of_the_moment_it_runs(
     assert got["contended"] == [got["uncontended_at_after"]], got
 
 
-DIGIT_CASES = '\nimport io, json, os, random, resource, sys, threading, time, importlib\nbudget=@BUDGET@; seed=@SEED@; t0=time.monotonic()\ndef _watch():\n    while resource.getrusage(resource.RUSAGE_SELF).ru_maxrss < 1536*2**20 and time.monotonic()-t0<budget+30:\n        time.sleep(0.02)\n    os._exit(97)\nthreading.Thread(target=_watch, daemon=True).start()\nrng=random.Random(seed)\nlibs={n:importlib.import_module(n) for n in ("pptx","rusty_pptx")}\nBIG="1"*700\ndef build(n):\n    sys.set_int_max_str_digits(0)\n    lib=libs[n]; prs=lib.Presentation()\n    slide=prs.slides.add_slide(prs.slide_layouts[0])\n    shape=slide.shapes[0]\n    shape._element.xpath(".//p:cNvPr")[0].set("id",BIG)\n    prs.core_properties.revision=int(BIG)\n    prs._element.xpath("./p:sldSz")[0].set("cx",BIG)\n    return prs,slide,shape\ndef entries(prs,slide,shape):\n    cp=prs.core_properties; tree=slide.shapes._spTree; shapes=slide.shapes\n    return {"shape_id":lambda: shape.shape_id,"revision":lambda: cp.revision,\n            "slide_width":lambda: prs.slide_width,"add_grpSp":lambda: tree.add_grpSp().get("id") if False else (tree.add_grpSp(), "ok")[1],\n            "next_shape_id":lambda: shapes._next_shape_id}\ndef outcome(f):\n    try:\n        v=f(); return ["ok", len(str(v)) if isinstance(v,int) and v else v]\n    except Exception as e:\n        return ["err",type(e).__name__,str(e)[:60]]\ncand=build("rusty_pptx"); orac=build("pptx")\ncand[1].shapes._spTree.set("padding", random.Random(7).randbytes(12*2**20).hex())\nce=entries(*cand); oe=entries(*orac)\ndirs=[(0,640),(640,0),(4300,640),(640,4300)]\ncount=0; diffs=[]; notwaiting=0\nwhile time.monotonic()-t0<budget:\n    name=rng.choice(list(ce)); s,a=rng.choice(dirs)\n    sys.set_int_max_str_digits(a); expected=outcome(oe[name])\n    sys.set_int_max_str_digits(s)\n    res=[]; done=threading.Event()\n    def save():\n        cand[0].save(io.BytesIO()); done.set()\n    sv=threading.Thread(target=save); sv.start(); time.sleep(0.02)\n    w=threading.Thread(target=lambda: res.append(outcome(ce[name]))); w.start(); time.sleep(0.03)\n    waiting=w.is_alive() and not done.is_set()\n    sys.set_int_max_str_digits(a)\n    w.join(30); sv.join(30)\n    count+=1\n    if not waiting: notwaiting+=1; continue\n    if res[0]!=expected: diffs.append([name,s,a,expected,res[0]])\nsys.set_int_max_str_digits(0)\nprint("SUMMARY",json.dumps({"seed":seed,"cases":count,"not_waiting":notwaiting,"differences":len(diffs),"seconds":round(time.monotonic()-t0,1)}))\nseen=set()\nfor d in diffs:\n    k=(d[0],d[1],d[2])\n    if k in seen: continue\n    seen.add(k); print("DIFF",json.dumps(d))\n'
+DIGIT_CASES = '\nimport io, json, os, random, resource, sys, threading, time, importlib\nbudget=@BUDGET@; seed=@SEED@; t0=time.monotonic()\nwatch(1536, budget+30)\nrng=random.Random(seed)\nlibs={n:importlib.import_module(n) for n in ("pptx","rusty_pptx")}\nBIG="1"*700\ndef build(n):\n    sys.set_int_max_str_digits(0)\n    lib=libs[n]; prs=lib.Presentation()\n    slide=prs.slides.add_slide(prs.slide_layouts[0])\n    shape=slide.shapes[0]\n    shape._element.xpath(".//p:cNvPr")[0].set("id",BIG)\n    prs.core_properties.revision=int(BIG)\n    prs._element.xpath("./p:sldSz")[0].set("cx",BIG)\n    return prs,slide,shape\ndef entries(prs,slide,shape):\n    cp=prs.core_properties; tree=slide.shapes._spTree; shapes=slide.shapes\n    return {"shape_id":lambda: shape.shape_id,"revision":lambda: cp.revision,\n            "slide_width":lambda: prs.slide_width,"add_grpSp":lambda: tree.add_grpSp().get("id") if False else (tree.add_grpSp(), "ok")[1],\n            "next_shape_id":lambda: shapes._next_shape_id}\ndef outcome(f):\n    try:\n        v=f(); return ["ok", len(str(v)) if isinstance(v,int) and v else v]\n    except Exception as e:\n        return ["err",type(e).__name__,str(e)[:60]]\ncand=build("rusty_pptx"); orac=build("pptx")\ncand[1].shapes._spTree.set("padding", random.Random(7).randbytes(12*2**20).hex())\nce=entries(*cand); oe=entries(*orac)\ndirs=[(0,640),(640,0),(4300,640),(640,4300)]\ncount=0; diffs=[]; notwaiting=0\nwhile time.monotonic()-t0<budget:\n    name=rng.choice(list(ce)); s,a=rng.choice(dirs)\n    sys.set_int_max_str_digits(a); expected=outcome(oe[name])\n    sys.set_int_max_str_digits(s)\n    res=[]; done=threading.Event()\n    def save():\n        cand[0].save(io.BytesIO()); done.set()\n    sv=threading.Thread(target=save); sv.start(); time.sleep(0.02)\n    w=threading.Thread(target=lambda: res.append(outcome(ce[name]))); w.start(); time.sleep(0.03)\n    waiting=w.is_alive() and not done.is_set()\n    sys.set_int_max_str_digits(a)\n    w.join(30); sv.join(30)\n    count+=1\n    if not waiting: notwaiting+=1; continue\n    if res[0]!=expected: diffs.append([name,s,a,expected,res[0]])\nsys.set_int_max_str_digits(0)\nprint("SUMMARY",json.dumps({"seed":seed,"cases":count,"not_waiting":notwaiting,"differences":len(diffs),"seconds":round(time.monotonic()-t0,1)}))\nseen=set()\nfor d in diffs:\n    k=(d[0],d[1],d[2])\n    if k in seen: continue\n    seen.add(k); print("DIFF",json.dumps(d))\n'
 
 
 @pytest.mark.parametrize("seed", [1, 2])
@@ -815,15 +815,11 @@ def test_no_conversion_takes_the_digit_limit_as_an_argument():
     assert readers == []
 
 
-PATCHED_GETTER = """
+PATCHED_GETTER = (
+    child_watch.WATCHDOG
+    + """
 import json, os, resource, sys, threading, time
-def _watch():
-    t0 = time.monotonic()
-    while resource.getrusage(resource.RUSAGE_SELF).ru_maxrss < 768 * 2**20 and time.monotonic() - t0 < 15:
-        time.sleep(0.05)
-    print("WATCHDOG", flush=True)
-    os._exit(97)
-threading.Thread(target=_watch, daemon=True).start()
+watch(768, 15, "WATCHDOG")
 kind, when, touch = "@KIND@", "@WHEN@", "@TOUCH@"
 state = {"prs": None, "other": None, "inside": False, "seen": []}
 def inner():
@@ -935,6 +931,7 @@ for limit in (640, 0, 4300):
 print(json.dumps({"reads": reads, "seen": state["seen"]}), flush=True)
 os._exit(0)
 """
+)
 
 
 REPLACED_FUNCTIONS = [

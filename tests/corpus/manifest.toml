@@ -2249,6 +2249,62 @@ redistribution = "public"
 purpose = "parity corpus deck"
 
 [[file]]
+path = "tests/corpus/vendored/60810.pptx"
+sha256 = "61afceb0365523ceba6fc00a525157148c2ddbdb3b5d843992ac3c107e9921bf"
+source = "https://raw.githubusercontent.com/apache/poi/2e87c6f045a251a5687016b3d1726ff55996195b/test-data/slideshow/60810.pptx"
+licence = "Apache-2.0"
+redistribution = "public"
+purpose = "FAST deck: hidden slides, sections, SmartArt"
+
+[[file]]
+path = "tests/corpus/vendored/Bar_List.pptx"
+sha256 = "3d467df34df975d6c5b0fb362930b0691520c84258345ed8d3a19fa19625c413"
+source = "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sd/qa/unit/data/pptx/Bar_List.pptx"
+licence = "MPL-2.0"
+redistribution = "public"
+purpose = "FAST deck: reordered SmartArt"
+
+[[file]]
+path = "tests/corpus/vendored/NumberedList-12ab-ab-34.pptx"
+sha256 = "7f8fcdd72c59b4dbcb7ba76e544dbba8cd663636ad04735f189dd7c159956e20"
+source = "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sd/qa/unit/data/pptx/NumberedList-12ab-ab-34.pptx"
+licence = "MPL-2.0"
+redistribution = "public"
+purpose = "FAST deck: numbering"
+
+[[file]]
+path = "tests/corpus/vendored/bug65551.pptx"
+sha256 = "45f9ddb5ef78d4da97c220dbf5e1aedcafcfddf338222ef958545c773d19e27c"
+source = "https://raw.githubusercontent.com/apache/poi/2e87c6f045a251a5687016b3d1726ff55996195b/test-data/slideshow/bug65551.pptx"
+licence = "Apache-2.0"
+redistribution = "public"
+purpose = "FAST deck: empty sections"
+
+[[file]]
+path = "tests/corpus/vendored/hidden_group_shape.pptx"
+sha256 = "bc152de991fe0a8d09f98857a28f6c322d29c811e90a993403d6b2317ef1a49c"
+source = "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sd/qa/unit/data/pptx/hidden_group_shape.pptx"
+licence = "MPL-2.0"
+redistribution = "public"
+purpose = "FAST deck: hidden group"
+
+[[file]]
+path = "tests/corpus/vendored/layouts.pptx"
+sha256 = "9c3d53afa3115de2ba72ec77637a616aeed505a6ff3b30a46db871c4edd32be5"
+source = "https://raw.githubusercontent.com/apache/poi/2e87c6f045a251a5687016b3d1726ff55996195b/test-data/slideshow/layouts.pptx"
+licence = "Apache-2.0"
+redistribution = "public"
+purpose = "FAST deck: inherited bullets"
+
+[[file]]
+path = "tests/corpus/vendored/tdf173712-liststyle.pptx"
+sha256 = "66f9fd6dfd2ab893620affbe889cfaa8378e0fda2ba6240e28ba089be9393f61"
+source = "https://raw.githubusercontent.com/LibreOffice/core/f208a0be42f3ed0b35ffc7b6236d2bc3d59eeb44/sd/qa/unit/data/pptx/tdf173712-liststyle.pptx"
+licence = "MPL-2.0"
+redistribution = "public"
+purpose = "FAST deck: list styles"
+
+[[file]]
 path = "tests/private/calibriz.ttf"
 sha256 = "f41ccc168a602923e52188ab9940f7a324100bea1e87bb11e096155719b21d65"
 source = "python-pptx-1.0.2 sdist:python_pptx-1.0.2/features/steps/test_files/calibriz.ttf"

@@ -14,13 +14,13 @@ fn ct_notes() -> &'static str {
 
 fn compact(deck: &DeckModel) -> String {
     let mut out = Vec::new();
-    deck.write_json(&mut out);
+    deck.write_json(&mut out).unwrap();
     String::from_utf8(out).unwrap()
 }
 
 fn pretty(deck: &DeckModel, indent: usize) -> String {
     let mut out = Vec::new();
-    deck.write_json_indented(&mut out, Some(indent));
+    deck.write_json_indented(&mut out, Some(indent)).unwrap();
     String::from_utf8(out).unwrap()
 }
 
@@ -56,6 +56,9 @@ fn shape_with(frame: Option<TextFrameModel>) -> ShapeModel {
         chart: None,
         picture: None,
         shapes: Vec::new(),
+        hidden: false,
+        alt_text: None,
+        alt_title: None,
     }
 }
 
@@ -71,6 +74,7 @@ fn deck_with_shape(shape: ShapeModel) -> DeckModel {
             shapes: vec![shape],
             notes: None,
             part_index: None,
+            hidden: false,
         }],
         ..DeckModel::default()
     }
@@ -107,6 +111,9 @@ fn table_frame(id: u32, rows: &[Vec<&str>]) -> String {
                 .map(|c| match *c {
                     "<spanned>" => "<a:tc hMerge=\"1\"/>".to_owned(),
                     "<none>" => "<a:tc/>".to_owned(),
+                    raw if raw.starts_with("<a:") => {
+                        format!("<a:tc><a:txBody><a:bodyPr/>{raw}</a:txBody></a:tc>")
+                    }
                     text => format!(
                         "<a:tc><a:txBody><a:bodyPr/>{}</a:txBody></a:tc>",
                         text.split('\n').map(para).collect::<String>()
@@ -144,11 +151,11 @@ fn an_empty_deck_is_an_object_with_empty_lists_in_the_field_order() {
     let deck = DeckModel::default();
     assert_eq!(
         compact(&deck),
-        r#"{"_":"Deck","schema_version":1,"slide_width":null,"slide_height":null,"core_properties":null,"slides":[],"parts":[],"relationships":[],"diagnostics":[]}"#
+        r#"{"_":"Deck","schema_version":1,"slide_width":null,"slide_height":null,"core_properties":null,"slides":[],"parts":[],"relationships":[],"diagnostics":[],"sections":[]}"#
     );
     assert_eq!(
         pretty(&deck, 2),
-        "{\n  \"_\": \"Deck\",\n  \"schema_version\": 1,\n  \"slide_width\": null,\n  \"slide_height\": null,\n  \"core_properties\": null,\n  \"slides\": [],\n  \"parts\": [],\n  \"relationships\": [],\n  \"diagnostics\": []\n}"
+        "{\n  \"_\": \"Deck\",\n  \"schema_version\": 1,\n  \"slide_width\": null,\n  \"slide_height\": null,\n  \"core_properties\": null,\n  \"slides\": [],\n  \"parts\": [],\n  \"relationships\": [],\n  \"diagnostics\": [],\n  \"sections\": []\n}"
     );
     assert_eq!(pretty(&deck, 0).lines().nth(1), Some("\"_\": \"Deck\","));
 }
@@ -226,6 +233,7 @@ fn floats_keep_full_precision_signed_zero_and_a_float_token() {
             categories: super::model::CategoriesModel::default(),
             series: vec![series(numbers.iter().copied().map(Some).collect())],
         }],
+        title: None,
     });
     let out = compact(&deck_with_shape(shape));
     let value = parsed(&out);
@@ -272,6 +280,7 @@ fn a_non_finite_scalar_in_a_model_is_null() {
                 None,
             ])],
         }],
+        title: None,
     });
     let value = parsed(&compact(&deck_with_shape(shape)));
     let shape = &value["slides"][0]["shapes"][0];
@@ -507,7 +516,7 @@ fn core_properties_write_moments_without_a_zone_and_zero_padded() {
 }
 
 fn texts(b: &Builder, notes: bool, tables: bool) -> Vec<super::SlideTextModel> {
-    extract_text(&b.parse(), notes, tables)
+    extract_text(&b.parse(), notes, tables, true)
 }
 
 #[test]
@@ -607,12 +616,12 @@ fn notes_are_none_when_off_or_without_a_frame_and_empty_when_the_frame_is_empty(
 }
 
 fn markdown(b: &Builder, notes: bool, tables: bool) -> String {
-    to_markdown(&b.parse(), notes, tables)
+    to_markdown(&b.parse(), notes, tables, true)
 }
 
 #[test]
 fn markdown_has_a_heading_per_slide_a_block_per_paragraph_and_one_final_line_feed() {
-    assert_eq!(to_markdown(&DeckModel::default(), true, true), "");
+    assert_eq!(to_markdown(&DeckModel::default(), true, true, true), "");
     let b = builder()
         .slide(slide(&format!(
             "{}{}",
@@ -707,5 +716,102 @@ fn the_exports_work_from_one_extracted_model_and_do_not_need_a_package() {
     let b = builder().slide(slide(&text_box(2, &para("x"))));
     let deck = extract(&b.package(), false).unwrap();
     drop(b);
-    assert_eq!(extract_text(&deck, true, true)[0].text, "x");
+    assert_eq!(extract_text(&deck, true, true, true)[0].text, "x");
+}
+
+#[test]
+fn a_paragraph_with_a_bullet_is_a_list_item_nested_under_the_items_above_it() {
+    let marked = |level: i64, bullet: &str, text: &str| {
+        format!("<a:p><a:pPr lvl=\"{level}\">{bullet}</a:pPr><a:r><a:t>{text}</a:t></a:r></a:p>")
+    };
+    let dot = "<a:buChar char=\"o\"/>";
+    let number = "<a:buAutoNum type=\"alphaLcPeriod\" startAt=\"3\"/>";
+    let first = [
+        marked(0, dot, "dot"),
+        marked(1, number, "number"),
+        marked(2, "<a:buBlip/>", "- picture"),
+        marked(12, dot, "deep"),
+        marked(1, dot, "back"),
+        marked(0, dot, " "),
+        marked(2, dot, "under back"),
+        marked(1, "<a:buNone/>", "plain"),
+        marked(3, dot, "orphan"),
+        marked(0, number, "one"),
+        marked(4, dot, "under one"),
+    ]
+    .concat();
+    let second = marked(2, dot, "next frame");
+    let deck = extract(
+        &builder()
+            .slide(slide(&(text_box(2, &first) + &text_box(3, &second))))
+            .package(),
+        false,
+    )
+    .unwrap();
+    let expected = [
+        "## Slide 1",
+        "- dot",
+        "  1. number",
+        "     - \\- picture",
+        "       - deep",
+        "  - back",
+        "    - under back",
+        "plain",
+        "- orphan",
+        "1. one",
+        "   - under one",
+        "<!-- -->",
+        "- next frame",
+    ];
+    assert_eq!(
+        to_markdown(&deck, true, true, true),
+        expected.join("\n\n") + "\n"
+    );
+}
+
+fn marked(level: i64, bullet: &str, text: &str) -> String {
+    format!("<a:p><a:pPr lvl=\"{level}\">{bullet}</a:pPr><a:r><a:t>{text}</a:t></a:r></a:p>")
+}
+
+const DOT: &str = "<a:buChar char=\"o\"/>";
+const NUMBER: &str = "<a:buAutoNum type=\"arabicPeriod\"/>";
+
+#[test]
+fn a_paragraph_without_a_bullet_ends_the_list_even_when_it_is_blank() {
+    let paragraphs = [
+        marked(0, NUMBER, "a"),
+        "<a:p><a:pPr><a:buNone/></a:pPr></a:p>".to_owned(),
+        marked(1, DOT, "b"),
+        marked(1, DOT, " "),
+        marked(1, DOT, "c"),
+    ]
+    .concat();
+    let b = builder().slide(slide(&text_box(2, &paragraphs)));
+    let deck = extract(&b.package(), false).unwrap();
+    assert_eq!(
+        to_markdown(&deck, true, true, true),
+        "## Slide 1\n\n1. a\n\n<!-- -->\n\n- b\n\n- c\n"
+    );
+}
+
+#[test]
+fn a_table_cell_writes_its_own_markers_and_numbers_them_by_level() {
+    let numbered = [
+        marked(0, NUMBER, "First"),
+        marked(1, NUMBER, "inner"),
+        marked(1, NUMBER, " "),
+        marked(1, NUMBER, "inner two"),
+        marked(0, NUMBER, "Second"),
+        marked(1, NUMBER, "inner again"),
+        "<a:p><a:r><a:t>plain</a:t></a:r></a:p>".to_owned(),
+        marked(0, NUMBER, "restart"),
+    ]
+    .concat();
+    let dotted = marked(0, DOT, "a") + &marked(0, DOT, "b");
+    let table = table_frame(2, &[vec![numbered.as_str(), dotted.as_str()]]);
+    let deck = extract(&builder().slide(slide(&table)).package(), false).unwrap();
+    assert_eq!(
+        to_markdown(&deck, true, true, true),
+        "## Slide 1\n\n| 1. First<br>1. inner<br> <br>2. inner two<br>2. Second<br>1. inner again<br>plain<br>1. restart | - a<br>- b |\n| --- | --- |\n"
+    );
 }

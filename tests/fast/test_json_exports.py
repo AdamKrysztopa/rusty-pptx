@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import collections
+import io
+import itertools
 import json
 import math
 import re
@@ -48,24 +50,12 @@ def order_problem(node, where="tree"):
     return None
 
 
-def squeeze(text: str) -> str:
-    """`text` without the line feeds and spaces that sit outside its strings."""
-    out, inside, escaped = [], False, False
-    for ch in text:
-        if inside:
-            out.append(ch)
-            if escaped:
-                escaped = False
-            elif ch == "\\":
-                escaped = True
-            elif ch == '"':
-                inside = False
-        elif ch == '"':
-            inside = True
-            out.append(ch)
-        elif ch not in "\n ":
-            out.append(ch)
-    return "".join(out)
+# a character list or a decoded copy of deck300 at indent 32 holds over 1 GB
+def squeeze(data: bytes) -> bytes:
+    """`data` without the line feeds and spaces that sit outside its strings."""
+    return re.sub(
+        rb'("[^"\\]*(?:\\.[^"\\]*)*")|[\n ]+', lambda found: found[1] or b"", data
+    )
 
 
 def never(name):
@@ -109,10 +99,10 @@ def test_indented_json_is_the_compact_tree_with_layout_whitespace(path, indent):
     data = fast.to_json(path, indent=indent)
     assert support.first_difference(load(data), load(compact)) is None
     assert order_problem(ordered(data)) is None
-    assert squeeze(data.decode("utf-8")) == compact.decode("utf-8")
+    assert squeeze(data) == compact
     step = indent or 1
-    for line in data.decode("utf-8").split("\n")[1:]:
-        lead = len(line) - len(line.lstrip(" "))
+    for line in itertools.islice(io.BytesIO(data), 1, None):
+        lead = len(line) - len(line.lstrip(b" "))
         assert lead % step == 0 if indent else lead == 0, (indent, line[:40])
 
 

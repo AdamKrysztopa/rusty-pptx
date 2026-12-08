@@ -11,9 +11,6 @@ import subprocess
 import zipfile
 from xml.etree import ElementTree as ET
 
-import rusty_pptx
-from rusty_pptx import fast
-
 from tests.fast import support
 
 MAKE = support.REPO / "tests" / "fast" / "make_slide_fixtures.py"
@@ -539,6 +536,8 @@ def planned_tree(sources, picks, *, renames=None, merge=False) -> dict:
 
 def assert_output(path, expected, diagnostics=()) -> dict:
     """The FAST reading of `path` is `expected`, with exactly `diagnostics`."""
+    from rusty_pptx import fast
+
     actual = support.candidate_tree(fast.parse(path))
     assert actual["diagnostics"] == list(diagnostics)
     support.assert_same(actual, expected)
@@ -563,4 +562,6 @@ def assert_oracle_reads(path, expected) -> None:
         if node.get("_") == "Relationship" and node["target"] in rename:
             node["target"] = rename[node["target"]]
     support.assert_same(result["tree"], view)
+    import rusty_pptx
+
     assert len(rusty_pptx.Presentation(str(path)).slides) == len(expected["slides"])

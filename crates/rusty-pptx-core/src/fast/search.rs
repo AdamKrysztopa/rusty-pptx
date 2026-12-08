@@ -173,6 +173,7 @@ struct Walk<'a> {
     slide_index: i64,
     slide_id: i64,
     notes: bool,
+    include_hidden: bool,
 }
 
 impl Walk<'_> {
@@ -182,7 +183,8 @@ impl Walk<'_> {
         self.notes = false;
         self.path.clear();
         self.shapes(&slide.shapes);
-        if let Some(n) = slide.notes.as_ref().filter(|_| notes) {
+        let shown = |n: &&NotesModel| self.include_hidden || !n.hidden;
+        if let Some(n) = slide.notes.as_ref().filter(|_| notes).filter(shown) {
             self.notes_body(n);
         }
     }
@@ -200,6 +202,9 @@ impl Walk<'_> {
 
     fn shapes(&mut self, shapes: &[ShapeModel]) {
         for (i, shape) in shapes.iter().enumerate() {
+            if shape.hidden && !self.include_hidden {
+                continue;
+            }
             self.path.push(i as u32);
             self.shape(shape);
             self.path.pop();
@@ -245,6 +250,7 @@ impl Walk<'_> {
             slide_index,
             slide_id,
             notes,
+            include_hidden: _,
         } = self;
         matcher.each(text, scratch, |start, end| {
             let begin = point + text[byte..start].chars().count();
@@ -265,8 +271,14 @@ impl Walk<'_> {
 
 /// Every match in `deck`: slides in order, each slide's shapes depth first (a shape's own frame,
 /// then its table cells row by row with spanned cells skipped, then its children), then the
-/// notes body when `notes`.
-pub fn search(deck: &DeckModel, matcher: &Matcher, notes: bool) -> Vec<HitModel> {
+/// notes body when `notes`. Without `include_hidden`, hidden slides and hidden shapes (with their
+/// subtrees) are passed over; every path keeps its own indexes.
+pub fn search(
+    deck: &DeckModel,
+    matcher: &Matcher,
+    notes: bool,
+    include_hidden: bool,
+) -> Vec<HitModel> {
     let mut walk = Walk {
         matcher,
         scratch: Scratch::default(),
@@ -275,8 +287,9 @@ pub fn search(deck: &DeckModel, matcher: &Matcher, notes: bool) -> Vec<HitModel>
         slide_index: 0,
         slide_id: 0,
         notes: false,
+        include_hidden,
     };
-    for slide in &deck.slides {
+    for slide in deck.slides.iter().filter(|s| include_hidden || !s.hidden) {
         walk.slide(slide, notes);
     }
     walk.hits
@@ -306,6 +319,7 @@ mod tests {
             slide_index: 0,
             slide_id: 0,
             notes: false,
+            include_hidden: true,
         };
         walk.paragraph(&paragraph);
         walk.hits
@@ -484,6 +498,9 @@ mod tests {
             chart: None,
             picture: None,
             shapes: children,
+            hidden: false,
+            alt_text: None,
+            alt_title: None,
         }
     }
 
@@ -511,6 +528,7 @@ mod tests {
             shapes,
             notes,
             part_index: None,
+            hidden: false,
         }
     }
 
@@ -545,6 +563,7 @@ mod tests {
             text_frame: Some(paragraphs(&["hit in notes"])),
             frame_in_source: true,
             placeholder_index: 1,
+            hidden: false,
         };
         let deck = DeckModel {
             slides: vec![
@@ -565,7 +584,7 @@ mod tests {
                 .collect()
         };
         assert_eq!(
-            at(&search(&deck, &matcher, true)),
+            at(&search(&deck, &matcher, true, true)),
             [
                 (0, 256, false, vec![0, 0], 0),
                 (0, 256, false, vec![0, 0, 0, 1], 2),
@@ -575,7 +594,11 @@ mod tests {
                 (3, 300, true, vec![1, 0], 0),
             ]
         );
-        assert!(search(&deck, &matcher, false).iter().all(|h| !h.notes));
+        assert!(
+            search(&deck, &matcher, false, true)
+                .iter()
+                .all(|h| !h.notes)
+        );
     }
 
     #[test]
@@ -585,12 +608,13 @@ mod tests {
             text_frame: Some(paragraphs(&[""])),
             frame_in_source: false,
             placeholder_index: 1,
+            hidden: false,
         };
         let deck = DeckModel {
             slides: vec![slide(0, 256, Vec::new(), Some(notes))],
             ..DeckModel::default()
         };
         let matcher = Matcher::new("x", false, false).unwrap();
-        assert!(search(&deck, &matcher, true).is_empty());
+        assert!(search(&deck, &matcher, true, true).is_empty());
     }
 }

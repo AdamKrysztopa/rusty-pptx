@@ -53,6 +53,7 @@ def as_dict(record) -> dict:
         "title": record.title,
         "text": record.text,
         "notes": record.notes,
+        "hidden": record.hidden,
     }
 
 

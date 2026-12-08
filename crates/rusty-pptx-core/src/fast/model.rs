@@ -1,6 +1,8 @@
 //! The plain-Rust shape of a parsed deck. No Python and no node ids: everything a binding needs
 //! is owned here.
 
+use std::sync::Arc;
+
 pub use crate::coreprops::Moment;
 pub use crate::py::PyInt;
 
@@ -13,6 +15,14 @@ pub struct DeckModel {
     pub parts: Vec<PartModel>,
     pub relationships: Vec<RelModel>,
     pub diagnostics: Vec<Diagnostic>,
+    pub sections: Vec<SectionModel>,
+}
+
+#[derive(Debug, PartialEq)]
+pub struct SectionModel {
+    pub section_id: Option<String>,
+    pub name: Option<String>,
+    pub slide_ids: Vec<i64>,
 }
 
 #[derive(Debug, PartialEq)]
@@ -85,6 +95,7 @@ pub struct SlideModel {
     pub notes: Option<NotesModel>,
     /// Index into `DeckModel::parts` of the slide's own part, whose relationships the slide shares.
     pub part_index: Option<usize>,
+    pub hidden: bool,
 }
 
 #[derive(Debug, PartialEq)]
@@ -98,6 +109,8 @@ pub struct NotesModel {
     /// Index of the notes placeholder among the notes slide's shapes: the first path step of the
     /// frame's paragraphs.
     pub placeholder_index: u32,
+    /// The placeholder's own `cNvPr/@hidden`.
+    pub hidden: bool,
 }
 
 #[derive(Debug, PartialEq)]
@@ -116,6 +129,9 @@ pub struct ShapeModel {
     pub chart: Option<ChartModel>,
     pub picture: Option<PictureModel>,
     pub shapes: Vec<ShapeModel>,
+    pub hidden: bool,
+    pub alt_text: Option<String>,
+    pub alt_title: Option<String>,
 }
 
 #[derive(Debug, PartialEq)]
@@ -143,6 +159,17 @@ pub struct ParagraphModel {
     pub text: String,
     pub runs: Vec<RunModel>,
     pub spans: Vec<Span>,
+    /// The marker PowerPoint shows before the paragraph; `None` when it shows none.
+    pub bullet: Option<Arc<BulletModel>>,
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+pub struct BulletModel {
+    /// `char`, `autonum` or `blip`.
+    pub kind: &'static str,
+    pub char: Option<String>,
+    pub scheme: Option<String>,
+    pub start_at: Option<i64>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -198,6 +225,8 @@ pub struct ChartModel {
     pub partname: String,
     pub chart_type: Option<&'static str>,
     pub plots: Vec<PlotModel>,
+    /// One allocation per distinct title: many frames may name one chart part.
+    pub title: Option<Arc<str>>,
 }
 
 #[derive(Debug, PartialEq)]
@@ -224,7 +253,7 @@ pub struct SeriesModel {
 }
 
 /// Every `Diagnostic::code` a parse can report.
-pub const DIAGNOSTIC_CODES: [&str; 11] = [
+pub const DIAGNOSTIC_CODES: [&str; 16] = [
     "bad-int",
     "bad-length",
     "bad-enum",
@@ -236,6 +265,11 @@ pub const DIAGNOSTIC_CODES: [&str; 11] = [
     "chart-multilevel-dropped",
     "chart-malformed",
     "notes-unreadable",
+    "section-dangling-slide",
+    "section-duplicate-slide",
+    "bad-level",
+    "bullet-conflict",
+    "style-unreadable",
 ];
 
 #[derive(Clone, Debug, PartialEq)]

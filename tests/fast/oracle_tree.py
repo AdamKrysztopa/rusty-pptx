@@ -18,8 +18,52 @@ from pptx.enum.shapes import MSO_SHAPE_TYPE
 from pptx.opc.constants import RELATIONSHIP_TYPE as RT
 from pptx.oxml.ns import qn
 from pptx.table import Table
+from pptx.text.text import TextFrame
 
 NOT_UP = "__oracle_error__"
+
+BULLETS = {
+    qn("a:buNone"): None,
+    qn("a:buChar"): "char",
+    qn("a:buAutoNum"): "autonum",
+    qn("a:buBlip"): "blip",
+}
+PLACEHOLDER_TYPES = frozenset(
+    [
+        "body",
+        "chart",
+        "clipArt",
+        "ctrTitle",
+        "dgm",
+        "dt",
+        "ftr",
+        "hdr",
+        "media",
+        "obj",
+        "pic",
+        "sldImg",
+        "sldNum",
+        "subTitle",
+        "tbl",
+        "title",
+    ]
+)
+# the master placeholder a layout placeholder of each type inherits from
+MASTER_TYPE = {
+    **dict.fromkeys(
+        ["body", "chart", "clipArt", "dgm", "media", "obj", "pic", "subTitle", "tbl"],
+        "body",
+    ),
+    "ctrTitle": "title",
+    "title": "title",
+    "dt": "dt",
+    "ftr": "ftr",
+    "sldNum": "sldNum",
+}
+TX_STYLE = {
+    **dict.fromkeys(("title", "ctrTitle"), "p:titleStyle"),
+    **dict.fromkeys(("dt", "ftr", "sldNum", "hdr"), "p:otherStyle"),
+}
 
 
 def rel_signature(rels):
@@ -128,10 +172,117 @@ def core_tree(prs):
     }
 
 
+# ---- bullets: python-pptx has no accessor for them, so this reads the XML as the file has it
+
+
+def integer(text, default=None):
+    try:
+        return int(text)
+    except (TypeError, ValueError):
+        return default
+
+
+def bullet_element(holder):
+    """The first of the four bullet elements `holder` declares, else None."""
+    if holder is None:
+        return None
+    return next((child for child in holder if child.tag in BULLETS), None)
+
+
+def bullet_of(p, styles):
+    """The marker of paragraph `p`: its own `a:pPr` decides, else the first of `styles` that
+    declares one at the paragraph's level. `a:buNone` decides as much as a marker does."""
+    pPr = p.pPr
+    found = bullet_element(pPr)
+    if found is None:
+        level = 0 if pPr is None else integer(pPr.get("lvl"), 0)
+        tag = qn(f"a:lvl{min(max(level, 0), 8) + 1}pPr")
+        for style in styles:
+            found = None if style is None else bullet_element(style.find(tag))
+            if found is not None:
+                break
+    if found is None or BULLETS[found.tag] is None:
+        return None
+    kind = BULLETS[found.tag]
+    numbered = kind == "autonum"
+    return {
+        "_": "Bullet",
+        "kind": kind,
+        "char": found.get("char") if kind == "char" else None,
+        "scheme": found.get("type") if numbered else None,
+        "start_at": integer(found.get("startAt")) if numbered else None,
+    }
+
+
+def list_style(shape_element):
+    body = None if shape_element is None else shape_element.find(qn("p:txBody"))
+    return None if body is None else body.find(qn("a:lstStyle"))
+
+
+def ph_of(element):
+    first = next((c for c in element if isinstance(c.tag, str)), None)
+    return None if first is None else first.find(f"{qn('p:nvPr')}/{qn('p:ph')}")
+
+
+def ph_type(ph):
+    kind = ph.get("type", "obj")
+    return kind if kind in PLACEHOLDER_TYPES else "obj"
+
+
+def related(part, reltype):
+    try:
+        return part.part_related_by(reltype)
+    except (KeyError, ValueError):
+        return None
+
+
 class Walker:
     def __init__(self, prs, slide_partnames):
         self.prs = prs
         self.slide_partnames = slide_partnames
+        self.placeholders = {}
+
+    # ---- style chains
+
+    def placeholders_of(self, part):
+        found = self.placeholders.get(part)
+        if found is None:
+            tree = part._element.find(f"{qn('p:cSld')}/{qn('p:spTree')}")
+            shapes = () if tree is None else tree.iter_shape_elms()
+            pairs = ((shape, ph_of(shape)) for shape in shapes)
+            found = [
+                (integer(ph.get("idx"), 0), ph_type(ph), shape)
+                for shape, ph in pairs
+                if ph is not None
+            ]
+            self.placeholders[part] = found
+        return found
+
+    def inherited_styles(self, element, part):
+        """What a slide shape's paragraphs inherit from after its own list style."""
+        ph = ph_of(element)
+        if ph is None:
+            return (self.prs.part._element.find(qn("p:defaultTextStyle")),)
+        layout = related(part, RT.SLIDE_LAYOUT)
+        if layout is None:
+            return ()
+        master = related(layout, RT.SLIDE_MASTER)
+        idx, kind = integer(ph.get("idx"), 0), ph_type(ph)
+        styles = []
+        match = next((e for e in self.placeholders_of(layout) if e[0] == idx), None)
+        if match is not None:
+            _, kind, shape = match
+            styles.append(list_style(shape))
+            wanted = MASTER_TYPE.get(kind)
+            if wanted and master is not None:
+                base = next(
+                    (s for _, t, s in self.placeholders_of(master) if t == wanted), None
+                )
+                styles.append(list_style(base))
+        if master is not None:
+            name = TX_STYLE.get(kind, "p:bodyStyle")
+            styles.append(master._element.find(f"{qn('p:txStyles')}/{qn(name)}"))
+        return tuple(styles)
 
     # ---- text
 
@@ -178,7 +329,9 @@ class Walker:
             "hyperlink": hyperlink,
         }
 
-    def frame_tree(self, tf, addr, part):
+    def frame_tree(self, tf, addr, part, inherited=()):
+        own = tf._txBody.find(qn("a:lstStyle"))
+        styles = (own, *inherited)
         paragraphs = []
         for p_idx, para in enumerate(tf.paragraphs):
             p = para._p
@@ -196,6 +349,7 @@ class Walker:
                     "level": level,
                     "text": para.text,
                     "runs": runs,
+                    "bullet": bullet_of(p, styles),
                 }
             )
         return {"_": "TextFrame", "paragraphs": paragraphs}
@@ -297,9 +451,11 @@ class Walker:
                         **s_addr,
                         "name": ser.name,
                         "index": ser.index,
-                        "values": list(ser.values),
-                        "x_values": cache_values(ser._element, "c:xVal"),
-                        "bubble_sizes": cache_values(ser._element, "c:bubbleSize"),
+                        "values": numbers(list(ser.values)),
+                        "x_values": numbers(cache_values(ser._element, "c:xVal")),
+                        "bubble_sizes": numbers(
+                            cache_values(ser._element, "c:bubbleSize")
+                        ),
                     }
                 )
             plots.append(
@@ -316,6 +472,7 @@ class Walker:
             "partname": str(chart_part.partname),
             "chart_type": chart_type,
             "plots": plots,
+            "title": chart_title(chart),
         }
 
     def shape_tree(self, shape, addr, part, inherit):
@@ -326,7 +483,8 @@ class Walker:
             ph = {"_": "Placeholder", "type": fmt.type.name, "idx": fmt.idx}
         tf = None
         if el.tag == qn("p:sp") and el.txBody is not None:
-            tf = self.frame_tree(shape.text_frame, addr, part)
+            inherited = self.inherited_styles(el, part)
+            tf = self.frame_tree(shape.text_frame, addr, part, inherited)
         table = None
         chart = None
         picture = None
@@ -363,6 +521,7 @@ class Walker:
             "chart": chart,
             "picture": picture,
             "shapes": children,
+            **attributes_of(el),
         }
 
     # ---- slides
@@ -407,7 +566,72 @@ class Walker:
             "shapes": shapes,
             "notes": self.notes_tree(slide, index, slide_id),
             "relationships": rel_tree(part.rels.values()),
+            "hidden": is_hidden_slide(slide),
         }
+
+
+def chart_title(chart):
+    """`chart.chart_title.text_frame.text` without the `c:tx` that read adds to a title that has
+    none: `None` without a title, `""` without rich text."""
+    if not chart.has_title:
+        return None
+    rich = chart._chartSpace.chart.title.find(f"{qn('c:tx')}/{qn('c:rich')}")
+    if rich is None:
+        return ""
+    return TextFrame(rich, None).text
+
+
+def xsd_int(text):
+    """`int(str_value)`, as python-pptx's `XsdUnsignedInt` reads it; `None` where it raises."""
+    try:
+        return None if text is None else int(text)
+    except ValueError:
+        return None
+
+
+def section_trees(prs):
+    """`p14:sectionLst` as the file has it; python-pptx has no accessor for sections."""
+    p14 = "{http://schemas.microsoft.com/office/powerpoint/2010/main}"
+    lists = [
+        found
+        for ext in prs.part._element.findall(f"{qn('p:extLst')}/{qn('p:ext')}")
+        for found in ext.findall(f"{p14}sectionLst")[:1]
+    ]
+    out = []
+    for section in lists[0].findall(f"{p14}section") if lists else ():
+        members = section.find(f"{p14}sldIdLst")
+        entries = () if members is None else members.findall(f"{p14}sldId")
+        texts = (entry.get("id") for entry in entries)
+        slide_ids = [value for value in map(xsd_int, texts) if value is not None]
+        out.append(
+            {
+                "_": "Section",
+                "section_id": section.get("id"),
+                "name": section.get("name"),
+                "slide_ids": slide_ids,
+            }
+        )
+    return out
+
+
+def collapsed(value):
+    """An attribute as `xsd:boolean` reads it, its XML white space collapsed."""
+    return None if value is None else value.strip(" \t\r\n")
+
+
+def is_hidden_slide(slide):
+    return collapsed(slide._element.get("show")) in ("0", "false")
+
+
+def attributes_of(el):
+    """The shape's own `p:cNvPr` as the file has it; python-pptx has no accessor for these."""
+    found = el.xpath("./*[1]/p:cNvPr")
+    get = found[0].get if found else lambda name: None
+    return {
+        "hidden": collapsed(get("hidden")) in ("1", "true"),
+        "alt_text": get("descr"),
+        "alt_title": get("title"),
+    }
 
 
 def empty_frame(addr):
@@ -424,6 +648,7 @@ def empty_frame(addr):
                 "level": 0,
                 "text": "",
                 "runs": [],
+                "bullet": None,
             }
         ],
     }
@@ -435,6 +660,11 @@ def effective(shape, attr):
     except KeyError:
         return None
     return None if value is None else int(value)
+
+
+def numbers(values):
+    """A series cache as the walk reports it; a JSON measurement replaces this."""
+    return values
 
 
 def cache_values(ser_el, tag):
@@ -471,22 +701,19 @@ def walk_deck(prs, timed=False):
     parts, relationships = package_tree(prs)
     core = core_tree(prs)
     sld_id_lst = prs.part._element.sldIdLst
-    slide_partnames = []
-    if sld_id_lst is not None:
-        for sld_id in sld_id_lst:
-            slide_partnames.append(str(prs.part.related_part(sld_id.rId).partname))
+    entries = [] if sld_id_lst is None else list(sld_id_lst)
+    listed = [prs.part.related_part(e.rId) for e in entries]
     sldSz = prs.part._element.sldSz
-    walker = Walker(prs, slide_partnames)
+    walker = Walker(prs, [str(part.partname) for part in listed])
     if sld_id_lst is None:
         slides = []
+    elif timed:
+        slides = [
+            walker.slide_tree(i, part.slide, entry.id)
+            for i, (entry, part) in enumerate(zip(entries, listed))
+        ]
     else:
-        if timed:
-            slides = [
-                walker.slide_tree(i, prs.part.related_part(e.rId).slide, e.id)
-                for i, e in enumerate(sld_id_lst)
-            ]
-        else:
-            slides = [walker.slide_tree(i, s, None) for i, s in enumerate(prs.slides)]
+        slides = [walker.slide_tree(i, s, None) for i, s in enumerate(prs.slides)]
     tree = {
         "_": "Deck",
         "schema_version": 1,
@@ -499,6 +726,7 @@ def walk_deck(prs, timed=False):
     }
     if timed:
         tree["diagnostics"] = []
+    tree["sections"] = section_trees(prs)
     return tree
 
 

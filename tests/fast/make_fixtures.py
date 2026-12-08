@@ -20,7 +20,7 @@ from pptx.chart.data import BubbleChartData, CategoryChartData, XyChartData
 from pptx.enum.chart import XL_CHART_TYPE
 from pptx.enum.text import MSO_UNDERLINE
 from pptx.oxml import parse_xml
-from pptx.oxml.ns import qn
+from pptx.oxml.ns import nsdecls, qn
 from pptx.util import Inches, Pt
 
 C = "http://schemas.openxmlformats.org/drawingml/2006/chart"
@@ -117,6 +117,20 @@ def string_x(chart, labels):
         etree.SubElement(pt, f"{{{C}}}v").text = label
 
 
+def sections(prs):
+    """Two PowerPoint sections, the second empty."""
+    p14 = "http://schemas.microsoft.com/office/powerpoint/2010/main"
+    members = "".join(f'<p14:sldId id="{s.slide_id}"/>' for s in prs.slides)
+    ext = parse_xml(
+        '<p:ext xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"'
+        f' xmlns:p14="{p14}" uri="{{521415D9-36F7-43E2-AB2F-B90AF26B5E84}}"><p14:sectionLst>'
+        f'<p14:section name="All" id="{{A}}"><p14:sldIdLst>{members}</p14:sldIdLst></p14:section>'
+        '<p14:section name="None" id="{B}"><p14:sldIdLst/></p14:section>'
+        "</p14:sectionLst></p:ext>"
+    )
+    etree.SubElement(prs.part._element, qn("p:extLst")).append(ext)
+
+
 def build_generated(path):
     prs = Presentation()
     props = prs.core_properties
@@ -154,6 +168,13 @@ def build_generated(path):
     box = first.shapes.add_textbox(Inches(1), Inches(5), Inches(2), Inches(1))
     box.text_frame.text = "rotated"
     box.rotation = 30
+    numbered = box.text_frame.paragraphs[0]._p.get_or_add_pPr()
+    numbered.append(
+        parse_xml(f'<a:buAutoNum {nsdecls("a")} type="arabicPeriod" startAt="3"/>')
+    )
+    body.paragraphs[0]._p.get_or_add_pPr().append(
+        parse_xml(f'<a:buChar {nsdecls("a")} char="-"/>')
+    )
     other = first.shapes.add_textbox(Inches(4), Inches(5), Inches(2), Inches(1))
     other._element.nvSpPr.cNvPr.set("id", str(box.shape_id))
 
@@ -210,6 +231,7 @@ def build_generated(path):
     no_body.remove(no_body.txBody)
     no_placeholder = blank(prs).notes_slide.notes_placeholder._element
     no_placeholder.getparent().remove(no_placeholder)
+    sections(prs)
     prs.save(path)
 
 

@@ -23,8 +23,7 @@ pub(crate) enum Ty {
     Class(&'static str),
 }
 
-// No field has a restore default at version 1; the first additive one uses these.
-#[allow(dead_code)]
+#[allow(dead_code)] // no field restores to `Zero`
 #[derive(Clone, Copy)]
 pub(crate) enum Default {
     None,

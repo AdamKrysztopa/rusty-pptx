@@ -23,7 +23,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from oracle_tree import changes, renames, snapshot
+from oracle_tree import changes, chart_title, collapsed, renames, snapshot
 from pptx import Presentation
 from pptx.chart.plot import PlotFactory
 from pptx.exc import InvalidXmlError
@@ -35,14 +35,15 @@ UNREADABLE = (ValueError, TypeError, InvalidXmlError)
 FORMAT_CODE = "./c:numRef/c:numCache/c:formatCode|./c:numLit/c:formatCode"
 
 
-def slides(prs):
-    """`(index, slide_id, slide)` read through the slide list."""
+def slides(prs, listed_ids=False):
+    """`(index, slide_id, slide)` read through the slide list. `listed_ids` takes each id from
+    its own entry, for a measurement; `slide.slide_id` searches the list again per slide."""
     lst = prs.part._element.sldIdLst
     if lst is None:
         return
     for index, entry in enumerate(lst):
         slide = prs.part.related_part(entry.rId).slide
-        yield index, slide.slide_id, slide
+        yield index, entry.id if listed_ids else slide.slide_id, slide
 
 
 def frames(shapes, path):
@@ -63,6 +64,40 @@ def format_of(source):
         return None
     found = source.xpath(FORMAT_CODE)
     return None if not found else (found[0].text or "")
+
+
+def number_format(path, source, code, source_linked=None):
+    return {
+        "_": "ChartNumberFormat",
+        "path": path,
+        "source": source,
+        "code": code,
+        "source_linked": source_linked,
+    }
+
+
+def label_formats(owner, path):
+    """The `c:numFmt`s of the owner's `c:dLbls` in document order, from the XML."""
+    labels = owner.find(qn("c:dLbls"))
+    out = []
+    own = None if labels is None else labels.find(qn("c:numFmt"))
+    for child in () if labels is None else labels:
+        at, source, found = path, "dLbls", child
+        if child.tag == qn("c:dLbl"):
+            found = child.find(qn("c:numFmt"))
+            idx = child.find(qn("c:idx"))
+            text = None if idx is None else idx.get("val")
+            if found is None or text is None or not text.isdigit():
+                continue
+            at, source = [*path, int(text)], "dLbl"
+        elif child is not own:
+            continue
+        code = found.get("formatCode")
+        if code is not None:
+            linked = {"1": True, "true": True, "0": False, "false": False}
+            flag = linked.get(collapsed(found.get("sourceLinked")))
+            out.append(number_format(at, source, code, flag))
+    return out
 
 
 def points(holder, errors, where, kind):
@@ -152,14 +187,7 @@ def chart_frame(slide, index, slide_id, shape, path, verify):
         first_cat = x_chart.find(qn("c:ser") + "/" + qn("c:cat"))
         code = format_of(first_cat)
         if code is not None:
-            formats.append(
-                {
-                    "_": "ChartNumberFormat",
-                    "path": p_path,
-                    "source": "cat",
-                    "code": code,
-                }
-            )
+            formats.append(number_format(p_path, "cat", code))
         is_xy = type(plot).__name__ in ("XyPlot", "BubblePlot")
         try:
             sers = list(plot.series)
@@ -182,14 +210,24 @@ def chart_frame(slide, index, slide_id, shape, path, verify):
             ):
                 code = format_of(element.find(qn(f"c:{tag}")))
                 if code is not None:
-                    formats.append(
-                        {
-                            "_": "ChartNumberFormat",
-                            "path": s_path,
-                            "source": source,
-                            "code": code,
-                        }
-                    )
+                    formats.append(number_format(s_path, source, code))
+        # the labels do not wait for a series reader
+        try:
+            elements = sorted(
+                x_chart.findall(qn("c:ser")),
+                key=lambda s: int(s.find(qn("c:order")).get("val")),
+            )
+        except (AttributeError, TypeError, ValueError):
+            elements = []
+        # XPath returns the union in document order
+        for dlbls in x_chart.xpath("./c:dLbls | ./c:ser/c:dLbls"):
+            owner = dlbls.getparent()
+            if owner.find(qn("c:dLbls")) is not dlbls:
+                continue
+            if owner is x_chart:
+                formats.extend(label_formats(owner, p_path))
+            elif owner in elements:
+                formats.extend(label_formats(owner, [*p_path, elements.index(owner)]))
         plots.append(
             {
                 "_": "Plot",
@@ -208,17 +246,18 @@ def chart_frame(slide, index, slide_id, shape, path, verify):
         "chart_type": chart_type,
         "plots": plots,
         "number_formats": formats,
+        "title": chart_title(chart),
         "errors": errors,
         "string_x": string_x,
     }
 
 
-def walk(prs, verify=False):
+def walk(prs, verify=False, listed_ids=False):
     """The chart records of an open presentation, no snapshot. `verify` reads every value cache a
     second time through `points()` and asserts it equals `series.values`; timed callers leave it
     off."""
     found = []
-    for index, slide_id, slide in slides(prs):
+    for index, slide_id, slide in slides(prs, listed_ids):
         for shape, shape_path in frames(slide.shapes, []):
             found.append(chart_frame(slide, index, slide_id, shape, shape_path, verify))
     return found

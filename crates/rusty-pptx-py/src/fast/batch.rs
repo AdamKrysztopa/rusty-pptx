@@ -347,7 +347,10 @@ fn pattern_error(error: PatternError) -> PyErr {
 #[kit::pyfunction]
 #[pyo3(
     name = "search",
-    signature = (sources, pattern, *, regex=false, ignore_case=false, notes=true, workers=None)
+    signature = (
+        sources, pattern, *, regex=false, ignore_case=false, notes=true, include_hidden=true,
+        workers=None
+    )
 )]
 pub(crate) fn fast_search<'py>(
     sources: &Bound<'py, PyAny>,
@@ -355,6 +358,7 @@ pub(crate) fn fast_search<'py>(
     regex: bool,
     ignore_case: bool,
     notes: bool,
+    include_hidden: bool,
     workers: Option<&Bound<'py, PyAny>>,
 ) -> PyResult<Bound<'py, PyList>> {
     let py = sources.py();
@@ -362,7 +366,7 @@ pub(crate) fn fast_search<'py>(
     let workers = workers_of(workers)?;
     let staged = stage(sources)?;
     let outcomes = dispatch(py, staged, workers, |model| {
-        rusty_pptx_core::fast::search(&model, &matcher, notes)
+        rusty_pptx_core::fast::search(&model, &matcher, notes, include_hidden)
     });
     let per_input = lowest_error_first(outcomes)?;
     let total = per_input.iter().map(Vec::len).sum();
@@ -442,9 +446,11 @@ pub(crate) fn fast_to_json_many<'py>(
     let staged = stage(sources)?;
     let outcomes = dispatch(py, staged, workers, |model| {
         let mut out = Vec::new();
-        model.write_json_indented(&mut out, indent);
-        out
-    });
+        model.write_json_indented(&mut out, indent).map(|()| out)
+    })
+    .into_iter()
+    .map(|outcome| outcome.and_then(|json| json.map_err(|e| failure(py, e.into()))))
+    .collect();
     results(py, outcomes, on_error, |json| {
         Ok(PyBytes::new(py, &json).into_any().unbind())
     })
@@ -455,12 +461,15 @@ pub(crate) fn fast_to_json_many<'py>(
 #[kit::pyfunction]
 #[pyo3(
     name = "extract_text_many",
-    signature = (sources, *, notes=false, tables=true, workers=None, on_error="raise")
+    signature = (
+        sources, *, notes=false, tables=true, include_hidden=true, workers=None, on_error="raise"
+    )
 )]
 pub(crate) fn fast_extract_text_many<'py>(
     sources: &Bound<'py, PyAny>,
     notes: bool,
     tables: bool,
+    include_hidden: bool,
     workers: Option<&Bound<'py, PyAny>>,
     on_error: &str,
 ) -> PyResult<Bound<'py, PyList>> {
@@ -469,7 +478,7 @@ pub(crate) fn fast_extract_text_many<'py>(
     let workers = workers_of(workers)?;
     let staged = stage(sources)?;
     let outcomes = dispatch(py, staged, workers, |model| {
-        extract_text(&model, notes, tables)
+        extract_text(&model, notes, tables, include_hidden)
     });
     results(py, outcomes, on_error, |records: Vec<SlideTextModel>| {
         Ok(slide_texts(py, records)?.into_any().unbind())

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -12,13 +13,16 @@ from tests.fast import support
 RUNNER = [str(support.REPO / "bench" / "fast_inventory.py")]
 
 
-def run(*args: str, timeout: int = 900) -> subprocess.CompletedProcess:
+def run(
+    *args: str, timeout: int = 900, env: dict | None = None
+) -> subprocess.CompletedProcess:
     return subprocess.run(
         [sys.executable, "-I", *RUNNER, *args],
         capture_output=True,
         text=True,
         cwd=support.REPO,
         timeout=timeout,
+        env=env,
         check=False,
     )
 
@@ -326,6 +330,8 @@ def test_one_real_pair_on_small_decks_writes_a_receipt_without_deck_content(
     tmp_path, fp6_deck
 ):
     out = tmp_path / "receipt.json"
+    scratch = tmp_path / "scratch"
+    scratch.mkdir()
     done = run(
         "--pairs",
         "1",
@@ -340,6 +346,7 @@ def test_one_real_pair_on_small_decks_writes_a_receipt_without_deck_content(
         "--allow-different-minors",
         "--out",
         str(out),
+        env={**os.environ, "TMPDIR": str(scratch)},
     )
     assert done.returncode == 0, done.stderr[-3000:]
     receipt = json.loads(out.read_text("utf-8"))
@@ -361,9 +368,4 @@ def test_one_real_pair_on_small_decks_writes_a_receipt_without_deck_content(
     assert extract["output"]["files"] == extract["oracle_output"]["files"] == 4
     assert extract["output"]["bytes"] == extract["oracle_output"]["bytes"] > 300_000
     assert set(receipt["verdicts"]) == {"speedup_50x", "rss_growth", "complete"}
-    leftovers = [
-        p
-        for p in (support.REPO / "features" / "_scratch" / "fp6").glob("*")
-        if p.is_dir()
-    ]
-    assert leftovers == [], "a job's output directory is removed"
+    assert list(scratch.iterdir()) == [], "the run removes what it creates"

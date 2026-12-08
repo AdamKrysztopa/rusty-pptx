@@ -45,8 +45,10 @@ CLASS_MODELS = {
     "Notes": "NotesModel",
     "Shape": "ShapeModel",
     "Placeholder": "PlaceholderModel",
+    "Section": "SectionModel",
     "TextFrame": "TextFrameModel",
     "Paragraph": "ParagraphModel",
+    "Bullet": "BulletModel",
     "Run": "RunModel",
     "Table": "TableModel",
     "Row": "RowModel",
@@ -67,6 +69,7 @@ EXCLUDED = {
     ("SlideModel", "part_index"),
     ("NotesModel", "placeholder_index"),
     ("NotesModel", "frame_in_source"),
+    ("NotesModel", "hidden"),
     ("ParagraphModel", "spans"),
 }
 RENAMED = {("PlaceholderModel", "ty"): "type"}
@@ -85,6 +88,7 @@ PROJECTED = {
 
 # The classes no model backs, and the fields whose Rust type does not say the public one.
 BINDING_TYPES = {
+    "Bullet": {"kind": "Literal['char', 'autonum', 'blip']"},
     "DeckDiff": {
         "added_slides": "tuple[SlideRef, ...]",
         "removed_slides": "tuple[SlideRef, ...]",
@@ -103,6 +107,7 @@ BINDING_TYPES = {
         "plots": "tuple[Plot, ...]",
         "number_formats": "tuple[ChartNumberFormat, ...]",
         "diagnostics": "tuple[Diagnostic, ...]",
+        "title": "str | None",
     },
     "ChartNumberFormat": {},
     "SlideRef": {},
@@ -140,7 +145,7 @@ CLASS_ORDER = (
     "Picture", "Chart", "ChartData", "ChartNumberFormat", "Plot", "Categories", "Series",
     "Diagnostic", "DeckDiff", "SlideRef", "SlideMove", "ShapeChange", "TextChange",
     "TextSpan", "ReplaceReport", "FillReport", "Inventory", "MediaItem", "Hit", "SelectReport",
-    "SplitReport", "MergeReport",
+    "SplitReport", "MergeReport", "Section", "Bullet",
 )  # fmt: skip
 
 METHODS = {
@@ -164,12 +169,20 @@ FUNCTIONS = {
     "to_json": (["src"], [("indent", "int | None", None)], "bytes"),
     "to_markdown": (
         ["src"],
-        [("notes", "bool", True), ("tables", "bool", True)],
+        [
+            ("notes", "bool", True),
+            ("tables", "bool", True),
+            ("include_hidden", "bool", True),
+        ],
         "str",
     ),
     "extract_text": (
         ["src"],
-        [("notes", "bool", False), ("tables", "bool", True)],
+        [
+            ("notes", "bool", False),
+            ("tables", "bool", True),
+            ("include_hidden", "bool", True),
+        ],
         "tuple[SlideText, ...]",
     ),
     "search": (
@@ -178,6 +191,7 @@ FUNCTIONS = {
             ("regex", "bool", False),
             ("ignore_case", "bool", False),
             ("notes", "bool", True),
+            ("include_hidden", "bool", True),
             ("workers", "int | None", None),
         ],
         "list[Hit]",
@@ -204,6 +218,7 @@ FUNCTIONS = {
         [
             ("notes", "bool", False),
             ("tables", "bool", True),
+            ("include_hidden", "bool", True),
             ("workers", "int | None", None),
             ("on_error", "Literal['raise', 'return']", "raise"),
         ],
@@ -212,6 +227,7 @@ FUNCTIONS = {
     "inventory": (["src"], [], "Inventory"),
     "metadata": (["src"], [], "CoreProperties"),
     "thumbnail": (["src"], [], "bytes | None"),
+    "read_part": (["src", "partname"], [], "bytes"),
     "extract_media": (
         ["src", "dest_dir"],
         [("workers", "int | None", None)],
@@ -244,6 +260,7 @@ PARAMETERS = {
     "template": SOURCE,
     "sources": "Iterable[_Source]",
     "pattern": "str",
+    "partname": "str",
     "dst": "str | PathLike[str]",
     "dest_dir": "str | PathLike[str]",
     "mapping": "Mapping[str, str]",
@@ -259,7 +276,18 @@ OVERRIDES = {
 MULTILINE = ("replace_text", "set_core_properties", "fill_template")
 
 # (class, field) -> the value a pickle written before the field existed restores it to.
-RESTORE_DEFAULTS: dict[tuple[str, str], object] = {}
+RESTORE_DEFAULTS: dict[tuple[str, str], object] = {
+    ("Slide", "hidden"): False,
+    ("SlideText", "hidden"): False,
+    ("Shape", "hidden"): False,
+    ("Shape", "alt_text"): None,
+    ("Shape", "alt_title"): None,
+    ("Chart", "title"): None,
+    ("ChartData", "title"): None,
+    ("ChartNumberFormat", "source_linked"): None,
+    ("Deck", "sections"): (),
+    ("Paragraph", "bullet"): None,
+}
 
 
 class SchemaError(Exception):
@@ -322,7 +350,7 @@ def model_structs(text: str) -> dict[str, list[tuple[str, str]]]:
 def model_type(rust: str) -> str:
     """The stub annotation of a field type of `model.rs`."""
     rust = rust.strip()
-    if rust == "String" or rust == "&'static str":
+    if rust in ("String", "&'static str", "Arc<str>"):
         return "str"
     simple = {
         "i64": "int", "u32": "int", "u64": "int", "bool": "bool", "f64": "float",
@@ -339,6 +367,9 @@ def model_type(rust: str) -> str:
     inner = re.fullmatch(r"Vec<(.+)>", rust)
     if inner:
         return f"tuple[{model_type(inner.group(1))}, ...]"
+    inner = re.fullmatch(r"Arc<(.+)>", rust)
+    if inner:
+        return model_type(inner.group(1))
     pair = re.fullmatch(r"\((.+)\)", rust)
     if pair:
         return f"tuple[{', '.join(map(model_type, split_top(pair.group(1))))}]"
@@ -482,9 +513,9 @@ def build_ledger(root: pathlib.Path = REPO) -> dict:
         seen = set()
         for field, rust in cls["fields"]:
             text = (
-                model_fields.get(field)
+                refine.get(field)
+                or model_fields.get(field)
                 or PROJECTED.get((name, field))
-                or refine.get(field)
             )
             if text is None:
                 try:
@@ -801,6 +832,14 @@ def mirror_annotation(text: str) -> str:
     return walk(parse_type(text))
 
 
+def mirror_default(field: dict) -> str | None:
+    """The source of the default a mirror gives `field`, which older JSON does not carry."""
+    if "restore_default" not in field:
+        return None
+    value = field["restore_default"]
+    return "()" if value in ((), []) else repr(value)
+
+
 def render_mirror_module(ledger: dict, kind: str) -> str:
     names = {c["name"] for c in ledger["classes"]}
     out = [
@@ -818,16 +857,27 @@ def render_mirror_module(ledger: dict, kind: str) -> str:
         "",
     ]
     if kind == "pydantic":
-        out += ["_CONFIG = pydantic.ConfigDict(frozen=True)", ""]
+        out.insert(out.index("import datetime  # noqa: F401") + 1, "import functools")
+        out += [
+            "",
+            "class _Model(pydantic.BaseModel):",
+            "    model_config = pydantic.ConfigDict(frozen=True)",
+            "    __setstate__ = functools.partialmethod(_native._fast_pydantic_setstate)",
+            "",
+            "",
+        ]
     for cls in ledger["classes"]:
-        fields = [(f["name"], mirror_annotation(f["type"])) for f in cls["fields"]]
+        fields = [
+            (f["name"], mirror_annotation(f["type"]), mirror_default(f))
+            for f in cls["fields"]
+        ]
         if kind == "pydantic":
             out += [
                 f"{cls['name']} = pydantic.create_model(",
                 f'    "{cls["name"]}",',
-                "    __config__=_CONFIG,",
+                "    __base__=_Model,",
                 "    __module__=__name__,",
-                *[f'    {n}=("{a}", ...),' for n, a in fields],
+                *[f'    {n}=("{a}", {d or "..."}),' for n, a, d in fields],
                 ")",
             ]
         else:
@@ -835,7 +885,10 @@ def render_mirror_module(ledger: dict, kind: str) -> str:
                 f"{cls['name']} = msgspec.defstruct(",
                 f'    "{cls["name"]}",',
                 "    [",
-                *[f'        ("{n}", "{a}"),' for n, a in fields],
+                *[
+                    f'        ("{n}", "{a}"{f", {d}" if d else ""}),'
+                    for n, a, d in fields
+                ],
                 "    ],",
                 "    frozen=True,",
                 "    module=__name__,",
@@ -877,7 +930,9 @@ def render_mirror_stub(ledger: dict, kind: str, header: str) -> str:
         if kind == "pydantic":
             out.append("    model_config: ClassVar[ConfigDict]")
         for field in cls["fields"]:
-            out.append(f"    {field['name']}: {ast.unparse(parse_type(field['type']))}")
+            annotation = ast.unparse(parse_type(field["type"]))
+            value = " = ..." if "restore_default" in field else ""
+            out.append(f"    {field['name']}: {annotation}{value}")
     for cls in ledger["classes"]:
         out += [
             "",

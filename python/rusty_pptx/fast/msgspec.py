@@ -21,6 +21,7 @@ Deck = msgspec.defstruct(
         ("parts", "Tuple[Part, ...]"),
         ("relationships", "Tuple[Relationship, ...]"),
         ("diagnostics", "Tuple[Diagnostic, ...]"),
+        ("sections", "Tuple[Section, ...]", ()),
     ],
     frozen=True,
     module=__name__,
@@ -33,6 +34,7 @@ SlideText = msgspec.defstruct(
         ("title", "Optional[str]"),
         ("text", "str"),
         ("notes", "Optional[str]"),
+        ("hidden", "bool", False),
     ],
     frozen=True,
     module=__name__,
@@ -92,6 +94,7 @@ Slide = msgspec.defstruct(
         ("shapes", "Tuple[Shape, ...]"),
         ("notes", "Optional[Notes]"),
         ("relationships", "Tuple[Relationship, ...]"),
+        ("hidden", "bool", False),
     ],
     frozen=True,
     module=__name__,
@@ -125,6 +128,9 @@ Shape = msgspec.defstruct(
         ("chart", "Optional[Chart]"),
         ("picture", "Optional[Picture]"),
         ("shapes", "Tuple[Shape, ...]"),
+        ("hidden", "bool", False),
+        ("alt_text", "Optional[str]", None),
+        ("alt_title", "Optional[str]", None),
     ],
     frozen=True,
     module=__name__,
@@ -155,6 +161,7 @@ Paragraph = msgspec.defstruct(
         ("level", "int"),
         ("text", "str"),
         ("runs", "Tuple[Run, ...]"),
+        ("bullet", "Optional[Bullet]", None),
     ],
     frozen=True,
     module=__name__,
@@ -225,6 +232,7 @@ Chart = msgspec.defstruct(
         ("partname", "str"),
         ("chart_type", "Optional[str]"),
         ("plots", "Tuple[Plot, ...]"),
+        ("title", "Optional[str]", None),
     ],
     frozen=True,
     module=__name__,
@@ -240,6 +248,7 @@ ChartData = msgspec.defstruct(
         ("plots", "Tuple[Plot, ...]"),
         ("number_formats", "Tuple[ChartNumberFormat, ...]"),
         ("diagnostics", "Tuple[Diagnostic, ...]"),
+        ("title", "Optional[str]", None),
     ],
     frozen=True,
     module=__name__,
@@ -250,6 +259,7 @@ ChartNumberFormat = msgspec.defstruct(
         ("path", "Tuple[int, ...]"),
         ("source", "str"),
         ("code", "str"),
+        ("source_linked", "Optional[bool]", None),
     ],
     frozen=True,
     module=__name__,
@@ -471,11 +481,33 @@ MergeReport = msgspec.defstruct(
     frozen=True,
     module=__name__,
 )
+Section = msgspec.defstruct(
+    "Section",
+    [
+        ("section_id", "Optional[str]"),
+        ("name", "Optional[str]"),
+        ("slide_ids", "Tuple[int, ...]"),
+    ],
+    frozen=True,
+    module=__name__,
+)
+Bullet = msgspec.defstruct(
+    "Bullet",
+    [
+        ("kind", "Literal['char', 'autonum', 'blip']"),
+        ("char", "Optional[str]"),
+        ("scheme", "Optional[str]"),
+        ("start_at", "Optional[int]"),
+    ],
+    frozen=True,
+    module=__name__,
+)
 
 from_native = _native._fast_from_native_msgspec
 from_native.__module__ = __name__
 
 __all__ = [
+    "Bullet",
     "Categories",
     "Cell",
     "Chart",
@@ -500,6 +532,7 @@ __all__ = [
     "ReplaceReport",
     "Row",
     "Run",
+    "Section",
     "SelectReport",
     "Series",
     "Shape",

@@ -1,10 +1,12 @@
 //! Compact JSON for a [`DeckModel`]. Names and nesting are those of the Python classes the
 //! binding builds, in the order of their fields, so a typed decoder reads it back.
 
-use std::io::Write;
+use std::fmt::Write as _;
 
 use crate::py::PyInt;
 
+use super::budget::{Bounded, MAX_JSON_BYTES};
+use super::ctx::FastError;
 use super::model::{
     CategoriesModel, CellModel, ChartModel, CorePropsModel, DeckModel, Diagnostic, Moment,
     NotesModel, ParagraphModel, PartModel, PictureModel, PlotModel, RelModel, RowModel, RunModel,
@@ -13,20 +15,30 @@ use super::model::{
 
 impl DeckModel {
     /// Appends the deck as one JSON object. `datetime`s are ISO 8601 strings, `None` is `null`,
-    /// a non-finite float is `null`, and a path is an array.
-    pub fn write_mirror_json(&self, out: &mut Vec<u8>) {
+    /// a non-finite float is `null`, and a path is an array. Over [`MAX_JSON_BYTES`] it is an
+    /// error and `out` is left as it was.
+    pub fn write_mirror_json(&self, out: &mut Vec<u8>) -> Result<(), FastError> {
+        self.write_mirror_json_within(out, MAX_JSON_BYTES)
+    }
+
+    pub(super) fn write_mirror_json_within(
+        &self,
+        out: &mut Vec<u8>,
+        max_bytes: usize,
+    ) -> Result<(), FastError> {
         let mut w = Writer {
-            out,
+            out: Bounded::new(out, max_bytes),
             slide_index: 0,
             slide_id: 0,
             path: Vec::new(),
         };
         w.deck(self);
+        w.out.finish()
     }
 }
 
 struct Writer<'a> {
-    out: &'a mut Vec<u8>,
+    out: Bounded<'a>,
     slide_index: i64,
     slide_id: i64,
     path: Vec<u32>,
@@ -34,7 +46,7 @@ struct Writer<'a> {
 
 impl Writer<'_> {
     fn raw(&mut self, text: &str) {
-        self.out.extend_from_slice(text.as_bytes());
+        self.out.put(text.as_bytes());
     }
 
     fn comma(&mut self) {
@@ -55,7 +67,7 @@ impl Writer<'_> {
         self.comma();
         self.out.push(b'"');
         self.raw(name);
-        self.out.extend_from_slice(b"\":");
+        self.out.put(b"\":");
     }
 
     fn int(&mut self, value: i64) {
@@ -92,6 +104,9 @@ impl Writer<'_> {
     }
 
     fn string(&mut self, text: &str) {
+        if self.out.over() {
+            return;
+        }
         self.out.push(b'"');
         let bytes = text.as_bytes();
         let mut start = 0;
@@ -105,18 +120,18 @@ impl Writer<'_> {
                 0x08 => b"\\b",
                 0x0c => b"\\f",
                 0..=0x1f => {
-                    self.out.extend_from_slice(&bytes[start..i]);
+                    self.out.put(&bytes[start..i]);
                     let _ = write!(self.out, "\\u{b:04x}");
                     start = i + 1;
                     continue;
                 }
                 _ => continue,
             };
-            self.out.extend_from_slice(&bytes[start..i]);
-            self.out.extend_from_slice(escape);
+            self.out.put(&bytes[start..i]);
+            self.out.put(escape);
             start = i + 1;
         }
-        self.out.extend_from_slice(&bytes[start..]);
+        self.out.put(&bytes[start..]);
         self.out.push(b'"');
     }
 
@@ -131,6 +146,9 @@ impl Writer<'_> {
     fn array<T>(&mut self, items: &[T], mut each: impl FnMut(&mut Self, usize, &T)) {
         self.out.push(b'[');
         for (i, item) in items.iter().enumerate() {
+            if self.out.over() {
+                break;
+            }
             self.comma();
             each(self, i, item);
         }
@@ -153,6 +171,9 @@ impl Writer<'_> {
     fn path_array(&mut self, path: &[u32]) {
         self.out.push(b'[');
         for step in path {
+            if self.out.over() {
+                break;
+            }
             self.comma();
             let _ = write!(self.out, "{step}");
         }
@@ -188,6 +209,17 @@ impl Writer<'_> {
         self.array(&deck.relationships, |w, _, r| w.relationship(r));
         self.key("diagnostics");
         self.array(&deck.diagnostics, |w, _, d| w.diagnostic(d));
+        self.key("sections");
+        self.array(&deck.sections, |w, _, s| {
+            w.open_object();
+            w.key("section_id");
+            w.option(&s.section_id, |w, v| w.string(v));
+            w.key("name");
+            w.option(&s.name, |w, v| w.string(v));
+            w.key("slide_ids");
+            w.array(&s.slide_ids, |w, _, id| w.int(*id));
+            w.close_object();
+        });
         self.close_object();
     }
 
@@ -288,6 +320,8 @@ impl Writer<'_> {
             .and_then(|i| parts.get(i))
             .map_or(&[][..], |p| p.relationships.as_slice());
         self.array(shared, |w, _, r| w.relationship(r));
+        self.key("hidden");
+        self.boolean(slide.hidden);
         self.close_object();
     }
 
@@ -346,6 +380,12 @@ impl Writer<'_> {
         self.option(&shape.picture, |w, p| w.picture(p));
         self.key("shapes");
         self.shapes(&shape.shapes);
+        self.key("hidden");
+        self.boolean(shape.hidden);
+        self.key("alt_text");
+        self.option(&shape.alt_text, |w, v| w.string(v));
+        self.key("alt_title");
+        self.option(&shape.alt_title, |w, v| w.string(v));
         self.close_object();
     }
 
@@ -365,6 +405,19 @@ impl Writer<'_> {
         self.string(&paragraph.text);
         self.key("runs");
         self.array(&paragraph.runs, |w, i, r| w.at(i, |w| w.run(r)));
+        self.key("bullet");
+        self.option(&paragraph.bullet, |w, bullet| {
+            w.open_object();
+            w.key("kind");
+            w.string(bullet.kind);
+            w.key("char");
+            w.option(&bullet.char, |w, v| w.string(v));
+            w.key("scheme");
+            w.option(&bullet.scheme, |w, v| w.string(v));
+            w.key("start_at");
+            w.option(&bullet.start_at, |w, v| w.int(*v));
+            w.close_object();
+        });
         self.close_object();
     }
 
@@ -446,6 +499,8 @@ impl Writer<'_> {
         self.option(&chart.chart_type, |w, v| w.string(v));
         self.key("plots");
         self.array(&chart.plots, |w, i, p| w.at(i, |w| w.plot(p)));
+        self.key("title");
+        self.option(&chart.title, |w, v| w.string(v));
         self.close_object();
     }
 

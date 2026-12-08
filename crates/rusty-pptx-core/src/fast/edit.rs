@@ -7,7 +7,7 @@ use std::io::Write;
 use memchr::memmem;
 
 use super::budget::{MAX_ARCHIVE_BYTES, MAX_GROUP_DEPTH};
-use super::ctx::FastError;
+use super::ctx::{FastError, xsd_bool};
 use super::names::Q;
 use crate::error::Error;
 use crate::opc::constants::rt;
@@ -497,7 +497,7 @@ pub(super) struct Walk<'d> {
 }
 
 pub(super) fn is_true(value: Option<&str>) -> bool {
-    matches!(value, Some("1" | "true"))
+    value.and_then(xsd_bool) == Some(true)
 }
 
 impl Walk<'_> {

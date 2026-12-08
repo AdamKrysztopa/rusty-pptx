@@ -2,6 +2,7 @@
 
 use std::rc::Rc;
 
+use super::bullet::Inherits;
 use super::ctx::{Ctx, Res};
 use super::model::{CellModel, RowModel, TableModel};
 use super::source::Source;
@@ -48,7 +49,7 @@ impl<S: Source> Ctx<'_, S> {
     fn cell(&mut self, doc: &Document, tc: NodeId, owner: S::Part) -> Res<CellModel> {
         let q = Rc::clone(&self.q);
         let text_frame = match doc.first_child_named(tc, &q.a_tx_body)? {
-            Some(body) => Some(self.text_frame(doc, body, owner)?),
+            Some(body) => Some(self.text_frame(doc, body, owner, Inherits::Nothing)?),
             None => None,
         };
         let grid_span = self.int_attr(doc, tc, &q.grid_span)?.unwrap_or(1);

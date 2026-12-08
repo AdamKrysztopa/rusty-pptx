@@ -393,8 +393,8 @@ def test_the_runtime_signature_of_parse_matches_the_stub():
     ("name", "defaults"),
     [
         ("to_json", {"indent": None}),
-        ("to_markdown", {"notes": True, "tables": True}),
-        ("extract_text", {"notes": False, "tables": True}),
+        ("to_markdown", {"notes": True, "tables": True, "include_hidden": True}),
+        ("extract_text", {"notes": False, "tables": True, "include_hidden": True}),
         ("inventory", {}),
         ("metadata", {}),
         ("thumbnail", {}),
@@ -544,7 +544,7 @@ def test_the_runtime_signature_of_a_batch_function_matches_the_stub(name):
         ),
         ("indent: int | None = ...", "indent: int = ..."),
         (
-            "*, notes: bool = ..., tables: bool = ...) -> str:",
+            "*, notes: bool = ..., tables: bool = ..., include_hidden: bool = ...) -> str:",
             "*, notes: bool = ...) -> str:",
         ),
         ("-> tuple[SlideText, ...]: ...", "-> list[SlideText]: ..."),
@@ -568,8 +568,8 @@ def test_the_runtime_signature_of_a_batch_function_matches_the_stub(name):
         ("indent: int | None = ...", "indent: int | None = 99"),
         ("strict: bool = ...", "strict: bool"),
         (
-            "*, notes: bool = ..., tables: bool = ...) -> str:",
-            "*, notes: bool = ..., tables: bool = ..., extra: int = ...) -> str:",
+            "*, notes: bool = ..., tables: bool = ..., include_hidden: bool = ...) -> str:",
+            "*, notes: bool = ..., tables: bool = ..., include_hidden: bool = ..., extra: int = ...) -> str:",
         ),
         (
             "    def slide_width(self) -> int | None: ...",

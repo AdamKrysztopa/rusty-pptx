@@ -1,24 +1,31 @@
 //! Chart export: the chart caches of every chart frame, addressed, without building the rest of
 //! the deck.
 
+use std::collections::HashMap;
 use std::rc::Rc;
+use std::sync::Arc;
 
 use super::budget::MAX_GROUP_DEPTH;
-use super::ctx::{Ctx, FastError, Res};
+use super::ctx::{Ctx, FastError, Res, to_i64};
 use super::extract::{Dangling, ListItem, SlideRef, presentation_part};
 use super::model::{ChartModel, Diagnostic};
 use super::source::Source;
 use crate::error::Error;
-use crate::xml::{Document, NodeId, NodeKind};
+use crate::py::parse_int;
+use crate::qn;
+use crate::xml::{Document, NodeId, NodeKind, QName};
 
-/// The cached number format of one chart data source, as stored.
+/// The number format of one chart data source's cache or of data labels, as stored.
 #[derive(Debug, PartialEq)]
 pub struct ChartNumberFormatModel {
-    /// The plot path for `cat`, the series path otherwise.
+    /// The plot path for `cat`, the series path for the other caches. For `dLbls` the plot or
+    /// series that owns the labels, and for `dLbl` that path plus the label's `c:idx`.
     pub path: Vec<u32>,
-    /// `cat`, `val`, `yVal`, `xVal` or `bubbleSize`.
+    /// `cat`, `val`, `yVal`, `xVal`, `bubbleSize`, `dLbls` or `dLbl`.
     pub source: &'static str,
-    pub code: String,
+    pub code: Arc<str>,
+    /// `@sourceLinked` of a label format; `None` for a cache's.
+    pub source_linked: Option<bool>,
 }
 
 /// One chart frame: where it is, what its chart part holds and what was said about it.
@@ -186,12 +193,91 @@ impl<S: Source> Ctx<'_, S> {
             return Ok(());
         };
         if let Some(code) = self.format_code(doc, source)? {
+            let code = self.shared_text(code);
             self.formats.push(ChartNumberFormatModel {
                 path: self.path.clone(),
                 source: name,
                 code,
+                source_linked: None,
             });
         }
+        Ok(())
+    }
+
+    /// The data-label formats of a plot, whose path is current, in the order of its XML: those of
+    /// its own `c:dLbls` and of each series in `series`, which keeps its position there.
+    pub(super) fn collect_plot_labels(
+        &mut self,
+        doc: &Document,
+        x_chart: NodeId,
+        series: &[NodeId],
+    ) -> Res<()> {
+        let positions: HashMap<NodeId, u32> = series.iter().copied().zip(0u32..).collect();
+        let labels = qn!("c:dLbls");
+        let own = doc.first_child_named(x_chart, &labels)?;
+        for child in doc.children(x_chart)? {
+            if Some(child) == own {
+                self.collect_label_formats(doc, child)?;
+            } else if let Some(&position) = positions.get(&child)
+                && let Some(of_series) = doc.first_child_named(child, &labels)?
+            {
+                self.path.push(position);
+                let read = self.collect_label_formats(doc, of_series);
+                self.path.pop();
+                read?;
+            }
+        }
+        Ok(())
+    }
+
+    /// The formats of one `c:dLbls`, which belongs to the plot or series at the current path.
+    fn collect_label_formats(&mut self, doc: &Document, labels: NodeId) -> Res<()> {
+        let (label, num_fmt) = (qn!("c:dLbl"), qn!("c:numFmt"));
+        // As for a `c:dLbl`, a second `c:numFmt` is not read.
+        let own = doc.first_child_named(labels, &num_fmt)?;
+        for child in doc.children(labels)? {
+            if Some(child) == own {
+                self.label_format(doc, child, "dLbls", None)?;
+            } else if self.is(doc, child, &label)?
+                && let Some(format) = doc.first_child_named(child, &num_fmt)?
+            {
+                let idx = match doc.first_child_named(child, &qn!("c:idx"))? {
+                    Some(idx) => doc.attr(idx, &QName::from_parts(None, "val"))?,
+                    None => None,
+                };
+                let idx = idx
+                    .and_then(|text| parse_int(text).as_ref().and_then(to_i64))
+                    .and_then(|idx| u32::try_from(idx).ok());
+                match idx {
+                    Some(idx) => self.label_format(doc, format, "dLbl", Some(idx))?,
+                    None => self.diag("chart-malformed", "data label has no usable c:idx")?,
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn label_format(
+        &mut self,
+        doc: &Document,
+        num_fmt: NodeId,
+        source: &'static str,
+        idx: Option<u32>,
+    ) -> Res<()> {
+        let Some(code) = doc.attr(num_fmt, &QName::from_parts(None, "formatCode"))? else {
+            return self.diag("chart-malformed", "data label format has no formatCode");
+        };
+        let code = self.shared_text(code.to_owned());
+        let linked = QName::from_parts(None, "sourceLinked");
+        let source_linked = self.bool_attr(doc, num_fmt, &linked)?;
+        let mut path = self.path.clone();
+        path.extend(idx);
+        self.formats.push(ChartNumberFormatModel {
+            path,
+            source,
+            code,
+            source_linked,
+        });
         Ok(())
     }
 }

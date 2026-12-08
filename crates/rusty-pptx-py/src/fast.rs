@@ -7,12 +7,13 @@ use std::collections::HashMap;
 use std::ffi::OsString;
 use std::io::Read;
 use std::path::PathBuf;
+use std::sync::Arc;
 use std::time::Instant;
 
 use pyo3::IntoPyObjectExt;
 use pyo3::basic::CompareOp;
 use pyo3::exceptions::{
-    PyIndexError, PyOSError, PyOverflowError, PyRuntimeError, PyTypeError, PyValueError,
+    PyIndexError, PyKeyError, PyOSError, PyOverflowError, PyRuntimeError, PyTypeError, PyValueError,
 };
 use pyo3::prelude::*;
 use pyo3::sync::PyOnceLock;
@@ -22,15 +23,15 @@ use pyo3::types::{
 };
 use rusty_pptx_core::fast::budget::MAX_ARCHIVE_BYTES;
 use rusty_pptx_core::fast::model::{
-    CategoriesModel, CellModel, ChartModel, CorePropsModel, DeckModel, Diagnostic, InventoryModel,
-    MediaItemModel, Moment, NotesModel, ParagraphModel, PartModel, PictureModel, PlotModel,
-    RelModel, RowModel, RunModel, SeriesModel, ShapeModel, SlideModel, TableModel, TextFrameModel,
-    Underline,
+    BulletModel, CategoriesModel, CellModel, ChartModel, CorePropsModel, DeckModel, Diagnostic,
+    InventoryModel, MediaItemModel, Moment, NotesModel, ParagraphModel, PartModel, PictureModel,
+    PlotModel, RelModel, RowModel, RunModel, SectionModel, SeriesModel, ShapeModel, SlideModel,
+    TableModel, TextFrameModel, Underline,
 };
 use rusty_pptx_core::fast::{
     ChartDataModel, ExtractOptions, FastError, LeanIndex, MAX_INDENT, MediaError, SCHEMA_VERSION,
-    SlideTextModel, extract_charts, extract_text, extract_with_options, metadata, thumbnail,
-    to_markdown,
+    SlideTextModel, extract_charts, extract_text, extract_with_options, member_name, metadata,
+    read_part, thumbnail, to_markdown,
 };
 use rusty_pptx_core::opc::zipio::ZipArchive;
 use rusty_pptx_core::opc::{DefaultRegistry, OpenOptions, Package, Seek, ZipMode};
@@ -532,6 +533,8 @@ fn plain_object<'py>(obj: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
         Slide,
         Notes,
         Placeholder,
+        Section,
+        Bullet,
         Picture,
         Chart,
         ChartData,
@@ -614,6 +617,7 @@ fast_class!(
         parts: Py<PyTuple>,
         relationships: Py<PyTuple>,
         diagnostics: Py<PyTuple>,
+        sections: Py<PyTuple>,
     },
     |s, py| format!(
         "<rusty_pptx.fast.Deck slides={} diagnostics={}>",
@@ -742,6 +746,7 @@ fast_class!(
         shapes: Py<PyTuple>,
         notes: Option<Py<Notes>>,
         relationships: Py<PyTuple>,
+        hidden: bool,
     },
     |s, py| format!(
         "<rusty_pptx.fast.Slide index={} shapes={}>",
@@ -781,6 +786,9 @@ fast_class!(
         chart: Option<Py<Chart>>,
         picture: Option<Py<Picture>>,
         shapes: Py<PyTuple>,
+        hidden: bool,
+        alt_text: Option<Py<PyString>>,
+        alt_title: Option<Py<PyString>>,
     },
     |s, py| format!(
         "<rusty_pptx.fast.Shape slide={} path={:?} kind={} id={}>",
@@ -788,6 +796,23 @@ fast_class!(
         s.path,
         s.kind.bind(py),
         s.shape_id
+    )
+);
+
+fast_class!(
+    Section,
+    "FastSection",
+    {
+        section_id: Option<Py<PyString>>,
+        name: Option<Py<PyString>>,
+        slide_ids: Py<PyTuple>,
+    },
+    |s, py| format!(
+        "<rusty_pptx.fast.Section {} slides={}>",
+        s.name
+            .as_ref()
+            .map_or_else(|| "None".to_owned(), |name| quoted(name, py)),
+        size(&s.slide_ids, py)
     )
 );
 
@@ -827,11 +852,31 @@ fast_class!(
         level: i64,
         text: Py<PyString>,
         runs: Py<PyTuple>,
+        bullet: Option<Py<Bullet>>,
     },
     |s, _| format!(
         "<rusty_pptx.fast.Paragraph slide={} path={:?}>",
         s.slide_index, s.path
     )
+);
+
+fast_class!(
+    Bullet,
+    "FastBullet",
+    {
+        kind: Py<PyString>,
+        char: Option<Py<PyString>>,
+        scheme: Option<Py<PyString>>,
+        start_at: Option<i64>,
+    },
+    |s, py| {
+        let detail = s.char.as_ref().or(s.scheme.as_ref());
+        format!(
+            "<rusty_pptx.fast.Bullet {}{}>",
+            s.kind.bind(py),
+            detail.map_or_else(String::new, |text| format!(" {}", quoted(text, py)))
+        )
+    }
 );
 
 fast_class!(
@@ -921,6 +966,7 @@ fast_class!(
         partname: Py<PyString>,
         chart_type: Option<Py<PyString>>,
         plots: Py<PyTuple>,
+        title: Option<Py<PyString>>,
     },
     |s, py| format!(
         "<rusty_pptx.fast.Chart {} plots={}>",
@@ -1003,7 +1049,11 @@ struct Materialise<'py> {
     py: Python<'py>,
     statics: HashMap<&'static str, Py<PyString>>,
     shared: HashMap<String, Py<PyString>>,
+    /// Chart titles by allocation; the `Arc` keeps its address from being used again.
+    texts: HashMap<usize, (Arc<str>, Py<PyString>)>,
     datetime: Option<Bound<'py, PyAny>>,
+    bullets: HashMap<Arc<BulletModel>, Py<Bullet>>,
+    bullets_at: HashMap<usize, (Arc<BulletModel>, Py<Bullet>)>,
     slide_index: i64,
     slide_id: i64,
     path: Vec<u32>,
@@ -1018,6 +1068,7 @@ struct Header {
     core_properties: Option<Py<CoreProperties>>,
     relationships: Py<PyTuple>,
     diagnostics: Py<PyTuple>,
+    sections: Py<PyTuple>,
 }
 
 impl<'py> Materialise<'py> {
@@ -1026,7 +1077,10 @@ impl<'py> Materialise<'py> {
             py,
             statics: HashMap::new(),
             shared: HashMap::new(),
+            texts: HashMap::new(),
             datetime: None,
+            bullets: HashMap::new(),
+            bullets_at: HashMap::new(),
             slide_index: 0,
             slide_id: 0,
             path: Vec::new(),
@@ -1039,6 +1093,21 @@ impl<'py> Materialise<'py> {
 
     fn ostring(&self, text: Option<&str>) -> Option<Py<PyString>> {
         text.map(|t| self.string(t))
+    }
+
+    fn title(&mut self, text: Option<&Arc<str>>) -> Option<Py<PyString>> {
+        text.map(|text| self.shared_text(text))
+    }
+
+    /// One object for each allocation the core shares, found by address.
+    fn shared_text(&mut self, text: &Arc<str>) -> Py<PyString> {
+        let key = Arc::as_ptr(text).cast::<u8>() as usize;
+        let py = self.py;
+        let (_, made) = self
+            .texts
+            .entry(key)
+            .or_insert_with(|| (Arc::clone(text), PyString::new(py, text).unbind()));
+        made.clone_ref(py)
     }
 
     /// A string that repeats across the deck, made once per parse.
@@ -1099,12 +1168,19 @@ impl<'py> Materialise<'py> {
             .map(|d| self.diagnostic(d))
             .collect::<PyResult<Items<DiagnosticObject>>>()?;
         let diagnostics = self.tuple(diagnostics)?;
+        let sections = model
+            .sections
+            .iter()
+            .map(|s| self.section(s))
+            .collect::<PyResult<Items<Section>>>()?;
+        let sections = self.tuple(sections)?;
         Ok(Header {
             parts,
             part_relationships,
             core_properties,
             relationships,
             diagnostics,
+            sections,
         })
     }
 
@@ -1123,6 +1199,7 @@ impl<'py> Materialise<'py> {
             parts: self.tuple(header.parts)?,
             relationships: header.relationships,
             diagnostics: header.diagnostics,
+            sections: header.sections,
         };
         Ok(kit::new(self.py, deck)?.unbind())
     }
@@ -1158,6 +1235,15 @@ impl<'py> Materialise<'py> {
             None => PyTuple::empty(self.py).unbind(),
         };
         self.slide(slide, shared)
+    }
+
+    fn section(&mut self, section: &SectionModel) -> PyResult<Py<Section>> {
+        let object = Section {
+            section_id: self.ostring(section.section_id.as_deref()),
+            name: self.ostring(section.name.as_deref()),
+            slide_ids: PyTuple::new(self.py, &section.slide_ids)?.unbind(),
+        };
+        Ok(kit::new(self.py, object)?.unbind())
     }
 
     fn part(&mut self, part: &PartModel) -> PyResult<(Py<Part>, Py<PyTuple>)> {
@@ -1292,6 +1378,7 @@ impl<'py> Materialise<'py> {
             shapes,
             notes,
             relationships,
+            hidden: slide.hidden,
         };
         Ok(kit::new(self.py, object)?.unbind())
     }
@@ -1362,6 +1449,9 @@ impl<'py> Materialise<'py> {
             chart,
             picture,
             shapes: children,
+            hidden: shape.hidden,
+            alt_text: self.ostring(shape.alt_text.as_deref()),
+            alt_title: self.ostring(shape.alt_title.as_deref()),
         };
         Ok(kit::new(self.py, object)?.unbind())
     }
@@ -1389,8 +1479,40 @@ impl<'py> Materialise<'py> {
             level: paragraph.level,
             text: self.string(&paragraph.text),
             runs: self.tuple(runs)?,
+            bullet: paragraph
+                .bullet
+                .as_ref()
+                .map(|b| self.bullet(b))
+                .transpose()?,
         };
         Ok(kit::new(self.py, object)?.unbind())
+    }
+
+    /// Equal markers of a parse are one object. A style source's marker is found by address,
+    /// so that a long one is hashed once and not at every paragraph.
+    fn bullet(&mut self, bullet: &Arc<BulletModel>) -> PyResult<Py<Bullet>> {
+        let address = Arc::as_ptr(bullet) as usize;
+        if let Some((_, found)) = self.bullets_at.get(&address) {
+            return Ok(found.clone_ref(self.py));
+        }
+        if let Some(found) = self.bullets.get(bullet) {
+            let found = found.clone_ref(self.py);
+            self.bullets_at
+                .insert(address, (Arc::clone(bullet), found.clone_ref(self.py)));
+            return Ok(found);
+        }
+        let object = Bullet {
+            kind: self.name(bullet.kind),
+            char: self.orepeated(bullet.char.as_deref()),
+            scheme: self.orepeated(bullet.scheme.as_deref()),
+            start_at: bullet.start_at,
+        };
+        let made = kit::new(self.py, object)?.unbind();
+        self.bullets
+            .insert(Arc::clone(bullet), made.clone_ref(self.py));
+        self.bullets_at
+            .insert(address, (Arc::clone(bullet), made.clone_ref(self.py)));
+        Ok(made)
     }
 
     fn run(&mut self, run: &RunModel) -> PyResult<Py<Run>> {
@@ -1482,6 +1604,7 @@ impl<'py> Materialise<'py> {
             partname: self.string(&chart.partname),
             chart_type: chart.chart_type.map(|t| self.name(t)),
             plots: self.plots(&chart.plots)?,
+            title: self.title(chart.title.as_ref()),
         };
         Ok(kit::new(self.py, object)?.unbind())
     }
@@ -1627,7 +1750,7 @@ fn classify<'a>(src: &'a Bound<'_, PyAny>) -> PyResult<Input<'a>> {
         return read_stream(src).map(Input::Owned);
     }
     Err(PyTypeError::new_err(
-        "parse() argument must be a path, bytes, a bytes-like object or a binary file object",
+        "the source must be a path, bytes, a bytes-like object or a binary file object",
     ))
 }
 
@@ -2127,22 +2250,25 @@ pub(crate) fn fast_to_json<'py>(
     let indent = indent_of(indent)?;
     let out = export(src, |model| {
         let mut out = Vec::new();
-        model.write_json_indented(&mut out, indent);
-        out
-    })?;
+        model.write_json_indented(&mut out, indent).map(|()| out)
+    })?
+    .map_err(|e| failure(src.py(), e.into()))?;
     Ok(PyBytes::new(src.py(), &out))
 }
 
 /// `rusty_pptx.fast.to_markdown`.
 #[guard_macros::guarded]
 #[kit::pyfunction]
-#[pyo3(name = "to_markdown", signature = (src, *, notes=true, tables=true))]
+#[pyo3(name = "to_markdown", signature = (src, *, notes=true, tables=true, include_hidden=true))]
 pub(crate) fn fast_to_markdown(
     src: &Bound<'_, PyAny>,
     notes: bool,
     tables: bool,
+    include_hidden: bool,
 ) -> PyResult<String> {
-    export(src, |model| to_markdown(model, notes, tables))
+    export(src, |model| {
+        to_markdown(model, notes, tables, include_hidden)
+    })
 }
 
 #[guard_macros::guarded_methods]
@@ -2197,11 +2323,12 @@ pub(crate) fn fast_parse_json<'py>(
 ) -> PyResult<Bound<'py, PyBytes>> {
     let py = src.py();
     let model = load(src, DeckJob::plain(strict), Reader::Lean, None)?.model;
-    let out = py.detach(move || {
-        let mut out = Vec::new();
-        model.write_mirror_json(&mut out);
-        out
-    });
+    let out = py
+        .detach(move || {
+            let mut out = Vec::new();
+            model.write_mirror_json(&mut out).map(|()| out)
+        })
+        .map_err(|e| failure(py, e.into()))?;
     Ok(PyBytes::new(py, &out))
 }
 
@@ -2214,6 +2341,7 @@ fast_class!(
         title: Option<String>,
         text: String,
         notes: Option<String>,
+        hidden: bool,
     },
     |s, _| format!(
         "<rusty_pptx.fast.SlideText index={} slide_id={}>",
@@ -2224,14 +2352,17 @@ fast_class!(
 /// `rusty_pptx.fast.extract_text`.
 #[guard_macros::guarded]
 #[kit::pyfunction]
-#[pyo3(name = "extract_text", signature = (src, *, notes=false, tables=true))]
+#[pyo3(name = "extract_text", signature = (src, *, notes=false, tables=true, include_hidden=true))]
 pub(crate) fn fast_extract_text<'py>(
     src: &Bound<'py, PyAny>,
     notes: bool,
     tables: bool,
+    include_hidden: bool,
 ) -> PyResult<Bound<'py, PyTuple>> {
     let py = src.py();
-    let records = export(src, |model| extract_text(model, notes, tables))?;
+    let records = export(src, |model| {
+        extract_text(model, notes, tables, include_hidden)
+    })?;
     slide_texts(py, records)
 }
 
@@ -2244,6 +2375,7 @@ fn slide_texts(py: Python<'_>, records: Vec<SlideTextModel>) -> PyResult<Bound<'
             title: r.title,
             text: r.text,
             notes: r.notes,
+            hidden: r.hidden,
         };
         out.push(kit::new(py, object)?);
     }
@@ -2318,6 +2450,25 @@ pub(crate) fn fast_thumbnail<'py>(
     Ok(bytes.map(|bytes| PyBytes::new(src.py(), &bytes)))
 }
 
+/// `rusty_pptx.fast.read_part`.
+#[guard_macros::guarded]
+#[kit::pyfunction]
+#[pyo3(name = "read_part", signature = (src, partname))]
+pub(crate) fn fast_read_part<'py>(
+    src: &Bound<'py, PyAny>,
+    partname: &str,
+) -> PyResult<Bound<'py, PyBytes>> {
+    let Some(name) = member_name(partname) else {
+        return Err(PyValueError::new_err(
+            "partname must not be empty or hold a NUL or a '..' segment",
+        ));
+    };
+    match on_archive(src, |archive| Ok(read_part(&archive, name)?))? {
+        Some(bytes) => Ok(PyBytes::new(src.py(), &bytes)),
+        None => Err(PyKeyError::new_err(partname.to_owned())),
+    }
+}
+
 /// The worker count `extract_media` runs on: the default, or `workers` when that is lower.
 fn media_workers(workers: Option<&Bound<'_, PyAny>>) -> PyResult<usize> {
     let default = default_parse_workers();
@@ -2376,6 +2527,8 @@ macro_rules! every_class {
             Notes => "Notes",
             Shape => "Shape",
             Placeholder => "Placeholder",
+            Section => "Section",
+            Bullet => "Bullet",
             TextFrame => "TextFrame",
             Paragraph => "Paragraph",
             Run => "Run",
@@ -2646,6 +2799,30 @@ pub(crate) fn fast_from_native_msgspec<'py>(
     mirror_of(value, Mirror::Msgspec)
 }
 
+/// `__setstate__` of the pydantic mirrors: a pickle written before a field existed gets the
+/// field's default, which `BaseModel` does not add on restore.
+#[guard_macros::guarded]
+#[kit::pyfunction]
+#[pyo3(name = "_fast_pydantic_setstate", signature = (model, state))]
+pub(crate) fn fast_pydantic_setstate(
+    model: &Bound<'_, PyAny>,
+    state: &Bound<'_, PyAny>,
+) -> PyResult<()> {
+    let py = model.py();
+    let values = state.get_item("__dict__")?;
+    let fields = model.get_type().getattr("model_fields")?;
+    for item in fields.call_method0("items")?.try_iter()? {
+        let (name, field): (Bound<'_, PyAny>, Bound<'_, PyAny>) = item?.extract()?;
+        if !values.contains(&name)? && !field.call_method0("is_required")?.is_truthy()? {
+            values.set_item(&name, field.call_method0("get_default")?)?;
+        }
+    }
+    py.import("pydantic")?
+        .getattr("BaseModel")?
+        .call_method1("__setstate__", (model, state))?;
+    Ok(())
+}
+
 mod slides;
 
 fn plain<T: pyo3::PyTypeInfo>(m: &Bound<'_, PyModule>, name: &str) -> PyResult<()> {
@@ -2670,6 +2847,8 @@ pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
         Notes => "Notes",
         Shape => "Shape",
         Placeholder => "Placeholder",
+        Section => "Section",
+        Bullet => "Bullet",
         TextFrame => "TextFrame",
         Paragraph => "Paragraph",
         Run => "Run",
@@ -2698,12 +2877,14 @@ pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
         fast_from_native_pydantic_kit,
     )?;
     kit::register_function_as(m, "_fast_from_native_msgspec", fast_from_native_msgspec_kit)?;
+    kit::register_function_as(m, "_fast_pydantic_setstate", fast_pydantic_setstate_kit)?;
     kit::register_function_as(m, "_fast_to_json", fast_to_json_kit)?;
     kit::register_function_as(m, "_fast_to_markdown", fast_to_markdown_kit)?;
     kit::register_function_as(m, "_fast_extract_text", fast_extract_text_kit)?;
     kit::register_function_as(m, "_fast_inventory", fast_inventory_kit)?;
     kit::register_function_as(m, "_fast_metadata", fast_metadata_kit)?;
     kit::register_function_as(m, "_fast_thumbnail", fast_thumbnail_kit)?;
+    kit::register_function_as(m, "_fast_read_part", fast_read_part_kit)?;
     kit::register_function_as(m, "_fast_extract_media", fast_extract_media_kit)?;
     kit::register_function_as(m, "_fast_parse", fast_parse_kit)?;
     kit::register_function_as(m, "_fast_parse_timed", fast_parse_timed_kit)?;

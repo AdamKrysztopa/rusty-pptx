@@ -12,20 +12,28 @@ pub struct SlideTextModel {
     pub title: Option<String>,
     pub text: String,
     pub notes: Option<String>,
+    pub hidden: bool,
 }
 
-/// The first top-level placeholder with `idx == 0`: what `slide.shapes.title` finds.
-fn title_shape(slide: &SlideModel) -> Option<&ShapeModel> {
+/// The first top-level placeholder with `idx == 0`: what `slide.shapes.title` finds. A hidden one
+/// leaves the slide without a title when `include_hidden` is false.
+fn title_shape(slide: &SlideModel, include_hidden: bool) -> Option<&ShapeModel> {
     slide
         .shapes
         .iter()
         .find(|s| s.placeholder.as_ref().is_some_and(|p| p.idx == 0))
+        .filter(|s| include_hidden || !s.hidden)
 }
 
-fn visit<'a>(shapes: &'a [ShapeModel], each: &mut impl FnMut(&'a ShapeModel)) {
-    for shape in shapes {
+/// Depth first; without `include_hidden` a hidden shape takes its subtree with it.
+fn visit<'a>(
+    shapes: &'a [ShapeModel],
+    include_hidden: bool,
+    each: &mut impl FnMut(&'a ShapeModel),
+) {
+    for shape in shapes.iter().filter(|s| include_hidden || !s.hidden) {
         each(shape);
-        visit(&shape.shapes, each);
+        visit(&shape.shapes, include_hidden, each);
     }
 }
 
@@ -64,18 +72,24 @@ fn table_text(table: &TableModel) -> String {
     out
 }
 
-fn notes_frame(slide: &SlideModel) -> Option<&TextFrameModel> {
+fn notes_frame(slide: &SlideModel, include_hidden: bool) -> Option<&TextFrameModel> {
     slide
         .notes
         .as_ref()
-        .filter(|n| n.frame_in_source)
+        .filter(|n| n.frame_in_source && (include_hidden || !n.hidden))
         .and_then(|n| n.text_frame.as_ref())
 }
 
-fn slide_text(slide: &SlideModel, notes: bool, tables: bool) -> SlideTextModel {
-    let title = title_shape(slide).and_then(|s| s.text_frame.as_ref().map(frame_text));
+fn slide_text(
+    slide: &SlideModel,
+    notes: bool,
+    tables: bool,
+    include_hidden: bool,
+) -> SlideTextModel {
+    let title =
+        title_shape(slide, include_hidden).and_then(|s| s.text_frame.as_ref().map(frame_text));
     let mut blocks: Vec<String> = Vec::new();
-    visit(&slide.shapes, &mut |shape| {
+    visit(&slide.shapes, include_hidden, &mut |shape| {
         if let Some(frame) = &shape.text_frame {
             blocks.push(frame_text(frame));
         }
@@ -89,15 +103,29 @@ fn slide_text(slide: &SlideModel, notes: bool, tables: bool) -> SlideTextModel {
         slide_id: slide.slide_id,
         title,
         text: blocks.join("\n"),
-        notes: notes_frame(slide).filter(|_| notes).map(frame_text),
+        notes: notes_frame(slide, include_hidden)
+            .filter(|_| notes)
+            .map(frame_text),
+        hidden: slide.hidden,
     }
 }
 
-/// One record per slide, in presentation order.
-pub fn extract_text(deck: &DeckModel, notes: bool, tables: bool) -> Vec<SlideTextModel> {
+/// The slides an export reads. Each keeps its own index when hidden ones are left out.
+fn slides(deck: &DeckModel, include_hidden: bool) -> impl Iterator<Item = &SlideModel> {
     deck.slides
         .iter()
-        .map(|slide| slide_text(slide, notes, tables))
+        .filter(move |s| include_hidden || !s.hidden)
+}
+
+/// One record per slide, in presentation order.
+pub fn extract_text(
+    deck: &DeckModel,
+    notes: bool,
+    tables: bool,
+    include_hidden: bool,
+) -> Vec<SlideTextModel> {
+    slides(deck, include_hidden)
+        .map(|slide| slide_text(slide, notes, tables, include_hidden))
         .collect()
 }
 
@@ -184,11 +212,63 @@ fn heading_text(text: &str) -> String {
     out
 }
 
-fn frame_blocks(frame: &TextFrameModel, blocks: &mut Vec<String>) {
-    for p in &frame.paragraphs {
-        if p.text.contains('\u{b}') || !p.text.trim().is_empty() {
-            blocks.push(block(&p.text));
+/// The blocks of one slide.
+struct Blocks {
+    out: Vec<String>,
+    /// The last block is a list item.
+    listed: bool,
+}
+
+impl Blocks {
+    fn push(&mut self, block: String) {
+        self.out.push(block);
+        self.listed = false;
+    }
+
+    /// `opens` is the first item of a list. Markdown joins it to a list just above, so an
+    /// empty comment ends that one.
+    fn item(&mut self, block: String, opens: bool) {
+        if opens && self.listed {
+            self.out.push("<!-- -->".to_owned());
         }
+        self.out.push(block);
+        self.listed = true;
+    }
+}
+
+fn blank(text: &str) -> bool {
+    !text.contains('\u{b}') && text.trim().is_empty()
+}
+
+fn frame_blocks(frame: &TextFrameModel, blocks: &mut Blocks) {
+    // The list items open above: their level and the column their text starts in. A text
+    // frame and a paragraph without a bullet end the list.
+    let mut open: Vec<(i64, usize)> = Vec::new();
+    for p in &frame.paragraphs {
+        let Some(bullet) = &p.bullet else {
+            open.clear();
+            if !blank(&p.text) {
+                blocks.push(block(&p.text));
+            }
+            continue;
+        };
+        if blank(&p.text) {
+            continue;
+        }
+        let text = block(&p.text);
+        let opens = open.is_empty();
+        let level = p.level.clamp(0, 8);
+        let marker = if bullet.kind == "autonum" {
+            "1. "
+        } else {
+            "- "
+        };
+        while open.last().is_some_and(|&(above, _)| above >= level) {
+            open.pop();
+        }
+        let indent = open.last().map_or(0, |&(_, column)| column);
+        open.push((level, indent + marker.len()));
+        blocks.item(format!("{:indent$}{marker}{text}", ""), opens);
     }
 }
 
@@ -196,9 +276,26 @@ fn cell_markdown(frame: Option<&TextFrameModel>, spanned: bool) -> String {
     match frame {
         Some(frame) if !spanned => {
             let mut out = String::new();
+            // A cell holds no Markdown list, so its numbers are written out, by level.
+            let mut counts = [0u64; 9];
             for (i, p) in frame.paragraphs.iter().enumerate() {
                 if i > 0 {
                     out.push_str("<br>");
+                }
+                match &p.bullet {
+                    None => counts = [0; 9],
+                    Some(bullet) if !blank(&p.text) => {
+                        let level = p.level.clamp(0, 8) as usize;
+                        counts[level + 1..].fill(0);
+                        if bullet.kind == "autonum" {
+                            counts[level] += 1;
+                            let _ = write!(out, "{}. ", counts[level]);
+                        } else {
+                            counts[level] = 0;
+                            out.push_str("- ");
+                        }
+                    }
+                    Some(_) => {}
                 }
                 out.push_str(&inline(&p.text));
             }
@@ -250,8 +347,8 @@ fn table_markdown(table: &TableModel) -> Option<String> {
     Some(out)
 }
 
-fn slide_markdown(slide: &SlideModel, notes: bool, tables: bool) -> String {
-    let title = title_shape(slide);
+fn slide_markdown(slide: &SlideModel, notes: bool, tables: bool, include_hidden: bool) -> String {
+    let title = title_shape(slide, include_hidden);
     let mut head = format!("## Slide {}", slide.index + 1);
     if let Some(frame) = title.and_then(|s| s.text_frame.as_ref()) {
         let spaced = frame_text(frame)
@@ -263,8 +360,11 @@ fn slide_markdown(slide: &SlideModel, notes: bool, tables: bool) -> String {
             head.push_str(&heading_text(&spaced));
         }
     }
-    let mut blocks = vec![head];
-    visit(&slide.shapes, &mut |shape| {
+    let mut blocks = Blocks {
+        out: vec![head],
+        listed: false,
+    };
+    visit(&slide.shapes, include_hidden, &mut |shape| {
         let is_title = title.is_some_and(|t| std::ptr::eq(t, shape));
         if let Some(frame) = shape.text_frame.as_ref().filter(|_| !is_title) {
             frame_blocks(frame, &mut blocks);
@@ -276,20 +376,18 @@ fn slide_markdown(slide: &SlideModel, notes: bool, tables: bool) -> String {
             blocks.push(text);
         }
     });
-    if notes && let Some(frame) = notes_frame(slide) {
+    if notes && let Some(frame) = notes_frame(slide, include_hidden) {
         blocks.push("### Notes".to_owned());
         frame_blocks(frame, &mut blocks);
     }
-    blocks.join("\n\n")
+    blocks.out.join("\n\n")
 }
 
 /// The deck as Markdown: one section per slide in presentation order, a final line feed, and the
 /// empty string for a deck without slides.
-pub fn to_markdown(deck: &DeckModel, notes: bool, tables: bool) -> String {
-    let mut out = deck
-        .slides
-        .iter()
-        .map(|slide| slide_markdown(slide, notes, tables))
+pub fn to_markdown(deck: &DeckModel, notes: bool, tables: bool, include_hidden: bool) -> String {
+    let mut out = slides(deck, include_hidden)
+        .map(|slide| slide_markdown(slide, notes, tables, include_hidden))
         .collect::<Vec<_>>()
         .join("\n\n");
     if !out.is_empty() {

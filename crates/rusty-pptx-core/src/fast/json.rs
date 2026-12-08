@@ -2,6 +2,8 @@
 
 use std::fmt::Write as _;
 
+use super::budget::{Bounded, MAX_JSON_BYTES};
+use super::ctx::FastError;
 use super::model::{
     CategoriesModel, CellModel, ChartModel, CorePropsModel, DeckModel, Diagnostic, Moment,
     NotesModel, ParagraphModel, PictureModel, PlotModel, PyInt, RelModel, RowModel, RunModel,
@@ -15,15 +17,29 @@ pub const MAX_INDENT: usize = 32;
 
 impl DeckModel {
     /// Compact JSON: no whitespace, no BOM, no final newline.
-    pub fn write_json(&self, out: &mut Vec<u8>) {
-        self.write_json_indented(out, None);
+    pub fn write_json(&self, out: &mut Vec<u8>) -> Result<(), FastError> {
+        self.write_json_indented(out, None)
     }
 
     /// `None` is compact; `Some(n)` puts every element on its own line, `n` spaces per level.
-    pub fn write_json_indented(&self, out: &mut Vec<u8>, indent: Option<usize>) {
+    /// Over [`MAX_JSON_BYTES`] it is an error and `out` is left as it was.
+    pub fn write_json_indented(
+        &self,
+        out: &mut Vec<u8>,
+        indent: Option<usize>,
+    ) -> Result<(), FastError> {
+        self.write_json_within(out, indent, MAX_JSON_BYTES)
+    }
+
+    pub(super) fn write_json_within(
+        &self,
+        out: &mut Vec<u8>,
+        indent: Option<usize>,
+        max_bytes: usize,
+    ) -> Result<(), FastError> {
         let mut emit = Emit {
             w: Json {
-                out,
+                out: Bounded::new(out, max_bytes),
                 indent,
                 level: 0,
                 empty: true,
@@ -33,11 +49,12 @@ impl DeckModel {
             path: Vec::new(),
         };
         emit.deck(self);
+        emit.w.out.finish()
     }
 }
 
 struct Json<'a> {
-    out: &'a mut Vec<u8>,
+    out: Bounded<'a>,
     indent: Option<usize>,
     level: usize,
     /// Nothing written yet in the innermost open container.
@@ -48,7 +65,7 @@ impl Json<'_> {
     fn newline(&mut self) {
         if let Some(step) = self.indent {
             self.out.push(b'\n');
-            self.out.resize(self.out.len() + step * self.level, b' ');
+            self.out.spaces(step * self.level);
         }
     }
 
@@ -86,6 +103,9 @@ impl Json<'_> {
     }
 
     fn string(&mut self, text: &str) {
+        if self.out.over() {
+            return;
+        }
         self.out.push(b'"');
         let bytes = text.as_bytes();
         let mut plain = 0;
@@ -101,22 +121,20 @@ impl Json<'_> {
                 0..=0x1f => b"",
                 _ => continue,
             };
-            self.out.extend_from_slice(&bytes[plain..at]);
+            self.out.put(&bytes[plain..at]);
             plain = at + 1;
             if escape.is_empty() {
-                let mut hex = String::with_capacity(6);
-                let _ = write!(hex, "\\u{b:04x}");
-                self.out.extend_from_slice(hex.as_bytes());
+                let _ = write!(self.out, "\\u{b:04x}");
             } else {
-                self.out.extend_from_slice(escape);
+                self.out.put(escape);
             }
         }
-        self.out.extend_from_slice(&bytes[plain..]);
+        self.out.put(&bytes[plain..]);
         self.out.push(b'"');
     }
 
     fn raw(&mut self, text: &str) {
-        self.out.extend_from_slice(text.as_bytes());
+        self.out.put(text.as_bytes());
     }
 
     fn int(&mut self, v: i64) {
@@ -135,7 +153,7 @@ impl Json<'_> {
     /// that it stays a float; a value JSON cannot hold is `null`.
     fn float(&mut self, v: f64) {
         if v.is_finite() {
-            let _ = write!(Raw(self.out), "{v:?}");
+            let _ = write!(self.out, "{v:?}");
         } else {
             self.null();
         }
@@ -193,6 +211,9 @@ impl Json<'_> {
     fn numbers(&mut self, values: &[Option<f64>]) {
         self.open(b'[');
         for v in values {
+            if self.out.over() {
+                break;
+            }
             self.next();
             self.opt_float(*v);
         }
@@ -202,20 +223,13 @@ impl Json<'_> {
     fn path(&mut self, steps: &[u32]) {
         self.open(b'[');
         for step in steps {
+            if self.out.over() {
+                break;
+            }
             self.next();
             self.int(i64::from(*step));
         }
         self.close(b']');
-    }
-}
-
-/// `fmt::Write` over the output bytes.
-struct Raw<'a>(&'a mut Vec<u8>);
-
-impl std::fmt::Write for Raw<'_> {
-    fn write_str(&mut self, s: &str) -> std::fmt::Result {
-        self.0.extend_from_slice(s.as_bytes());
-        Ok(())
     }
 }
 
@@ -258,6 +272,9 @@ impl Emit<'_> {
     fn list<T>(&mut self, items: &[T], mut each: impl FnMut(&mut Self, usize, &T)) {
         self.w.open(b'[');
         for (i, item) in items.iter().enumerate() {
+            if self.w.out.over() {
+                break;
+            }
             self.w.next();
             each(self, i, item);
         }
@@ -294,6 +311,17 @@ impl Emit<'_> {
         self.relationships(&deck.relationships);
         self.w.key("diagnostics");
         self.list(&deck.diagnostics, |e, _, d| e.diagnostic(d));
+        self.w.key("sections");
+        self.list(&deck.sections, |e, _, s| {
+            e.object("Section");
+            e.w.key("section_id");
+            e.w.opt_string(s.section_id.as_deref());
+            e.w.key("name");
+            e.w.opt_string(s.name.as_deref());
+            e.w.key("slide_ids");
+            e.list(&s.slide_ids, |e, _, id| e.w.int(*id));
+            e.end_object();
+        });
         self.end_object();
     }
 
@@ -389,6 +417,8 @@ impl Emit<'_> {
             .and_then(|i| deck.parts.get(i))
             .map_or(&[][..], |part| part.relationships.as_slice());
         self.relationships(shared);
+        self.w.key("hidden");
+        self.w.boolean(slide.hidden);
         self.end_object();
     }
 
@@ -462,6 +492,12 @@ impl Emit<'_> {
         }
         self.w.key("shapes");
         self.shapes(&shape.shapes);
+        self.w.key("hidden");
+        self.w.boolean(shape.hidden);
+        self.w.key("alt_text");
+        self.w.opt_string(shape.alt_text.as_deref());
+        self.w.key("alt_title");
+        self.w.opt_string(shape.alt_title.as_deref());
         self.end_object();
     }
 
@@ -481,6 +517,22 @@ impl Emit<'_> {
         self.w.string(&p.text);
         self.w.key("runs");
         self.list(&p.runs, |e, i, run| e.at(i, |e| e.run(run)));
+        self.w.key("bullet");
+        match &p.bullet {
+            Some(bullet) => {
+                self.object("Bullet");
+                self.w.key("kind");
+                self.w.string(bullet.kind);
+                self.w.key("char");
+                self.w.opt_string(bullet.char.as_deref());
+                self.w.key("scheme");
+                self.w.opt_string(bullet.scheme.as_deref());
+                self.w.key("start_at");
+                self.w.opt_int(bullet.start_at);
+                self.end_object();
+            }
+            None => self.w.null(),
+        }
         self.end_object();
     }
 
@@ -512,12 +564,7 @@ impl Emit<'_> {
     fn table(&mut self, table: &TableModel) {
         self.object("Table");
         self.w.key("column_widths");
-        self.w.open(b'[');
-        for width in &table.column_widths {
-            self.w.next();
-            self.w.int(*width);
-        }
-        self.w.close(b']');
+        self.list(&table.column_widths, |e, _, width| e.w.int(*width));
         self.w.key("rows");
         self.list(&table.rows, |e, i, row| e.at(i, |e| e.row(row)));
         self.end_object();
@@ -570,6 +617,8 @@ impl Emit<'_> {
         self.w.opt_string(chart.chart_type);
         self.w.key("plots");
         self.list(&chart.plots, |e, i, plot| e.at(i, |e| e.plot(plot)));
+        self.w.key("title");
+        self.w.opt_string(chart.title.as_deref());
         self.end_object();
     }
 
@@ -588,22 +637,12 @@ impl Emit<'_> {
     fn categories(&mut self, c: &CategoriesModel) {
         self.object("Categories");
         self.w.key("labels");
-        self.w.open(b'[');
-        for label in &c.labels {
-            self.w.next();
-            self.w.string(label);
-        }
-        self.w.close(b']');
+        self.list(&c.labels, |e, _, label| e.w.string(label));
         self.w.key("depth");
         self.w.int(c.depth);
         self.w.key("flattened_labels");
         self.list(&c.flattened_labels, |e, _, row| {
-            e.w.open(b'[');
-            for label in row {
-                e.w.next();
-                e.w.string(label);
-            }
-            e.w.close(b']');
+            e.list(row, |e, _, label| e.w.string(label));
         });
         self.end_object();
     }

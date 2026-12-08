@@ -7,6 +7,7 @@ use super::chart_export::unresolved;
 use super::ctx::{Ctx, FastError, Res, to_i64};
 use super::model::{CategoriesModel, ChartModel, PlotModel, SeriesModel};
 use super::source::{Lookup, Source};
+use super::text::child_text;
 use crate::chart::category::{Categories, Flat};
 use crate::chart::chart::Chart;
 use crate::chart::lexical::Num;
@@ -15,6 +16,7 @@ use crate::chart::plot::PlotKind;
 use crate::chart::series::{PtValue, Series, SeriesKind, ValueSource, index_limit};
 use crate::enums::PptxEnum;
 use crate::error::Error;
+use crate::qn;
 use crate::xml::{Document, NodeId};
 
 impl<S: Source> Ctx<'_, S> {
@@ -100,11 +102,56 @@ impl<S: Source> Ctx<'_, S> {
             self.path.pop();
             plots.push(plot?);
         }
+        let title = self.chart_title(doc)?.map(|t| self.shared_text(t));
         Ok(Some(ChartModel {
             partname,
             chart_type,
             plots,
+            title,
         }))
+    }
+
+    /// What `chart.chart_title.text_frame.text` answers, without the `c:tx` that read adds:
+    /// `None` without `c:title`, `""` without `c:tx/c:rich`.
+    fn chart_title(&mut self, doc: &Document) -> Res<Option<String>> {
+        let Some(chart) = doc.first_child_named(doc.root(), &qn!("c:chart"))? else {
+            return Ok(None);
+        };
+        let Some(title) = doc.first_child_named(chart, &qn!("c:title"))? else {
+            return Ok(None);
+        };
+        let rich = match doc.first_child_named(title, &qn!("c:tx"))? {
+            Some(tx) => doc.first_child_named(tx, &qn!("c:rich"))?,
+            None => None,
+        };
+        let mut out = String::new();
+        let Some(rich) = rich else {
+            return Ok(Some(out));
+        };
+        let q = Rc::clone(&self.q);
+        let mut paragraphs = 0usize;
+        for p in doc.children(rich)? {
+            if !self.is(doc, p, &q.a_p)? {
+                continue;
+            }
+            if paragraphs > 0 {
+                out.push('\n');
+            }
+            paragraphs += 1;
+            for child in doc.children(p)? {
+                if self.is(doc, child, &q.a_br)? {
+                    out.push('\u{b}');
+                } else if self.is(doc, child, &q.a_r)? {
+                    if doc.first_child_named(child, &q.a_t)?.is_none() {
+                        self.diag("chart-malformed", "chart title run has no a:t")?;
+                    }
+                    out.push_str(&child_text(doc, child, &q.a_t)?);
+                } else if self.is(doc, child, &q.a_fld)? {
+                    out.push_str(&child_text(doc, child, &q.a_t)?);
+                }
+            }
+        }
+        Ok(Some(out))
     }
 
     fn plot(
@@ -137,13 +184,16 @@ impl<S: Source> Ctx<'_, S> {
                 PlotKind::Xy | PlotKind::Bubble => ValueSource::YVal,
                 _ => ValueSource::Val,
             };
-            for node in sers {
+            for &node in &sers {
                 self.path
                     .push(u32::try_from(series.len()).unwrap_or(u32::MAX));
                 let model = self.series(doc, Series::new(node), value_source);
                 self.path.pop();
                 series.push(model?);
             }
+        }
+        if self.export {
+            self.collect_plot_labels(doc, x_chart, &sers)?;
         }
         Ok(PlotModel {
             kind: class,

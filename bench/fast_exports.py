@@ -110,6 +110,7 @@ def plain_records(result) -> list[dict]:
                     "title": r.title,
                     "text": r.text,
                     "notes": r.notes,
+                    "hidden": r.hidden,
                 }
             )
     return out

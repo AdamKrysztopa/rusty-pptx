@@ -3,7 +3,8 @@
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use super::ctx::{Ctx, FastError, Res};
+use super::bullet::Inherits;
+use super::ctx::{Ctx, FastError, Res, xsd_bool};
 use super::model::{
     DeckModel, Diagnostic, NotesModel, ParagraphModel, PartModel, RelModel, SlideModel,
     TextFrameModel,
@@ -114,7 +115,12 @@ pub(super) fn deck_header<S: Source>(
     let main = presentation_part(src)?;
     deck.core_properties = cx.core_properties()?;
     cx.partname = Some(src.part_name(main));
-    let list = cx.presentation(main, &part_index, &mut deck);
+    let list = cx
+        .presentation(main, &part_index, &mut deck)
+        .and_then(|list| {
+            deck.sections = cx.sections(main)?;
+            Ok(list)
+        });
     cx.partname = None;
     Ok((deck, list?))
 }
@@ -233,6 +239,8 @@ impl<S: Source> Ctx<'_, S> {
         self.slide_index = Some(index);
         self.path.clear();
         let doc = src.part_tree(part)?;
+        let q = Rc::clone(&self.q);
+        let hidden = !self.bool_attr(doc, doc.root(), &q.show)?.unwrap_or(true);
         let c_sld = doc.first_child_named(doc.root(), &self.q.c_sld)?;
         let name = match c_sld {
             Some(c) => doc.attr(c, &self.q.name)?.unwrap_or_default().to_owned(),
@@ -258,6 +266,7 @@ impl<S: Source> Ctx<'_, S> {
             shapes,
             notes,
             part_index: r.part_index,
+            hidden,
         };
         self.slide_index = None;
         self.partname = outer;
@@ -300,6 +309,7 @@ impl<S: Source> Ctx<'_, S> {
             text_frame: None,
             frame_in_source: false,
             placeholder_index: 0,
+            hidden: false,
         };
         let Some(tree) = sp_tree else {
             return Ok(model);
@@ -318,12 +328,15 @@ impl<S: Source> Ctx<'_, S> {
                 continue;
             }
             model.placeholder_index = here;
+            if let Some(c) = self.c_nv_pr(doc, shape)? {
+                model.hidden = doc.attr(c, &q.hidden)?.and_then(xsd_bool) == Some(true);
+            }
             if doc.name(shape)? == q.sp {
                 self.path = vec![here];
                 model.text_frame = Some(match doc.first_child_named(shape, &q.tx_body)? {
                     Some(body) => {
                         model.frame_in_source = true;
-                        self.text_frame(doc, body, notes)?
+                        self.text_frame(doc, body, notes, Inherits::Nothing)?
                     }
                     None => TextFrameModel {
                         paragraphs: vec![ParagraphModel::default()],

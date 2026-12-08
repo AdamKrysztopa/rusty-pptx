@@ -100,6 +100,8 @@ pub struct LeanIndex<'a> {
 #[derive(Default)]
 struct Trace {
     parsed: Mutex<Vec<u32>>,
+    /// A part whose parse runs out of memory.
+    exhausts: Option<u32>,
     on_parse: Option<Box<dyn Fn(u32) + Send + Sync>>,
     on_slide: Option<Box<dyn Fn(usize, SlideStep) + Send + Sync>>,
 }
@@ -229,6 +231,9 @@ impl<'a> LeanIndex<'a> {
             if let Some(hook) = &self.trace.on_parse {
                 hook(part);
             }
+            if self.trace.exhausts == Some(part) {
+                return Err(Error::Memory);
+            }
         }
         let part = &self.parts[part as usize];
         if !part.kind.is_xml() {
@@ -347,6 +352,7 @@ impl<'a> LeanIndex<'a> {
         let mut cx = Ctx::new(&header, strict);
         cx.effective = options.effective;
         let (mut deck, list) = deck_header(&mut cx)?;
+        let common = Arc::default();
 
         let refs: Vec<(usize, &SlideRef<u32>)> = list
             .iter()
@@ -367,7 +373,7 @@ impl<'a> LeanIndex<'a> {
             workers,
             min_slides,
             |(_, r)| self.parts[r.part as usize].stored as usize,
-            Carry::new,
+            || Carry::sharing(&common),
             |carry, &(at, r)| -> Option<(ThreadId, Res<SlideDone>)> {
                 if at > failed.load(Ordering::Relaxed) {
                     return None;
@@ -426,6 +432,7 @@ impl<'a> LeanIndex<'a> {
         let mut cx = Ctx::new(&header, false);
         cx.partname = Some(header.part_name(main));
         let slides = chart_slides(&mut cx, main)?;
+        let common = Arc::default();
         let refs: Vec<(usize, &SlideRef<u32>)> = slides.iter().enumerate().collect();
         let total: u64 = refs
             .iter()
@@ -438,7 +445,7 @@ impl<'a> LeanIndex<'a> {
             workers,
             min_slides,
             |(_, r)| self.parts[r.part as usize].stored as usize,
-            Carry::new,
+            || Carry::sharing(&common),
             |carry, &(at, r)| -> Option<(ThreadId, Res<Vec<ChartDataModel>>)> {
                 if at > failed.load(Ordering::Relaxed) {
                     return None;
@@ -635,6 +642,7 @@ impl Source for Scope<'_, '_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::fast::ctx::Common;
     use crate::fast::tests::{builder, slide};
     use crate::opc::Package;
     use crate::opc::constants::ct;
@@ -964,6 +972,153 @@ mod tests {
         assert!(threads > 1, "ran on one thread");
         assert_eq!(parses(&index, layout), 1);
         assert_eq!(deck, b.parse());
+    }
+
+    #[test]
+    fn every_worker_takes_after_one_summary_of_each_style_source() {
+        let marker =
+            |tag: &str, letter: &str| format!("<a:{tag}><a:buChar char=\"{letter}\"/></a:{tag}>");
+        let shape = |ph: &str, paragraphs: &str| {
+            format!(
+                "<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"s\"/><p:cNvSpPr/><p:nvPr>{ph}</p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/>{paragraphs}</p:txBody></p:sp>"
+            )
+        };
+        let mut b = builder();
+        b.layout_shapes = shape(
+            "<p:ph idx=\"1\"/>",
+            &format!("<a:lstStyle>{}</a:lstStyle><a:p/>", marker("lvl1pPr", "L")),
+        );
+        b.master_children = format!(
+            "<p:txStyles><p:bodyStyle>{}</p:bodyStyle></p:txStyles>",
+            marker("lvl2pPr", "B")
+        );
+        b.presentation_children = format!(
+            "<p:defaultTextStyle>{}</p:defaultTextStyle>",
+            marker("lvl1pPr", "D")
+        );
+        for _ in 0..16 {
+            let placeholder = shape("<p:ph idx=\"1\"/>", "<a:p/><a:p><a:pPr lvl=\"1\"/></a:p>");
+            b = b.slide(slide(&(placeholder + &shape("", "<a:p/>"))));
+        }
+        let bytes = b.bytes();
+        let mut index = index_of(&bytes);
+        let id = id_of(&index, "/ppt/slideLayouts/slideLayout1.xml");
+        index.trace.on_parse = Some(Box::new(move |part| {
+            if part == id {
+                std::thread::sleep(std::time::Duration::from_millis(150));
+            }
+        }));
+        let (deck, threads) = index
+            .extract_counting_when(ExtractOptions::default(), 4, 2, 0)
+            .unwrap();
+        assert!(threads > 1, "ran on one thread");
+        let bullets = |slide: &crate::fast::model::SlideModel| {
+            let frames = slide.shapes.iter().filter_map(|s| s.text_frame.as_ref());
+            frames
+                .flat_map(|f| &f.paragraphs)
+                .map(|p| p.bullet.clone().expect("a bullet"))
+                .collect::<Vec<_>>()
+        };
+        let first = bullets(&deck.slides[0]);
+        assert_eq!(first.len(), 3);
+        for slide in &deck.slides[1..] {
+            for (one, other) in first.iter().zip(bullets(slide)) {
+                assert!(std::sync::Arc::ptr_eq(one, &other), "{one:?} built twice");
+            }
+        }
+    }
+
+    #[test]
+    fn an_unreadable_master_is_read_once_and_noted_alike_by_any_number_of_workers() {
+        let mut b = builder();
+        b.master_shapes = "<p:sp>".to_owned();
+        for _ in 0..16 {
+            b = b.slide(slide("<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"s\"/><p:cNvSpPr/><p:nvPr><p:ph idx=\"1\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"1\" y=\"1\"/><a:ext cx=\"1\" cy=\"1\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:p/></p:txBody></p:sp>"));
+        }
+        let bytes = b.bytes();
+        let master = "/ppt/slideMasters/slideMaster1.xml";
+        let mut index = index_of(&bytes);
+        let id = id_of(&index, master);
+        index.trace.on_parse = Some(Box::new(move |part| {
+            if part == id {
+                std::thread::sleep(std::time::Duration::from_millis(150));
+            }
+        }));
+        let (deck, threads) = index
+            .extract_counting_when(ExtractOptions::default(), 4, 2, 0)
+            .unwrap();
+        assert!(threads > 1, "ran on one thread");
+        assert_eq!(parses(&index, master), 1);
+        assert_eq!(deck.diagnostics.len(), 16);
+        let (serial, _) = index_of(&bytes)
+            .extract_counting_when(ExtractOptions::default(), 1, 2, 0)
+            .unwrap();
+        assert_eq!(deck, serial);
+    }
+
+    /// `ask` on four threads sharing one parse's records, with the first read of `slow` held
+    /// long enough for all four to arrive.
+    fn on_four_workers<T: Send>(
+        index: &mut LeanIndex<'_>,
+        slow: &str,
+        ask: impl Fn(&mut Ctx<'_, Scope<'_, '_>>, u32) -> T + Sync,
+    ) -> (Vec<T>, Arc<Common<u32>>) {
+        let held = id_of(index, slow);
+        index.trace.on_parse = Some(Box::new(move |part| {
+            if part == held {
+                std::thread::sleep(std::time::Duration::from_millis(150));
+            }
+        }));
+        let index = &*index;
+        let shared = Shared::new(index);
+        let common: Arc<Common<u32>> = Arc::default();
+        let slide = id_of(index, "/ppt/slides/slide1.xml");
+        let answers = std::thread::scope(|threads| {
+            let workers: Vec<_> = (0..4)
+                .map(|_| {
+                    threads.spawn(|| {
+                        let scope = Scope::new(index, &shared, index.local_parts(slide));
+                        let mut carry = Carry::sharing(&common);
+                        let mut cx = Ctx::resume(&scope, false, &mut carry);
+                        ask(&mut cx, slide)
+                    })
+                })
+                .collect();
+            workers.into_iter().map(|w| w.join().unwrap()).collect()
+        });
+        (answers, common)
+    }
+
+    #[test]
+    fn the_default_text_style_is_built_once_by_any_number_of_workers() {
+        let mut b = builder().slide(slide(""));
+        b.presentation_children =
+            "<p:defaultTextStyle><a:lvl1pPr><a:buChar char=\"D\"/></a:lvl1pPr></p:defaultTextStyle>"
+                .to_owned();
+        let bytes = b.bytes();
+        let mut index = index_of(&bytes);
+        let (answers, common) = on_four_workers(&mut index, "/ppt/presentation.xml", |cx, _| {
+            cx.default_text_style().is_ok()
+        });
+        assert_eq!(answers, [true; 4]);
+        let built = common.default_text_styles_built.load(Ordering::Relaxed);
+        assert_eq!(built, 1);
+    }
+
+    #[test]
+    fn a_style_source_that_runs_out_of_memory_fails_every_worker() {
+        let bytes = builder().slide(slide("")).bytes();
+        let master = "/ppt/slideMasters/slideMaster1.xml";
+        let mut index = index_of(&bytes);
+        index.trace.exhausts = Some(id_of(&index, master));
+        let (answers, _) = on_four_workers(&mut index, master, |cx, slide| {
+            match cx.style_inheritance(slide) {
+                Err(FastError::Core(Error::Memory)) => "out of memory",
+                Err(_) => "another error",
+                Ok(_) => "no error",
+            }
+        });
+        assert_eq!(answers, ["out of memory"; 4]);
     }
 
     #[test]

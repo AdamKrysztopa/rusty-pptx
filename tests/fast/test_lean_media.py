@@ -173,8 +173,10 @@ def test_more_parts_than_a_zip_directory_holds_is_a_parse_error():
         fast.parse(data)
 
 
-PEAK = """
-import json, resource, sys
+PEAK = (
+    child_watch.PEAK_RSS
+    + """
+import json
 from rusty_pptx import fast
 kind = sys.argv[2]
 try:
@@ -182,9 +184,9 @@ try:
     result = "ok"
 except fast.ParseError:
     result = "ParseError"
-peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-print(json.dumps({"peak": peak * (1 if sys.platform == "darwin" else 1024), "result": result}))
+print(json.dumps({"peak": peak_rss(), "result": result}))
 """
+)
 
 
 def measure(path: pathlib.Path, kind: str = "path") -> dict:

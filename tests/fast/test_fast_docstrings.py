@@ -4,6 +4,7 @@ descriptor of the native objects unchanged."""
 
 from __future__ import annotations
 
+import functools
 import importlib
 import inspect
 import json
@@ -134,8 +135,23 @@ def test_a_row_that_is_not_text_is_refused(tmp_path, bad):
         gen_docstrings.fast_rows(root)
 
 
+@functools.cache
+def oracle_version() -> tuple[int, int]:
+    done = subprocess.run(
+        [support.oracle_python(), "-c", "import sys;print(*sys.version_info[:2])"],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=60,
+    )
+    major, minor = done.stdout.split()
+    return int(major), int(minor)
+
+
 def on_the_generator(code: str, *args: str) -> str:
     """`code` run by the 3.13 interpreter the generator needs, with `scripts/` importable."""
+    if oracle_version() < (3, 13):
+        pytest.skip("the generator needs 3.13; CI's 3.9 job builds the oracle with 3.9")
     setup = (
         "import json, pathlib, sys;"
         f"sys.path.insert(0, {str(REPO / 'scripts')!r});import gen_docstrings;"

@@ -31,6 +31,7 @@ _spec.loader.exec_module(oracle_tree)
 WHITE_SPACE = "\t\n\v\f\r \x85\xa0  -     　"
 SPACES = re.compile(f"[{WHITE_SPACE}]+")
 PLANT = False
+MARKERS = True
 
 
 def blank(text: str) -> bool:
@@ -134,6 +135,7 @@ def record(index, slide_id, slide, notes, tables):
         "title": title,
         "text": "\n".join(b for b in blocks if b),
         "notes": None if paragraphs is None else "\n".join(paragraphs),
+        "hidden": oracle_tree.is_hidden_slide(slide),
     }
 
 
@@ -179,19 +181,87 @@ def block(text: str) -> str:
     return literal_start(inline(text))
 
 
-def paragraph_blocks(paragraphs):
-    return [block(p) for p in paragraphs if "\v" in p or not blank(p)]
+class Item(str):
+    """A block that is a list item, `opens` when it is the first of its list."""
+
+    opens = False
+
+
+def paragraph_blocks(body, styles=()):
+    """One block per `a:p` of the text frame that has text; a list item when it has a bullet."""
+    out = []
+    above = []  # (level, text column) of the list items open
+    own = body._txBody.find(qn("a:lstStyle"))
+    for paragraph in body.paragraphs:
+        text = paragraph.text
+        p = paragraph._p
+        bullet = oracle_tree.bullet_of(p, (own, *styles)) if MARKERS else None
+        empty = "\v" not in text and blank(text)
+        if bullet is None:
+            above.clear()
+            if not empty:
+                out.append(block(text))
+            continue
+        if empty:
+            continue
+        level = level_of(p)
+        marker = "1. " if bullet["kind"] == "autonum" else "- "
+        opens = not above
+        while above and above[-1][0] >= level:
+            above.pop()
+        indent = above[-1][1] if above else 0
+        above.append((level, indent + len(marker)))
+        item = Item(" " * indent + marker + block(text))
+        item.opens = opens
+        out.append(item)
+    return out
+
+
+def level_of(p) -> int:
+    level = 0 if p.pPr is None else oracle_tree.integer(p.pPr.get("lvl"), 0)
+    # A number past `Paragraph.level`'s range is read as none.
+    return min(max(level, 0), 8) if level < 2**63 else 0
+
+
+def cell_markdown(body) -> str:
+    """A cell's paragraphs, each with the marker its own properties or list style declare."""
+    own = body._txBody.find(qn("a:lstStyle"))
+    counts = [0] * 9
+    lines = []
+    for paragraph in body.paragraphs:
+        text, line = paragraph.text, ""
+        bullet = oracle_tree.bullet_of(paragraph._p, (own,)) if MARKERS else None
+        if bullet is None:
+            counts = [0] * 9
+        elif "\v" in text or not blank(text):
+            level = level_of(paragraph._p)
+            counts[level + 1 :] = [0] * (8 - level)
+            numbered = bullet["kind"] == "autonum"
+            counts[level] = counts[level] + 1 if numbered else 0
+            line = f"{counts[level]}. " if numbered else "- "
+        lines.append(line + inline(text))
+    return "<br>".join(lines)
+
+
+def joined(blocks) -> str:
+    """Markdown would join a list to the one just above it, so an empty comment ends that."""
+    out = []
+    for before, item in zip([None, *blocks], blocks):
+        if getattr(item, "opens", False) and isinstance(before, Item):
+            out.append("<!-- -->")
+        out.append(item)
+    return "\n\n".join(out)
 
 
 def table_markdown(table: Table) -> str | None:
     rows = [
         [
-            "<br>".join(inline(p) for p in body)
-            if body is not None and not spanned
+            cell_markdown(cell.text_frame)
+            if cell._tc.txBody is not None and not cell.is_spanned
             else ""
-            for spanned, body in cells
+            for cell in row.cells
         ]
-        for cells in cells_of(table)
+        for row in table.rows
     ]
     if not rows or all(not r for r in rows):
         return None
@@ -203,7 +273,7 @@ def table_markdown(table: Table) -> str | None:
     return "<br>\n".join(literal_start(" \\| ".join(r)) if r else "&#32;" for r in rows)
 
 
-def slide_markdown(index, slide, notes, tables):
+def slide_markdown(walker, index, slide, notes, tables):
     title_shape = slide.shapes.title
     heading = f"## Slide {index + 1}"
     if title_shape is not None:
@@ -215,31 +285,31 @@ def slide_markdown(index, slide, notes, tables):
     blocks = [heading]
     for shape in walk(slide.shapes):
         is_title = title_shape is not None and shape._element is title_shape._element
-        paragraphs = None if is_title else paragraphs_of(shape)
-        if paragraphs is not None:
-            blocks += paragraph_blocks(paragraphs)
+        if not is_title and paragraphs_of(shape) is not None:
+            styles = walker.inherited_styles(shape._element, slide.part)
+            blocks += paragraph_blocks(shape.text_frame, styles)
         if tables:
             table = table_of(shape)
             if table is not None:
                 text = table_markdown(table)
                 if text is not None:
                     blocks.append(text)
-    if notes:
-        paragraphs = notes_paragraphs(slide)
-        if paragraphs is not None:
-            blocks.append("### Notes")
-            blocks += paragraph_blocks(paragraphs)
-    return "\n\n".join(blocks)
+    if notes and notes_paragraphs(slide) is not None:
+        blocks.append("### Notes")
+        blocks += paragraph_blocks(slide.notes_slide.notes_placeholder.text_frame)
+    return joined(blocks)
 
 
 def markdown(prs, notes, tables):
+    walker = oracle_tree.Walker(prs, {})
     out = "\n\n".join(
-        slide_markdown(i, slide, notes, tables) for i, _, slide in slides(prs)
+        slide_markdown(walker, i, slide, notes, tables) for i, _, slide in slides(prs)
     )
     return out + "\n" if out else ""
 
 
 def reference(path):
+    global MARKERS
     prs = Presentation(path)
     before = oracle_tree.snapshot(prs)
     flags = [(n, t) for n in (False, True) for t in (False, True)]
@@ -250,10 +320,14 @@ def reference(path):
             record(i, sid, slide, notes, tables) for i, sid, slide in slides(prs)
         ]
         documents[key] = markdown(prs, notes, tables)
+    MARKERS = False
+    unmarked = markdown(prs, True, False)
+    MARKERS = True
     after = oracle_tree.snapshot(prs)
     return {
         "records": records,
         "markdown": documents,
+        "unmarked": unmarked,
         "changed_parts": oracle_tree.changes(before, after),
         "renamed_parts": oracle_tree.renames(before, after),
     }

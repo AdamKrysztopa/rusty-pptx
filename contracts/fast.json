@@ -47,6 +47,11 @@
     {
      "name": "diagnostics",
      "type": "tuple[Diagnostic, ...]"
+    },
+    {
+     "name": "sections",
+     "type": "tuple[Section, ...]",
+     "restore_default": []
     }
    ],
    "methods": [
@@ -82,6 +87,11 @@
     {
      "name": "notes",
      "type": "str | None"
+    },
+    {
+     "name": "hidden",
+     "type": "bool",
+     "restore_default": false
     }
    ],
    "methods": []
@@ -230,6 +240,11 @@
     {
      "name": "relationships",
      "type": "tuple[Relationship, ...]"
+    },
+    {
+     "name": "hidden",
+     "type": "bool",
+     "restore_default": false
     }
    ],
    "methods": []
@@ -318,6 +333,21 @@
     {
      "name": "shapes",
      "type": "tuple[Shape, ...]"
+    },
+    {
+     "name": "hidden",
+     "type": "bool",
+     "restore_default": false
+    },
+    {
+     "name": "alt_text",
+     "type": "str | None",
+     "restore_default": null
+    },
+    {
+     "name": "alt_title",
+     "type": "str | None",
+     "restore_default": null
     }
    ],
    "methods": []
@@ -372,6 +402,11 @@
     {
      "name": "runs",
      "type": "tuple[Run, ...]"
+    },
+    {
+     "name": "bullet",
+     "type": "Bullet | None",
+     "restore_default": null
     }
    ],
    "methods": []
@@ -520,6 +555,11 @@
     {
      "name": "plots",
      "type": "tuple[Plot, ...]"
+    },
+    {
+     "name": "title",
+     "type": "str | None",
+     "restore_default": null
     }
    ],
    "methods": []
@@ -558,6 +598,11 @@
     {
      "name": "diagnostics",
      "type": "tuple[Diagnostic, ...]"
+    },
+    {
+     "name": "title",
+     "type": "str | None",
+     "restore_default": null
     }
    ],
    "methods": [
@@ -581,6 +626,11 @@
     {
      "name": "code",
      "type": "str"
+    },
+    {
+     "name": "source_linked",
+     "type": "bool | None",
+     "restore_default": null
     }
    ],
    "methods": []
@@ -1056,6 +1106,46 @@
     }
    ],
    "methods": []
+  },
+  {
+   "name": "Section",
+   "fields": [
+    {
+     "name": "section_id",
+     "type": "str | None"
+    },
+    {
+     "name": "name",
+     "type": "str | None"
+    },
+    {
+     "name": "slide_ids",
+     "type": "tuple[int, ...]"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "name": "Bullet",
+   "fields": [
+    {
+     "name": "kind",
+     "type": "Literal['char', 'autonum', 'blip']"
+    },
+    {
+     "name": "char",
+     "type": "str | None"
+    },
+    {
+     "name": "scheme",
+     "type": "str | None"
+    },
+    {
+     "name": "start_at",
+     "type": "int | None"
+    }
+   ],
+   "methods": []
   }
  ],
  "functions": [
@@ -1130,6 +1220,11 @@
      "name": "tables",
      "type": "bool",
      "default": true
+    },
+    {
+     "name": "include_hidden",
+     "type": "bool",
+     "default": true
     }
    ],
    "returns": "str"
@@ -1147,6 +1242,11 @@
     },
     {
      "name": "tables",
+     "type": "bool",
+     "default": true
+    },
+    {
+     "name": "include_hidden",
      "type": "bool",
      "default": true
     }
@@ -1172,6 +1272,11 @@
     },
     {
      "name": "notes",
+     "type": "bool",
+     "default": true
+    },
+    {
+     "name": "include_hidden",
      "type": "bool",
      "default": true
     },
@@ -1243,6 +1348,11 @@
      "default": true
     },
     {
+     "name": "include_hidden",
+     "type": "bool",
+     "default": true
+    },
+    {
      "name": "workers",
      "type": "int | None",
      "default": null
@@ -1278,6 +1388,15 @@
    ],
    "keywords": [],
    "returns": "bytes | None"
+  },
+  {
+   "name": "read_part",
+   "positional": [
+    "src",
+    "partname"
+   ],
+   "keywords": [],
+   "returns": "bytes"
   },
   {
    "name": "extract_media",

@@ -1,5 +1,5 @@
-//! Reads that need the package's root relationships and one or two members, never the part graph:
-//! core properties and the thumbnail.
+//! Reads that need one or two members of the archive, never the part graph: core properties, the
+//! thumbnail and one member by name.
 
 use super::ctx::{FastError, Res};
 use super::lean::{inflate, member_of};
@@ -134,6 +134,36 @@ fn empty_properties() -> CorePropsModel {
     }
 }
 
+/// The member `partname` names: one leading `/` is dropped, and what is left is not empty and
+/// holds no NUL and no `..` segment.
+pub fn member_name(partname: &str) -> Option<&str> {
+    let name = partname.strip_prefix('/').unwrap_or(partname);
+    let bad = name.is_empty() || name.contains('\0') || name.split('/').any(|s| s == "..");
+    (!bad).then_some(name)
+}
+
+/// The bytes of the member `name`, `None` without one. The archive need not be a presentation.
+pub fn read_part(zip: &ZipArchive<'_>, name: &str) -> Res<Option<Vec<u8>>> {
+    let Some(entry) = zip.index_of(name) else {
+        return Ok(None);
+    };
+    let budget = MemberBudget::new();
+    let limit = budget.remaining();
+    let over = || {
+        FastError::Budget(format!(
+            "the member {name:?} is over the {limit} byte limit"
+        ))
+    };
+    if zip.entries()[entry].file_size() > limit as u64 {
+        return Err(over());
+    }
+    match zip.read_declared(entry, &budget) {
+        Ok(bytes) => Ok(Some(bytes)),
+        Err(Error::Memory) => Err(over()),
+        Err(e) => Err(e.into()),
+    }
+}
+
 /// Whether the archive member `name` is `docProps/thumbnail.<extension>`, a direct child of
 /// `docProps`: a part under `docProps/thumbnail.assets/` is not a thumbnail.
 pub(super) fn is_thumbnail_member(name: &str) -> bool {
@@ -156,4 +186,24 @@ pub fn thumbnail(zip: &ZipArchive<'_>) -> Res<Option<Vec<u8>>> {
         return Err(Error::Value("the package holds more than one thumbnail".into()).into());
     }
     Ok(Some(zip.read_budgeted(entry, &budget, &mut |_| Ok(()))?))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::member_name;
+
+    #[test]
+    fn member_name_drops_one_slash_and_refuses_what_is_no_member_name() {
+        for (given, name) in [
+            ("a/b", "a/b"),
+            ("/a/b", "a/b"),
+            ("//a", "/a"),
+            ("..a/b..", "..a/b.."),
+        ] {
+            assert_eq!(member_name(given), Some(name), "{given:?}");
+        }
+        for given in ["", "/", "..", "/..", "../a", "a/..", "a/../b", "a\0b"] {
+            assert_eq!(member_name(given), None, "{given:?}");
+        }
+    }
 }

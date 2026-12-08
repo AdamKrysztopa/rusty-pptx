@@ -1,19 +1,19 @@
 <!-- TODO(docs) placeholder wording: the slide text of this golden is a test fixture, not final copy -->
 ## Slide 1 — Spaced title with break
 
-a\*b\_c\[d\]e\`f\|g\\h \~ &amp; &lt; &gt; ok<br>after break7
+- a\*b\_c\[d\]e\`f\|g\\h \~ &amp; &lt; &gt; ok<br>after break7
 
-\# not a heading
+- \# not a heading
 
-\- not a list
+- \- not a list
 
-12\. not numbered
+- 12\. not numbered
 
-&#32;leading space
+- &#32;leading space
 
-soft<br>break<br>and<br>carriage
+- soft<br>break<br>and<br>carriage
 
-Zażółć gęślą jaźń 😀   end
+- Zażółć gęślą jaźń 😀   end
 
 ## Slide 2 — Centered title
 
@@ -25,11 +25,11 @@ below an empty title
 
 ## Slide 4 — Same
 
-Same
+- Same
 
 ## Slide 5
 
-no title shape
+- no title shape
 
 ## Slide 6
 
