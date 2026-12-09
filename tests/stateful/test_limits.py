@@ -222,9 +222,34 @@ def run(runner, seconds: float, examples: int = 100) -> float:
     return time.monotonic() - started
 
 
-def test_the_budget_stops_a_round_part_way():
-    runner = Slow(0.05, fails=False)
-    assert run(runner, 0.5) < 2.5
+class SteppedClock:
+    """A clock that moves only when a check spends time, so the budget cannot expire during
+    Hypothesis start-up on a loaded runner."""
+
+    def __init__(self):
+        self.now = 0.0
+
+    def monotonic(self) -> float:
+        return self.now
+
+
+class Stepping(Slow):
+    def __init__(self, clock: SteppedClock, seconds: float):
+        super().__init__(seconds, fails=False)
+        self.clock = clock
+
+    def check(self, program):
+        self.checks += 1
+        self.clock.now += self.seconds
+
+
+def test_the_budget_stops_a_round_part_way(monkeypatch):
+    clock = SteppedClock()
+    monkeypatch.setattr(machine, "time", clock)
+    runner = Stepping(clock, 0.05)
+    machine.run_machine(
+        runner, fake_suite.ops(), ("none",), examples=100, steps=4, seed=0, seconds=0.5
+    )
     assert 0 < runner.checks < 30
 
 
