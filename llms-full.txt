@@ -210,6 +210,25 @@ Use `chart_data` to read chart series, `metadata` to read core properties, `set_
 
 You can use both APIs in one program. For example, save a deck with `rusty_pptx` and pass its path to `rusty_pptx.fast` to export the text.
 
+## Performance
+
+Each figure is the geometric mean of paired wall-time speedups over 30 blocks using CPython 3.13 on macOS arm64. A value above 1x means the API was faster than python-pptx 1.0.2 on that job.
+
+| Job | Input | `rusty_pptx` | `rusty_pptx.fast` |
+|---|---|---|---|
+| extract text | 300 slides | 3.0x | 16.8x |
+| to Markdown | 300 slides | 2.0x | 24.0x |
+| to JSON | 300 slides | 2.6x | 38.5x |
+| search | 100 decks of 100 slides each, 4 workers | 3.8x | 22.4x |
+| replace text | 300 slides | 2.6x | 13.7x |
+| fill template | 20 slides | 2.3x | 11.1x |
+| select slides | 10 of 300 slides written | 0.97x | 17.5x |
+| merge | 3 decks of 12 slides each | 2.1x | 16.8x |
+| inventory | media deck | 1.5x | 51.9x |
+| diff | 2 revisions of a 300-slide deck | 3.7x | 64.1x |
+
+For jobs omitted from this table, see the [full benchmark results](https://github.com/AdamKrysztopa/rusty-pptx/blob/HEAD/docs/fast-benchmarks.md#results).
+
 ## Compatibility
 
 `rusty_pptx` targets python-pptx 1.0.2. Differences that can affect existing code include how text fits in a shape and how the library writes timestamps in saved files.
@@ -2945,92 +2964,109 @@ Each entry names the test that pins the difference and remains open until that t
 
 ## File: docs/fast-diff.md
 
-# `rusty_pptx.fast.diff` (preview, schema version 0)
+# `rusty_pptx.fast.diff` (preview, schema version 1)
 
+`diff(a, b, *, by="slide_id") -> DeckDiff` compares two saved revisions. Each input can be any
+source that `fast.parse` accepts. The function parses both with `strict=False`. It reads each
+stream from its current position. If both inputs are streams, it reads `a` first.
 
-`diff(a, b, *, by="slide_id") -> DeckDiff` compares two saved revisions. Both operands take the
-sources `fast.parse` takes and are read with `strict=False`. A stream operand is read from its
-current position, `a` first. `by` is checked before either input is read: a non-string raises
-`TypeError`, any string other than `"slide_id"` and `"index"` raises `ValueError`.
+The function checks `by` before reading either input. A non-string raises `TypeError`.
+The only accepted strings are `"slide_id"` and `"index"`. Any other string raises `ValueError`.
 
 ## What is compared
 
-Slide additions, removals and relative moves; shape additions and removals; changes of a matched
-shape's `name`, `kind`, `left`, `top`, `width`, `height` and `rotation`; and text edits in shape
-frames and table cells. Run formatting, table layout and merge metadata, shape stacking order,
-notes, chart and picture payloads and deck metadata are outside the comparison.
+The comparison reports added and removed slides, changes in their relative order, and added or
+removed shapes. For matched shapes, it compares `name`, `kind`, `left`, `top`, `width`, `height`,
+and `rotation`. It also compares text in shape text frames and table cells.
+
+The comparison skips run formatting, table layout and merge metadata, shape stacking order,
+notes, chart and picture payloads, and deck metadata.
 
 ## Identity is best effort
 
-- `by="slide_id"` pairs slides by the stored slide id; the occurrences of a repeated id (including
-  the parser's `0` fallback) pair in each deck's order. `by="index"` pairs by position; an unmatched
-  tail is added or removed and `moved_slides` is empty.
-- Within a pair of sibling lists a positive `shape_id` occurring once on each side pairs the two
-  shapes. The shapes left over pair at the same sibling index when `(shape_id, name, kind)` agree.
-  The rest are additions and removals. Paired groups recurse with their own paths. A rename of a
-  uniquely identified shape is one modification and a path shift alone is no change. Id reuse can
-  pair a replacement with the shape it replaced; a shape moved to another parent is a removal and
-  an addition.
-- Added and removed slides, and added and removed shapes, cover their whole subtree with one entry.
+- `by="slide_id"` pairs slides by stored ID. If an ID repeats, occurrences pair in the order
+  they appear in each deck. This includes the parser's `0` fallback. `by="index"` pairs slides
+  by position. Any extra slides at the end of either deck count as additions or removals, and
+  `moved_slides` is empty.
+- Within each pair of sibling lists, shapes match by positive `shape_id` if that ID occurs
+  exactly once on each side. The remaining shapes match only if they have the same sibling index
+  and the same `(shape_id, name, kind)`. Unmatched shapes count as additions or removals. The
+  same rules apply to the children of matched groups, using each group's path in its own deck.
+  Renaming a shape with a unique positive ID counts as one modification. A change in path alone
+  produces no entry. Reusing an ID can pair a replacement with the original shape. Moving a
+  shape to another parent counts as a removal and an addition.
+- A single entry covers the entire subtree of each added or removed slide or shape.
 
 ## Slide moves
 
-The matched slides are taken in `b` order as their positions in `a`. One longest increasing run
-is kept (lower-bound tail replacement, predecessor reconstruction, so ties are deterministic) and
-every other matched slide is a move, in `b` order. Each `SlideRef` carries the slide's own index in
-its deck. Inserting or removing a slide alone moves nothing. Added slides follow `b` order and
-removed slides `a` order.
+The comparison takes the matched slides in `b` order and looks up their positions in `a`.
+It keeps one longest increasing subsequence of those positions. Lower-bound tail replacement
+and reconstruction from predecessors make this choice deterministic. Every other matched slide
+counts as a move, in `b` order.
+
+Each `SlideRef` gives the slide's index in its own deck. An insertion or removal alone produces
+no moves. Added slides appear in `b` order and removed slides in `a` order.
 
 ## Order of `shape_changes`
 
-Matched slides in `b` order; within a sibling list the shapes in `b` order, each followed
-depth-first by its children, then the removals of that list in `a` order. Each entry is
-`((before, after), change)`; an address is `(slide_index, slide_id, path)` in its own deck and is
-`None` on the missing side. Keys are unique. `fields` lists only the changed fields in the order
-above.
+The comparison visits matched slides in `b` order. Within each sibling list, it visits shapes
+in `b` order and descends into each matched shape's children before the next sibling. Removals
+come last in each sibling list, in `a` order.
+
+Each entry has the form `((before, after), change)`. The pair of addresses is a unique key.
+Each address is `(slide_index, slide_id, path)` in its own deck, or `None` on the missing side.
+`fields` lists only the changed fields, in the [order given above](#what-is-compared).
 
 ## Text
 
-A present frame flattens as its paragraph texts joined with `"\n"`; soft breaks and field text stay
-as the parser has them (`"\x0b"` for a break). A shape's own frame comes first, then table cells by
-row and column over the union of both tables' coordinates. `before_present` and `after_present` say
-whether the frame exists on each side; a frame appearing or disappearing with both strings empty
-has no spans.
+To flatten a text frame, the comparison joins its paragraph texts with `"\n"`. It preserves
+field text and soft breaks as parsed, with `"\x0b"` for a soft break. It compares the shape's
+own frame first, then table cells by row and column at every coordinate present in either table.
+`before_present` and `after_present` indicate whether the frame exists in each deck. If an
+empty frame appears or disappears, both strings are empty and the change has no spans.
 
-The common code point prefix and suffix of unequal strings are stripped without overlap. A pure
-insertion or deletion is one span. Otherwise a longest-common-subsequence table over the rest takes
-an equal code point first and consumes the before side on ties, and consecutive unmatched steps
-coalesce into one span. Offsets are half-open code point offsets in the respective flattened
-frames; the gaps between spans plus the replacement slices rebuild the after text exactly.
+For unequal strings, the comparison trims the common prefix and suffix by Unicode code point
+without letting them overlap. A pure insertion or deletion takes one span. Otherwise, a
+longest common subsequence table aligns the remaining text. The alignment takes matching code
+points first. On a tie between two unmatched steps, it advances on the before side. Consecutive
+unmatched steps form one span.
 
-The table is limited to 65,536 cells for one frame and 1,048,576 cells for one call, counted with
-checked arithmetic before it is allocated, in the order the changes are emitted. A frame that would
-exceed either limit is reported as the trimmed middle in one replacement with `coarse=True`. Text
-outside the table is handled in linear time.
+Each span uses half-open ranges of Unicode code point offsets in the respective flattened
+frames. Applying the replacement slices and keeping the text outside the spans reconstructs
+the second frame's text exactly.
+
+The table can use up to 65,536 cells per frame and 1,048,576 cells across the entire call.
+The comparison counts cells in output order, using checked arithmetic before allocating each
+table. If a table would exceed either limit, the comparison reports the trimmed middle as one
+replacement with `coarse=True`. Processing text outside the table takes linear time.
 
 ---
 
 ## File: docs/fast-edit.md
 
-# FAST edit: replace_text and set_core_properties
+# Editing with `replace_text` and `set_core_properties`
 
-TODO(docs): final wording. Facts only below.
+## Edit behavior
 
-## Behaviour recorded by tests
+- `replace_text` recompresses only ZIP members whose text changes. It copies all other members in their original order with their uncompressed bytes intact.
+- When a match spans consecutive `a:r` runs, the replacement keeps the formatting and hyperlink of the first matched run.
+- `set_core_properties` writes a new deck. It follows the package relationship to update an existing core properties part. When setting properties on a package that lacks the part and its relationship, it creates `/docProps/core.xml` and adds the relationship and content-type override.
+- All 21 parameterized edit cases matched the compatible API in a strict package comparison. The reference package used the source ZIP with only the changed members taken from the compatible API's output. [Edit cases](../tests/fast/test_replace_text.py)
 
-- Only members whose text changed are re-deflated; every other member keeps its source order and uncompressed bytes (`tests/fast/test_replace_text.py`).
-- A match spanning several consecutive `a:r` runs keeps the first consumed run's formatting and hyperlink.
-- `set_core_properties` edits `/docProps/core.xml` in place, or creates it (relationship and content-type override included) when the package has none.
-- Strict package comparison against the compatible save (changed members spliced into the source ZIP) has zero diffs for all 21 parametrized edit cases.
+## Paired measurements on deck300
 
-## deck300 paired measurement (A9 diagnostic)
+The benchmark ran on 12 CPUs with Python 3.13.18 and python-pptx 1.0.2. The command was `uv run python -m bench.fast_edit --decks deck300 --pairs 10`. Other builds ran at the same time. The one-minute load average was 10.6 at the start and 10.0 at the end. All ten pairs ran under high load.
 
-Command: `uv run python -m bench.fast_edit --decks deck300 --pairs 10`. Python 3.13.18, python-pptx 1.0.2, 12 CPUs. 1-minute load was 10.6 at the start and 10.0 at the end of the run, so every pair is flagged high-load. FAST's open phase runs from the call to the start of the archive callback (argument preparation, opening the file, indexing the ZIP); the parse of each part is inside replace.
+For `replace_text`, the open phase starts at the call and ends when the archive callback begins. It includes argument preparation, opening the file, and indexing the ZIP. Parsing each part counts toward the replace phase.
 
-| | FAST | python-pptx |
+| Median across ten pairs | `replace_text` | python-pptx |
 |---|---|---|
-| median wall | 12.0 ms | 154.7 ms |
-| open / replace / save | 0.16 / 9.8 / 2.0 ms | 27.8 / 81.4 / 45.5 ms |
-| peak RSS | 44.1 MB | 67.9 MB |
+| Wall time | 12.0 ms | 154.7 ms |
+| Open / replace / save | 0.16 / 9.8 / 2.0 ms | 27.8 / 81.4 / 45.5 ms |
+| Peak resident set size (RSS) | 44.1 MiB | 67.9 MiB |
 
-Speedup: geometric mean 12.3x, minimum 7.7x (one pair; the other nine are 12.2x to 13.7x). Target minimum 10x: **not met** on this sample; a repeat run at load 9.1 to 9.8 gave 12.9x geometric mean and 12.2x minimum, and is not the committed receipt. RSS ratio maximum 0.66 (target at most 1.0): met. Both sides made the 11 replacements and 11 changed members that a scan of the stored run texts finds in deck300 (11 of 326 slide and notes members), and every pair was checked against that scan, not only against the other side. The official quiet-window numbers belong to the release measurement.
+The geometric mean speedup was 12.3×. One pair fell below the 10× minimum target at 7.7×. The other nine ranged from 12.2× to 13.7×. The largest ratio of `replace_text` peak RSS to python-pptx peak RSS was 0.66, within the target of 1.0 or less.
+
+A repeat run at a load average of 9.1 to 9.8 gave a geometric mean speedup of 12.9× and a minimum of 12.2×. The results file covers only the first run. The release benchmark calls for a separate run on a quiet system.
+
+A scan of the stored run text in deck300 found 11 matches across 11 of its 326 slide and notes members. The benchmark checked both outputs in every pair against that scan. Both implementations made all 11 replacements and changed exactly those 11 members.

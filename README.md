@@ -212,6 +212,25 @@ Use `chart_data` to read chart series, `metadata` to read core properties, `set_
 
 You can use both APIs in one program. For example, save a deck with `rusty_pptx` and pass its path to `rusty_pptx.fast` to export the text.
 
+## Performance
+
+Each figure is the geometric mean of paired wall-time speedups over 30 blocks using CPython 3.13 on macOS arm64. A value above 1x means the API was faster than python-pptx 1.0.2 on that job.
+
+| Job | Input | `rusty_pptx` | `rusty_pptx.fast` |
+|---|---|---|---|
+| extract text | 300 slides | 3.0x | 16.8x |
+| to Markdown | 300 slides | 2.0x | 24.0x |
+| to JSON | 300 slides | 2.6x | 38.5x |
+| search | 100 decks of 100 slides each, 4 workers | 3.8x | 22.4x |
+| replace text | 300 slides | 2.6x | 13.7x |
+| fill template | 20 slides | 2.3x | 11.1x |
+| select slides | 10 of 300 slides written | 0.97x | 17.5x |
+| merge | 3 decks of 12 slides each | 2.1x | 16.8x |
+| inventory | media deck | 1.5x | 51.9x |
+| diff | 2 revisions of a 300-slide deck | 3.7x | 64.1x |
+
+For jobs omitted from this table, see the [full benchmark results](https://github.com/AdamKrysztopa/rusty-pptx/blob/HEAD/docs/fast-benchmarks.md#results).
+
 ## Compatibility
 
 `rusty_pptx` targets python-pptx 1.0.2. Differences that can affect existing code include how text fits in a shape and how the library writes timestamps in saved files.

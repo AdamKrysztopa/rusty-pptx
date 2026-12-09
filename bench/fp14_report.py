@@ -1,18 +1,26 @@
 """FP14 summary from raw receipts: bounds, per-job dispositions and Markdown.
 
-    python -m bench.fp14_report RECEIPT... --markdown PATH [--json PATH]
+    python -m bench.fp14_report RECEIPT... --markdown PATH [--json PATH] [--results PAGE]
+        [--pinned-at REV]
 
 Receipts of one system and architecture form a cohort of one frozen plan. Release dispositions
 come from the macOS arm64 cohort over the whole predeclared family, whatever the receipts hold.
 Exit 0 only when every job passes, 1 otherwise, 2 for receipts that cannot be combined.
+
+A receipt belongs to the harness that took it. `--pinned-at REV` reads receipts of an earlier
+harness: the plan's file hashes must be those of the git revision REV, and every setting the plan
+froze must still hold.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
+import re
 import statistics
+import subprocess
 import sys
 from pathlib import Path
 
@@ -28,6 +36,7 @@ RSS_CEILING = 1.0
 RELEASE_PLATFORM = "macOS-arm64"
 PASS, REMOVE, UNPROVEN, INVALID = "PASS", "REMOVE FROM RELEASE", "UNPROVEN", "INVALID"
 START, END = "<!-- fp14:summary -->", "<!-- /fp14:summary -->"
+RESULTS_START, RESULTS_END = "<!-- fp14:results -->", "<!-- /fp14:results -->"
 Refused = fp14_run.Refused
 
 
@@ -35,11 +44,49 @@ def platform_of(receipt: dict) -> str:
     return f"{receipt['host']['system']}-{receipt['host']['arch']}"
 
 
-def _check_conditions(receipt: dict, runner: dict) -> None:
+def speed(value: float) -> str:
+    """A speed relative to A. Below 1 it is cut to two places, so a slower job never reads 1.0x."""
+    if value < 1:
+        return f"{min(math.floor(value * 100 + 1e-9), 99) / 100:.2f}x"
+    return f"{value:.1f}x"
+
+
+def runner_hashes_at(revision: str) -> dict:
+    """What `fp14_run.runner_hashes` gave in the tree of `revision`."""
+
+    def git(*args: str) -> bytes:
+        try:
+            return subprocess.run(
+                ["git", "-C", str(REPO), *args], capture_output=True, check=True
+            ).stdout
+        except (OSError, subprocess.CalledProcessError) as error:
+            raise Refused(f"git cannot read {revision}: {error}") from error
+
+    globs = [
+        re.compile(re.escape(g).replace(r"\*", "[^/]*")) for g in fp14_run.RUNNER_GLOBS
+    ]
+    out = {}
+    for name in git("ls-tree", "-r", "--name-only", revision).decode().splitlines():
+        file = name.rsplit("/", 1)[-1]
+        if (
+            any(g.fullmatch(name) for g in globs)
+            and not file.startswith("test_")
+            and file != "conftest.py"
+            and name not in fp14_run.UNFROZEN
+        ):
+            blob = git("cat-file", "blob", f"{revision}:{name}")
+            out[name] = hashlib.sha256(blob).hexdigest()
+    return out
+
+
+def _check_conditions(receipt: dict, runner: dict, pinned: bool) -> None:
     plan = receipt["plan"]
     if plan.get("runner") != runner:
         raise Refused("the harness code is not the one the plan froze")
-    if plan.get("settings") != fp14_run.run_settings():
+    frozen, current = plan.get("settings"), fp14_run.run_settings()
+    if pinned and frozen:
+        current = {name: current.get(name) for name in frozen}
+    if frozen != current:
         raise Refused("the protocol settings are not the ones the plan froze")
     if not receipt.get("host") or receipt["host"] != plan.get("host"):
         raise Refused("a receipt of another host than the plan's")
@@ -63,13 +110,15 @@ def _merged(row: dict) -> dict:
     return into
 
 
-def merge(receipts: list[dict]) -> dict:
+def merge(receipts: list[dict], pinned_at: str | None = None) -> dict:
     cohorts: dict = {}
-    runner = fp14_run.runner_hashes()
+    runner = (
+        fp14_run.runner_hashes() if pinned_at is None else runner_hashes_at(pinned_at)
+    )
     for receipt in receipts:
         if receipt.get("kind") != "fp14-receipt" or receipt.get("schema") != 1:
             raise Refused("not an FP14 receipt")
-        _check_conditions(receipt, runner)
+        _check_conditions(receipt, runner, pinned_at is not None)
         name = platform_of(receipt)
         cohort = cohorts.setdefault(
             name,
@@ -375,9 +424,9 @@ def corpus(cohort: dict) -> list[dict]:
     return out
 
 
-def summarise(receipts: list[dict]) -> dict:
+def summarise(receipts: list[dict], pinned_at: str | None = None) -> dict:
     out = {}
-    for name, cohort in merge(receipts).items():
+    for name, cohort in merge(receipts, pinned_at).items():
         row_gates = gates(cohort)
         out[name] = {
             "diagnostic": cohort["diagnostic"],
@@ -401,6 +450,18 @@ def _time(seconds: float) -> str:
 
 def _ratio(value) -> str:
     return "—" if value is None else f"{value:.3g}"
+
+
+def shortfall(key: str, gate: dict, numbers: dict) -> str:
+    """The bounds of a row that does not pass, or why it has none."""
+    if numbers.get("verified"):
+        bounds = _ratio(gate["time"]["bound"]), _ratio(gate["rss"]["bound"])
+        return f"{key}: {bounds[0]}× / {bounds[1]}"
+    reason = numbers.get("reason") or gate["time"]["reason"]
+    over = "side A: INVALID-memory: "
+    if reason.startswith(over):
+        reason = f"{TEXT['a_over_ceiling']}: {reason[len(over) :]}"
+    return f"{key}: {TEXT['unavailable']} — {reason[:300]}"
 
 
 def _table(header: list[str], rows: list[list[str]]) -> list[str]:
@@ -469,8 +530,7 @@ def render(summary: dict) -> str:
             rows = []
             for job, found in cohort["dispositions"].items():
                 short = [
-                    f"{key}: {_ratio(gate['time']['bound'])}× / "
-                    f"{_ratio(gate['rss']['bound'])}"
+                    shortfall(key, gate, cohort["rows"].get(key, {}))
                     for key, gate in found["rows"].items()
                 ]
                 rows.append([job, found["disposition"], "; ".join(short)])
@@ -481,8 +541,10 @@ def render(summary: dict) -> str:
             for key, numbers in cohort["rows"].items()
             if numbers["status"] != "complete"
         ]
+        # A job's own note is read from the code: rewording it must not need a new plan.
         gaps += [
-            f"- `{row['key']}`: {side} — {why[:300]}"
+            f"- `{row['key']}`: {side} — "
+            f"{fp14_jobs.JOBS[row['job']].unavailable.get(side, why)[:300]}"
             for row in plan["rows"]
             for side, why in row["unavailable"].items()
             if row["group"] != "corpus"
@@ -558,15 +620,70 @@ def _input_tables(platform: str, cohort: dict) -> list[str]:
     return lines
 
 
-def write_markdown(path: Path, body: str) -> None:
+def results(summary: dict) -> str:
+    """Every headline job of the release cohort, passed or not, for docs/fast-benchmarks.md."""
+    cohort = summary.get(RELEASE_PLATFORM)
+    if not cohort or cohort["diagnostic"]:
+        raise Refused(f"no official {RELEASE_PLATFORM} cohort")
+    started = cohort["invocations"][0]["invocation"]["started"][:10]
+    lines = [TEXT["results_intro"].format(date=started), ""]
+    headline = fp14_run.matrix(groups=("headline",))
+    header = [
+        TEXT["job"],
+        TEXT["input"],
+        "`rusty_pptx`",
+        "`rusty_pptx.fast`",
+        TEXT["memory"],
+        TEXT["disposition"],
+    ]
+    for lane in fp14_run.LANES:
+        body = []
+        for row in (r for r in headline if r["lane"] == lane):
+            ratios = cohort["rows"].get(row["key"], {}).get("ratios", {})
+            speeds = [
+                speed(1 / ratios[s]["time"]["geomean"]) if s in ratios else "—"
+                for s in "BC"
+            ]
+            memory = "—"
+            if "C" in ratios:
+                # Rounded up: the table never reads better than the measurement.
+                memory = f"{math.ceil(ratios['C']['rss']['geomean'] * 100) / 100:.2f}"
+            label = row["job"]
+            if label == "thumbnail":
+                label += f" ({TEXT['zip_reference']})"
+            verdict = cohort["dispositions"][row["job"]]["disposition"]
+            body.append(
+                [
+                    label,
+                    "+".join(row["inputs"]),
+                    *speeds,
+                    memory,
+                    TEXT[f"verdict_{verdict}"],
+                ]
+            )
+        lines += [f"### CPython {lane}", "", *_table(header, body)]
+    lines += [TEXT["short_intro"], ""]
+    for job, found in cohort["dispositions"].items():
+        if found["disposition"] != PASS:
+            short = "; ".join(
+                shortfall(key, gate, cohort["rows"].get(key, {}))
+                for key, gate in found["rows"].items()
+            )
+            lines.append(
+                f"- {job} ({TEXT['verdict_' + found['disposition']]}): {short}"
+            )
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def write_markdown(path: Path, body: str, start: str = START, end: str = END) -> None:
     """Replace the generated section of `path`; a page without the markers is left alone."""
-    section = f"{START}\n{body}{END}\n"
+    section = f"{start}\n{body}{end}\n"
     if path.exists():
         text = path.read_text(encoding="utf-8")
-        if text.count(START) != 1 or text.count(END) != 1:
-            raise Refused(f"{path} has no single {START} section to replace")
-        before, _, rest = text.partition(START)
-        after = rest.partition(END)[2]
+        if text.count(start) != 1 or text.count(end) != 1:
+            raise Refused(f"{path} has no single {start} section to replace")
+        before, _, rest = text.partition(start)
+        after = rest.partition(end)[2]
         section = before + section.rstrip("\n") + after
     path.write_text(section, encoding="utf-8")
 
@@ -576,12 +693,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("receipts", nargs="+", type=Path)
     parser.add_argument("--markdown", required=True, type=Path)
     parser.add_argument("--json", type=Path)
+    parser.add_argument("--pinned-at", metavar="REV")
+    parser.add_argument("--results", type=Path, metavar="PAGE")
     args = parser.parse_args(argv)
     try:
         summary = summarise(
-            [json.loads(p.read_text(encoding="utf-8")) for p in args.receipts]
+            [json.loads(p.read_text(encoding="utf-8")) for p in args.receipts],
+            args.pinned_at,
         )
         write_markdown(args.markdown, render(summary))
+        if args.results:
+            write_markdown(args.results, results(summary), RESULTS_START, RESULTS_END)
     except Refused as refusal:
         print(f"refused: {refusal}", file=sys.stderr)
         return 2

@@ -2019,6 +2019,55 @@ def test_the_corpus_mean_is_withheld_unless_every_deck_is_verified(few_resamples
     )
 
 
+def test_a_row_with_no_timed_block_is_unavailable_not_zero(tmp_path, few_resamples):
+    key = "3.13/json/deck5000"
+    receipt = _receipt()
+    receipt["rows"][key] = {
+        "status": "invalid",
+        "reason": "side A: INVALID-memory: high-water mark 1628 MiB, ceiling 1536 MiB",
+        "reps": {},
+        "blocks": [],
+    }
+    code, page = _report(tmp_path, receipt)
+    (line,) = [
+        found
+        for found in page.read_text("utf-8").splitlines()
+        if found.startswith("| json | INVALID |")
+    ]
+    assert code == 1 and "0×" not in line
+    assert (
+        f"{key}: {fp14_report.TEXT['unavailable']} — "
+        f"{fp14_report.TEXT['a_over_ceiling']}: high-water mark 1628 MiB, "
+        "ceiling 1536 MiB |"
+    ) in line
+
+
+def test_the_report_words_a_declared_gap_as_the_job_does_now(tmp_path, few_resamples):
+    receipt = _receipt()
+    key = "3.13/thumbnail/media"
+    row = next(r for r in receipt["plan"]["rows"] if r["key"] == key)
+    row["unavailable"] = {"B": "the words the plan froze"}
+    _, page = _report(tmp_path, receipt)
+    text = page.read_text("utf-8")
+    now = fp14_jobs.JOBS["thumbnail"].unavailable["B"]
+    assert f"- `{key}`: B — {now}\n" in text
+    assert "the words the plan froze" not in text
+
+
+def test_the_results_table_lists_every_headline_job_passed_or_not(few_resamples):
+    receipt = _receipt()
+    receipt["invocation"]["started"] = "2026-01-02T03:04:05+00:00"
+    for block in receipt["rows"]["3.9/parse/deck300"]["blocks"]:
+        block["samples"]["C"]["wall_ns"] = [TIMES["A"] // 5]
+    body = fp14_report.results(fp14_report.summarise([receipt]))
+    for job in fp14_jobs.HEADLINE:
+        assert len(re.findall(rf"(?m)^\| {job}(?: \([^|]*\))? \|", body)) == 2, job
+    removed = fp14_report.TEXT["verdict_REMOVE FROM RELEASE"]
+    assert f"\n| parse | deck300 | 4.0x | 5.0x | 0.25 | {removed} |\n" in body
+    assert f"\n- parse ({removed}): 3.9/parse/deck300: " in body
+    assert "2026-01-02" in body
+
+
 def test_the_generated_section_is_the_only_part_of_a_page_replaced(tmp_path):
     page = tmp_path / "page.md"
     page.write_text(f"kept\n{fp14_report.START}\nold\n{fp14_report.END}\nalso kept\n")
@@ -2067,3 +2116,118 @@ def test_a_real_run_with_a_planted_fault_cannot_pass_the_gate(
     _, receipt, _ = harness(plants, blocks=30, key=key)
     summary = fp14_report.summarise([_as_passing(receipt)])["macOS-arm64"]
     assert summary["gates"][key]["disposition"] == disposition
+
+
+class _Timed(fp14_run.Workers):
+    """No processes: every repetition takes what `ms(phase, rep, reps)` says."""
+
+    def __init__(self, ms):
+        super().__init__(Path("."), load=lambda: 0.0)
+        self.ms = ms
+
+    def sample(self, python, side, row, case, phase, block, reps, state, quiet=True):
+        wall = [int(self.ms(phase, rep, reps) * 1e6) for rep in range(reps)]
+        return {
+            "status": "ok",
+            "row": row["key"],
+            "job": row["job"],
+            "side": side,
+            "phase": phase,
+            "block": block,
+            "reps": reps,
+            "wall_ns": wall,
+            "cpu_ns": wall,
+            "digest": row["expected_digest"],
+            "mismatches": [],
+            "problems": [],
+            "foreign": [],
+            "imported_while_timed": [],
+            "child_peak_bytes": MIB,
+            "lifetime_peak_bytes": MIB,
+            "peak_rss_bytes": MIB,
+            "load": [0.0, 0.0],
+        }
+
+
+def _timed_row(workers, record=None, blocks=6):
+    row = {
+        "key": KEY,
+        "lane": "x",
+        "job": "stub",
+        "sides": "ABC",
+        "blocks": blocks,
+        "orders": fp14_run.row_orders("ABC", blocks, KEY),
+        "expected_digest": "d",
+    }
+    plan = {"lanes": {"x": {"oracle_python": "a", "candidate_python": "c"}}}
+    record = {} if record is None else record
+    record.update(
+        status="pending",
+        reason="",
+        reps={},
+        preflight={},
+        calibration={},
+        warmups=[],
+        blocks=[],
+    )
+    fp14_run.run_row(plan, row, {}, workers, record, ({}, {}, ""), lambda: None)
+    return record
+
+
+def _slow_first_repetitions(phase, rep, reps):
+    """The first calibration repetition is short, the next three are slow."""
+    if phase == "calibration" and rep < 4:
+        return (12, 46, 46, 46)[rep]
+    return 23
+
+
+def _slow_calibration_process(phase, rep, reps):
+    return 43 if phase == "calibration" else 28
+
+
+@pytest.mark.parametrize("ms", [_slow_first_repetitions, _slow_calibration_process])
+def test_slow_calibration_repetitions_do_not_freeze_short_blocks(ms):
+    record = _timed_row(_Timed(ms))
+    assert record["status"] == "complete", record["reason"]
+    for block in record["blocks"]:
+        for sample in block["samples"].values():
+            assert sum(sample["wall_ns"]) >= protocol.MIN_TIMED_SECONDS * 1e9
+
+
+def test_the_count_comes_from_the_fastest_repetition_but_the_first():
+    record = _timed_row(_Timed(_slow_first_repetitions))
+    assert record["reps"] == {"A": 6, "B": 6, "C": 6}
+    assert len(record["warmups"]) == protocol.WARMUPS * 3  # one round was enough
+
+
+def test_a_count_barely_over_the_minimum_on_the_warm_ups_is_raised():
+    # 3 repetitions calibrated at 42 ms run at 34 ms: 102 ms, 2% over the minimum
+    ms = {"calibration": 42}
+    record = _timed_row(_Timed(lambda phase, rep, reps: ms.get(phase, 34)))
+    assert record["reps"] == {"A": 4, "B": 4, "C": 4}
+
+
+def test_counts_that_were_not_checked_are_not_frozen():
+    class CutWhileChecking(_Timed):
+        def sample(self, python, side, row, case, phase, block, reps, state):
+            if phase == "warmup" and reps > 3:
+                raise fp14_run.DeadlineCut("cut while checking the raised counts")
+            return super().sample(python, side, row, case, phase, block, reps, state)
+
+    record = {}
+    with pytest.raises(fp14_run.DeadlineCut):
+        _timed_row(CutWhileChecking(_slow_calibration_process), record)
+    assert record["reps"] == {}
+
+
+def test_a_count_that_never_clears_the_minimum_leaves_the_row_incomplete():
+    # repetitions that speed up as fast as the count grows: every block takes 60 ms
+    record = _timed_row(_Timed(lambda phase, rep, reps: 60 / reps))
+    assert record["status"] == "incomplete" and "112.5 ms" in record["reason"]
+    assert record["reps"] == {} and record["blocks"] == []
+
+
+def test_a_plan_freezes_the_calibration_rule():
+    settings = fp14_run.run_settings()
+    assert settings["calibration_cold"] == 1 and settings["count_rounds"] == 4
+    assert settings["warmup_headroom"] == 1.125

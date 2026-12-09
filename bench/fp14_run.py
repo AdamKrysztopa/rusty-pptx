@@ -27,7 +27,6 @@ import platform
 import random
 import shutil
 import signal
-import statistics
 import subprocess
 import sys
 import tempfile
@@ -64,6 +63,20 @@ CORPUS_DECKS = 12
 MEMORY_MB = fp14_watch.CEILING >> 20
 MIN_FREE_BYTES = 5 * 2**30
 FAILED_BLOCKS_IN_A_ROW = 3
+CALIBRATION_COLD = 1
+COUNT_ROUNDS = 4
+# Halfway to the count's target: blocks run faster than warm-ups must still clear the minimum.
+WARMUP_HEADROOM = (1 + protocol.CALIBRATION_MARGIN) / 2
+AMENDMENTS = (
+    (
+        "2026-12-09: repetition counts come from the fastest warmed-up repetition "
+        "and are raised on the warm-up blocks before they are frozen"
+    ),
+    (
+        "2026-12-09, after the run of that day: the warm-up check asks for 112.5 ms, "
+        "not 100 ms"
+    ),
+)
 BUILD_TIMEOUT = 1800
 
 
@@ -551,6 +564,9 @@ def run_settings() -> dict:
         "min_timed_seconds": protocol.MIN_TIMED_SECONDS,
         "calibration_reps": protocol.CALIBRATION_REPS,
         "calibration_margin": protocol.CALIBRATION_MARGIN,
+        "calibration_cold": CALIBRATION_COLD,
+        "count_rounds": COUNT_ROUNDS,
+        "warmup_headroom": WARMUP_HEADROOM,
         "order_seed": protocol.ORDER_SEED,
         "max_load": protocol.LOAD_CEILING,
         "load_wait_seconds": protocol.LOAD_WAIT_SECONDS,
@@ -682,6 +698,12 @@ def prior_blocks(receipts: list[dict], key: str) -> tuple[dict, dict, str]:
     return attempted, reps, closed
 
 
+def _count(fastest_ns: int) -> int:
+    return reps_for(
+        fastest_ns / 1e9, protocol.MIN_TIMED_SECONDS * protocol.CALIBRATION_MARGIN
+    )
+
+
 def run_row(plan, row, case, workers: Workers, record: dict, prior, checkpoint) -> None:
     attempted, reps, closed = prior
 
@@ -720,7 +742,9 @@ def run_row(plan, row, case, workers: Workers, record: dict, prior, checkpoint) 
         record["preflight"][side] = sample
         if kind:
             return finish(_row_status(kind), why)
-    if not reps:
+    frozen = bool(reps)
+    counts, fastest = dict(reps), {}
+    if not frozen:
         for side in row["sides"]:
             sample, (kind, why) = one(
                 side, "calibration", None, protocol.CALIBRATION_REPS
@@ -728,17 +752,34 @@ def run_row(plan, row, case, workers: Workers, record: dict, prior, checkpoint) 
             record["calibration"][side] = sample
             if kind:
                 return finish(_row_status(kind), why)
-            per_op = statistics.median(sample["wall_ns"]) / 1e9
-            reps[side] = reps_for(
-                per_op, protocol.MIN_TIMED_SECONDS * protocol.CALIBRATION_MARGIN
-            )
-    record["reps"] = reps
-    for at in range(protocol.WARMUPS):
-        for side in row["orders"][at % len(row["orders"])]:
-            sample, (kind, why) = one(side, "warmup", at, reps[side])
-            record["warmups"].append(sample)
-            if kind:
-                return finish(_row_status(kind), why)
+            walls = sample["wall_ns"]
+            fastest[side] = min(walls[CALIBRATION_COLD:] or walls)
+            counts[side] = _count(fastest[side])
+    for _ in range(COUNT_ROUNDS):
+        for at in range(protocol.WARMUPS):
+            for side in row["orders"][at % len(row["orders"])]:
+                sample, (kind, why) = one(side, "warmup", at, counts[side])
+                record["warmups"].append(sample)
+                if kind:
+                    return finish(_row_status(kind), why)
+                if not frozen:
+                    fastest[side] = min(fastest[side], *sample["wall_ns"])
+        # a block of repetitions all as fast as the fastest seen must still clear it
+        floor = protocol.MIN_TIMED_SECONDS * WARMUP_HEADROOM
+        short = [
+            side for side, wall in fastest.items() if counts[side] * wall < floor * 1e9
+        ]
+        if not short:
+            break
+        for side in short:
+            counts[side] = _count(fastest[side])
+    else:
+        return finish(
+            "incomplete",
+            f"sides {''.join(short)} stayed under "
+            f"{floor * 1000:g} ms after {COUNT_ROUNDS} rounds",
+        )
+    reps = record["reps"] = counts
     checkpoint()
 
     streak = busy = 0
@@ -1113,6 +1154,7 @@ def prepare(args) -> int:
         "created": _now(),
         "official": is_official(lanes, args.jobs, groups, corpus_decks, args.blocks),
         "settings": run_settings(),
+        "amendments": list(AMENDMENTS),
         "host": host_identity(),
         "wheel": wheel,
         "runner": runner_hashes(),

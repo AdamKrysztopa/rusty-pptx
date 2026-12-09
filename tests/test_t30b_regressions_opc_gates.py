@@ -2293,11 +2293,6 @@ OPEN_PEAK_CHILD = """
 import resource, sys
 from {lib}.opc.package import OpcPackage
 src = {source}
-try:
-    pkg = OpcPackage.open(src)
-    print("parts", len(list(pkg.iter_parts())))
-except MemoryError:
-    print("MemoryError")
 def peak_mib():
     if sys.platform == "linux":
         with open("/proc/self/status") as status:
@@ -2306,15 +2301,22 @@ def peak_mib():
                     return int(line.split()[1]) / 1024
     scale = 1 if sys.platform == "darwin" else 1024
     return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * scale / 1048576
-print("peak", round(peak_mib(), 1))
+before = peak_mib()
+try:
+    pkg = OpcPackage.open(src)
+    print("parts", len(list(pkg.iter_parts())))
+except MemoryError:
+    print("MemoryError")
+print(round(peak_mib() - before, 1))
 """
 
 
 def _open_child(lib, source, **limits):
+    """What the child printed, and the MiB the open added to its peak."""
     done = _run_child(OPEN_PEAK_CHILD.format(lib=lib, source=source), **limits)
     assert done.returncode == 0, (lib, done.stdout, done.stderr[-400:])
     words = done.stdout.split()
-    return words[:-2], float(words[-1])
+    return words[:-1], float(words[-1])
 
 
 @pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="POSIX mkfifo only")
@@ -2356,10 +2358,11 @@ def test_t30b_043_a_stream_source_holds_no_second_copy_of_a_member(tmp_path):
     path = tmp_path / "one.zip"
     _write_bin_package(path, [(b"0123456789abcdef" * 65536, 40)], zipfile.ZIP_DEFLATED)
     source = f"__import__('io').BytesIO(open({str(path)!r}, 'rb').read())"
-    _, theirs = _open_child("pptx", source, timeout=60)
-    words, ours = _open_child("rusty_pptx", source, timeout=60)
+    words, added = _open_child("rusty_pptx", source, timeout=60)
     assert words == ["parts", "1"]
-    assert ours <= theirs * 1.05, (ours, theirs)
+    # One 40 MiB member: one copy adds about 42 MiB, two about 82. No ratio to python-pptx:
+    # its import is 5 MiB smaller on x86-64, and on CPython 3.13 its open holds two copies.
+    assert added <= 1.25 * 40, added
 
 
 def test_t30b_032_a_valid_near_limit_lzma_member_opens(tmp_path):

@@ -1,8 +1,6 @@
 # Using rusty-pptx in your project
 
-<!-- TODO(docs): final wording. -->
+Use `rusty_pptx` to create slides or edit individual shapes. Use `rusty_pptx.fast` to extract text, search decks, or compare revisions.
 
-This page is for agents that use rusty-pptx as a library. It is not the contributor guide of this repository.
-
-- Skill: [rusty-pptx/SKILL.md](rusty-pptx/SKILL.md). For Claude Code, copy the folder `rusty-pptx` into `.claude/skills/` of your project.
-- Index for language models: [llms.txt](../../llms.txt); everything in one file: [llms-full.txt](../../llms-full.txt).
+- Use the [rusty-pptx skill](rusty-pptx/SKILL.md) for examples, input requirements, and limits. To install it for Claude Code, copy the `rusty-pptx` folder into your project's `.claude/skills/` directory.
+- Use [llms.txt](../../llms.txt) as a documentation index. For the README, API signatures, and reference notes in one file, read [llms-full.txt](../../llms-full.txt).

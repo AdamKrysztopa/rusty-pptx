@@ -33,7 +33,10 @@ MERGES = {
 
 # LibreOffice prints nothing for a deck whose every slide is hidden, whoever wrote it.
 ALL_HIDDEN = "split-hidden/slide-0003.pptx"
-NOT_PRINTED = ["no pdf produced (exit 1)"]
+NOT_PRINTED = (
+    ["no pdf produced (exit 0)"],  # LibreOffice 24.2
+    ["no pdf produced (exit 1)"],
+)
 HIDDEN_CONTROL = """
 import sys
 from pptx import Presentation
@@ -195,7 +198,7 @@ def test_slide_operation_outputs_pass_every_validator(tmp_path_factory):
         assert record["sdk"]["new"] == [], path
         assert record["tolerated"]["xml"] == [], path
         hidden = path == str(work / ALL_HIDDEN)
-        assert record["tolerated"]["libreoffice"] == (NOT_PRINTED if hidden else [])
+        assert record["tolerated"]["libreoffice"] in (NOT_PRINTED if hidden else ([],))
         assert record["libreoffice"]["pages"] == (None if hidden else lines[path][0]), (
             path
         )

@@ -578,15 +578,17 @@ def main(argv: list[str] | None = None) -> int:
             done["sdk"] += 1
     if "libreoffice" in checks:
         soffice = find_soffice()
+        oracles: dict[tuple, list[str]] = {}
+
+        def verdict(pair):
+            return convert_and_count(pair[0], soffice, args.timeout, pair[1])[0]
 
         def convert(artifact):
             found, got = convert_and_count(
                 artifact.path, soffice, args.timeout, artifact.pages
             )
             if args.match_oracle and artifact.oracle is not None:
-                theirs, _ = convert_and_count(
-                    artifact.oracle, soffice, args.timeout, artifact.pages
-                )
+                theirs = oracles[artifact.oracle, artifact.pages]
                 known = {
                     i.replace(artifact.oracle.name, "<deck>")
                     for i in theirs
@@ -606,6 +608,14 @@ def main(argv: list[str] | None = None) -> int:
             return found, got
 
         with concurrent.futures.ThreadPoolExecutor(max(args.jobs, 1)) as pool:
+            if args.match_oracle:
+                pairs = list(
+                    dict.fromkeys(
+                        (a.oracle, a.pages) for a in present if a.oracle is not None
+                    )
+                )
+                # once per pair: hundreds of artifacts can name one large source deck
+                oracles.update(zip(pairs, pool.map(verdict, pairs)))
             converted = pool.map(convert, present)
             for artifact, (found, got) in zip(present, converted):
                 record(artifact.path, "libreoffice", found)

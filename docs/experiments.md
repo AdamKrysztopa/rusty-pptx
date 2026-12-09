@@ -316,72 +316,111 @@ of these members produces a finding in the corresponding script. The holdout's
 strict-equality tests run whenever a candidate is importable; they skip only when no
 candidate exists.
 
-### 2026-12-07: FP14, three-way measurement of the FAST jobs
+### 2026-12-07 Benchmark protocol for the two rusty-pptx APIs
 
-<!-- TODO(docs): final wording of this entry. -->
+This protocol was registered before the first measurements of either rusty-pptx API on these
+jobs. It supplements the W0–W7 workloads and uses the settings in `bench/protocol.py`.
 
-Registered before any candidate result of this matrix was collected. It adds a protocol beside
-W0–W7 and changes no value in `bench/protocol.py`.
+**Implementations.** A is python-pptx 1.0.2. B runs the same reference code with the
+compatible `rusty_pptx` API. C uses `rusty_pptx.fast`. Each interpreter has a separate
+environment with only the rusty-pptx wheel installed for B and C. For `thumbnail`, A uses
+Python's ZIP library and B has no equivalent.
 
-**Sides.** A is python-pptx 1.0.2. B is the compatible `rusty_pptx` API running the same
-reference code as A. C is `rusty_pptx.fast`. B and C use one wheel in an environment that holds
-nothing else. Thumbnail has no B equivalent; its A is a stdlib ZIP reference.
+**Required measurements.** Each row covers one job and input on one interpreter. The plan
+calls for 30 paired blocks per row on CPython 3.13 and 3.9 on macOS arm64.
+The 20 jobs use the inputs defined in `bench/fp14_jobs.py`.
 
-**Matrix.** Required, 30 blocks per row, on macOS arm64 CPython 3.13 and 3.9: `parse` (FW1),
-`json` (FW2), `search` (FW3), `replace_text` (FW4), `inventory` (FW5), `text`, `markdown`,
-`metadata`, `thumbnail`, `extract_media`, `chart_data`, `parse_many`, `to_json_many`,
-`extract_text_many`, `set_core_properties`, `diff`, `fill_template`, `select_slides`, `split`,
-`merge` on the inputs of `bench/fp14_jobs.py`, plus `parse` and `json` on `deck1000`, `deck5000`
-and the media deck. Supplemental: `parse` and `json` on 12 decks of the pinned external corpus,
-6 blocks each, and `parse(effective=True)` on the inheritance deck. FP13's pickle round trip
-stays correctness evidence and has no timing claim.
+| Input | Jobs |
+|---|---|
+| 300-slide deck | `parse`, `json`, `text`, `markdown`, `replace_text`, `select_slides`, `split` |
+| Media deck | `inventory`, `metadata`, `thumbnail`, `extract_media`, `set_core_properties` |
+| Chart deck | `chart_data` |
+| 100 decks of 100 slides each | `search` |
+| 10 decks of 100 slides each | `parse_many`, `to_json_many`, `extract_text_many` |
+| Two revisions of a 300-slide deck | `diff` |
+| 20-slide template | `fill_template` |
+| Three 12-slide decks | `merge` |
 
-**Corpus sample.** From the decks the manifest screened as `ok` that python-pptx opens on both
-interpreters: four per source (POI, LibreOffice, Open XML SDK), the one with most slides, then
-the first other with charts, with notes and with media in SHA-256 order, then the next ones.
+The plan also requires `parse` and `json` on `deck1000`, `deck5000`, and the media deck
+on both interpreters. That gives 52 required rows. The supplemental plan specifies 6 blocks
+per job and deck for `parse` and `json` on 12 external decks. It also includes
+`parse(effective=True)` on the inheritance deck. The pickle round trip checks correctness only.
 
-**Schedule.** Every permutation of the sides equally often, shuffled with `ORDER_SEED` and the
-row key. A fresh `python -I` process per side and block, one at a time.
+**Corpus sample.** A deck is eligible if the pinned manifest marks it `ok` and python-pptx
+can open it on both interpreters. Select four decks from each source (POI, LibreOffice, and
+Open XML SDK). Take the deck with the most slides first. In SHA-256 order, take the first
+remaining deck with charts, then one with notes, then one with media. Fill any open slots
+with the next decks in SHA-256 order.
 
-**Warm-up (differs from step 4 of the procedure).** Per row and side: one untimed preflight that
-also records which modules the operation imports, five pilot repetitions that fix the repetition
-count for 125 ms of work, then three verified, uncounted blocks. Workers import the recorded
-modules before the clock; a module first imported during timing fails the sample.
+**Schedule and warm-up.** Each block runs the implementations one at a time, each in a fresh
+`python -I` process. Every ordering occurs equally often. The shuffle uses `ORDER_SEED` and
+the row key. In place of step 4 of the main procedure, each implementation starts each row
+with an untimed preflight check that records imports. Under the original rule, the median
+of five calibration repetitions set the count for 125 ms of work. Three verified warm-up blocks
+precede the measured blocks. Workers preload the recorded modules. Loading a new module
+during a warm-up or measured block fails the sample.
 
-**Timer and memory.** `perf_counter_ns` and `process_time_ns` around one complete operation, from
-the first open to the materialised result or the closed output files; each repetition is checked
-after its timing and released before the next. FAST materialises the same plain records as the
-reference (`chart_data` builds the tree beside the CSV). Peak RSS is read right after the first
-operation, with its result alive and before any check.
+**Time and peak memory.** `perf_counter_ns` measures wall time and `process_time_ns`
+measures CPU time. Both cover one complete operation, from opening the first input until
+the result is materialized or the output files are closed. The fast API produces the same
+plain records as the reference. For `chart_data`, that includes both the tree and the CSV.
+The worker reads peak resident memory (RSS) immediately after the first repetition, while
+the result is still in memory. It checks each result after timing and releases it before
+the next repetition.
 
-**Validity.** Results are compared with expectations that python-pptx alone produced; saved
-packages are checked in a separate process. A wrong result voids the row. A failed, short
-(< 100 ms) or late-importing sample leaves it incomplete. The controller and the report judge
-every sample from its raw fields. A failed preflight of any declared side blocks the row; only
-`thumbnail` and the slide operations may declare a side unavailable.
+**Validity.** Each implementation must match the expected output from the reference. A
+separate process checks saved packages. A wrong result invalidates the row. An execution
+failure or a timed sample shorter than 100 ms leaves the row incomplete. The runner and
+report use raw sample records for these checks. If any declared implementation fails
+preflight, the row is blocked. Only the thumbnail and slide operations allow an
+unavailable implementation.
 
-**Load.** A 1-minute load over 2.0 before or after any sample cuts its block, which runs again
-under its number, as does a block cut by the deadline or a signal.
+**Load.** The runner waits for the 1-minute load average to fall to 2.0 or less before
+starting a sample. If a timed sample records a higher load, the runner discards the block.
+On resume, blocks interrupted by load, the deadline, or a signal keep their original numbers.
 
-**Memory.** Every process of a run, builders and verifiers included, is stopped at 1536 MiB by a
-watcher outside it, which asks the kernel for the footprint of that process and its descendants
-every 100 ms. A high-water mark (`ru_maxrss`) over the ceiling, or none, after exit voids the
-row. macOS offers no enforceable address-space limit.
+**Memory ceiling.** Every 100 ms, a separate process asks the kernel for the memory footprint
+of each monitored process and its descendants, including builders and verifiers. If any exceeds
+1536 MiB, the monitor stops the process tree. After exit, a missing peak RSS reading
+(`ru_maxrss`) or one above the ceiling also invalidates the row. On macOS, the monitor
+cannot enforce the ceiling at allocation time.
 
-**Polling cost (diagnostic, 2026-12-07).** `parse` on `deck300`, CPython 3.13, ten untimed runs
-per side at each interval, alternating: median per operation A 472.82 ms at 100 ms and 470.97 ms
-at 1 s (+0.4%), C 50.51 ms and 50.56 ms (-0.1%); one look costs 8 us of CPU. The 1-minute load
-during the runs was up to 2.4.
+**Polling cost (2026-12-07).** A diagnostic on CPython 3.13 alternated 100 ms and 1 s
+polling intervals for `parse` on `deck300`. It ran each implementation in the table ten times
+at each interval. One poll used 8 µs of CPU time. The 1-minute load average reached 2.4.
 
-**Conditions.** `--prepare` stages every input and expectation before the window. The plan pins
-the harness code, these settings, the installed package, every staged file and the host (system,
-OS version, architecture, CPU, power source and mode); a run, a resume or a report refuses a
-difference. `--rows required` runs the 52 required macOS rows; the corpus and
-`parse(effective=True)` timings and Linux are deferred.
+| Implementation | Median time per operation, 100 ms polling | Median time per operation, 1 s polling | Change with 100 ms polling |
+|---|---|---|---|
+| python-pptx | 472.82 ms | 470.97 ms | +0.4% |
+| `rusty_pptx.fast` | 50.51 ms | 50.56 ms | −0.1% |
 
-**Gate.** For every required row: lower bound of paired `t_A/t_C` ≥ 10 and upper bound of paired
-`RSS_C/RSS_A` ≤ 1.0, by `bench.analyze` with Holm step-down over all required rows and both
-measures. Missing and invalid rows stay in the family. A job passes when all its rows do; a
-complete row short of a bound removes the job from the release; anything incomplete leaves it
-unproven, as does an inference Holm never reached. Only the macOS arm64 cohort carries a
-disposition.
+**Run conditions.** `--prepare` stages the inputs and expected results before timing. The
+plan records the benchmark code and settings, installed package, staged files, OS and
+version, architecture, CPU, power source, and power mode. New and resumed runs must match
+the plan. The report checks that receipts share the same plan and host. `--rows required`
+selects the 52 required macOS rows. Linux timings were deferred.
+
+**Performance claims.** For each required row, the lower bound on paired wall-time speedup
+(`t_A/t_C`) must be at least 10x. The upper bound on the paired peak RSS ratio
+(`RSS_C/RSS_A`) must be at most 1.0. `bench.analyze` applies the Holm step-down procedure
+across both measures for every required row, including missing and invalid rows.
+Only macOS arm64 results determine the verdict. A job passes when every required row
+meets both bounds. An invalid row invalidates the job's claim. A missed bound rules out a
+claim. Incomplete evidence or a comparison the Holm procedure never reaches leaves the
+claim unproven.
+
+**Amendment of 2026-12-09 (repetition counts).** The 2026-12-08 run (`132071b2`) showed
+that the original count could yield blocks shorter than 100 ms. The amended rule discarded
+the first of five calibration repetitions and used the fastest of the remaining four to
+set the count. The warm-up check raised that count if the fastest repetition seen would
+put a block under 100 ms.
+
+The amended run reattempted all 52 required rows and completed 50. The two 5,000-slide JSON
+rows stopped during calibration because python-pptx exceeded the 1536 MiB memory ceiling.
+Its peak RSS reached 1628 MiB on CPython 3.13 and 1608 MiB on CPython 3.9. The run did
+not time the deferred corpus or `parse(effective=True)` rows.
+
+**Amendment of 2026-12-09 (warm-up threshold).** After the amended run, the protocol raised
+the warm-up threshold from 100 ms to 112.5 ms for future runs. The 2026-12-09 results used
+the 100 ms threshold. For the timing observations behind both amendments, see
+[Protocol changes](fast-benchmarks.md#protocol-changes).

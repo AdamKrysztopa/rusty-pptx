@@ -1,33 +1,31 @@
 ---
 name: rusty-pptx
-description: Use when Python code must read, create, edit, search, compare, split, merge or fill PowerPoint .pptx files, when python-pptx is too slow, or when a project already imports rusty_pptx.
+description: Use rusty-pptx to read, create, edit, search, compare, split, or merge .pptx files and fill presentation templates in Python. Use this skill when a project imports rusty_pptx or when processing decks with python-pptx is too slow.
 ---
-
-<!-- TODO(docs): final wording of the description and all prose. -->
 
 # rusty-pptx
 
-`pip install rusty-pptx`, import `rusty_pptx`. CPython 3.9 or later, no runtime dependencies.
+Install with `pip install rusty-pptx`, then import `rusty_pptx`. The package supports standard CPython builds from 3.9 through 3.15. It has no required Python runtime dependencies.
 
 ## When to use it
 
-Use it for `.pptx` work from Python. It does not render slides to images or PDF, and it does not read the old binary `.ppt` format.
+Use the library to read and write `.pptx` presentations. Rendering slides to images or PDF and reading binary `.ppt` files are outside its scope.
 
 ## Pick the API
 
 | Task | API |
 |---|---|
-| Existing python-pptx code | `rusty_pptx` (change the imports) |
-| Build or restyle slides, shapes, charts, tables | `rusty_pptx` |
-| Get text, structure or metadata out | `rusty_pptx.fast` |
-| Many decks at once | `rusty_pptx.fast` (`search`, `parse_many`, `extract_text_many`, `to_json_many`) |
-| Replace, fill a template, split, merge, compare | `rusty_pptx.fast` |
+| Adapt existing python-pptx code | Change the imports to `rusty_pptx` |
+| Create or restyle slides, shapes, charts, and tables | `rusty_pptx` |
+| Extract text or inspect a deck's structure or metadata | `rusty_pptx.fast` |
+| Search, parse, or export several decks at once | `rusty_pptx.fast` (`search`, `parse_many`, `extract_text_many`, `to_json_many`) |
+| Replace text, fill templates, split or merge decks, or compare revisions | `rusty_pptx.fast` |
 
-`fast` has no function for adding or restyling shapes. Write with `fast`, then reopen with `rusty_pptx.Presentation` if you need both.
+To add or restyle shapes after a `fast` edit, open the output file with `rusty_pptx.Presentation`.
 
 ## Recipes
 
-Text of a deck, for a prompt or an index:
+Export a deck's text as Markdown for a prompt or an index.
 
 ```python
 from rusty_pptx import fast
@@ -35,7 +33,7 @@ from rusty_pptx import fast
 markdown = fast.to_markdown("deck.pptx")
 ```
 
-Per-slide text across many decks, where a broken file must not stop the batch:
+Extract text by slide from several decks. This example returns a parse error in each failed deck's place and keeps the results for the other decks.
 
 ```python
 from rusty_pptx import fast
@@ -48,7 +46,7 @@ for result in results:
         print([slide.title for slide in result])
 ```
 
-Fill a template (`{{name}}` text; `{{#name}}` as its own paragraph in a table row to repeat; `{{@name}}` as a chart shape's name):
+Use `{{name}}` to insert text. To repeat a table row, put `{{#name}}` alone in the first paragraph of its first cell. To update a chart, name its shape `{{@name}}`.
 
 ```python
 from rusty_pptx import fast
@@ -62,7 +60,7 @@ report = fast.fill_template(
 print(report.missing_keys)
 ```
 
-Edit one shape with the python-pptx API, using an address found by `fast`:
+Use `fast` to find the first matching slide, then edit that slide's title with the python-pptx API.
 
 ```python
 import rusty_pptx
@@ -77,36 +75,36 @@ prs.save("out.pptx")
 
 ## Pitfalls
 
-**Input types.** Reading functions take a path, `bytes`, `bytearray`, `memoryview` or a binary stream. `select_slides`, `split` and `merge` take paths only. Every output is a path.
+**Input types.** Readers accept a file path, `bytes`, `bytearray`, a C-contiguous `memoryview` with one byte per item, or a binary stream at its current position. Supply file paths for `select_slides`, `split`, and `merge`. For functions that write files, pass the destination as a path.
 
-**Lists.** `search`, `merge` and the `*_many` functions take a list of decks, not one deck.
+**Multiple inputs.** Pass an iterable of decks to `search` and the `*_many` functions. Pass an iterable of file paths to `merge`. For a single deck, use a one-item list.
 
-**Read-only values.** `fast` objects cannot be changed; assignment raises `AttributeError`. They compare, hash and pickle by value, and `copy` returns the same object. Do not test them with `is`: nothing promises that two reads give one object.
+**Read-only records.** Assigning to a `fast` record raises `AttributeError`. Records compare, hash, and pickle by value. A shallow `copy` returns the same object. Separate reads can return distinct objects with equal values, so avoid comparing them with `is`.
 
-**Identity.** An address is `(slide_index, slide_id, path)`. `slide_index` and `path` are positions in the file as it was read: after slides or shapes move, parse again. `slide_id` is the id stored in the file and can be missing (`0`) or repeated in a damaged deck. A `path` that starts with `-1` is in the notes. `diff` matches by these ids on a best-effort basis.
+**Addresses.** Each address is `(slide_index, slide_id, path)`. The `slide_index` and `path` refer to positions at the time of parsing. Parse the deck again after moving slides or shapes. The stored `slide_id` can occur more than once in a damaged deck. A missing or unreadable ID appears as `0`. A `path` starting with `-1` points into the notes. By default, `diff` matches slides by stored ID and pairs repeated IDs in occurrence order.
 
-**Regular expressions.** The published wheels search for literal text only: `search(..., regex=True)` raises `NotImplementedError`. `replace_text(..., regex=True)` takes Python regular expressions, and inserts the replacement as written, without group references.
+**Regular expressions.** The published wheels support literal searches only. Calling `search(..., regex=True)` raises `NotImplementedError`. With `replace_text(..., regex=True)`, patterns are Python regular expressions. Replacement strings are literal, including any references to capture groups.
 
-**Output paths.** Nothing is overwritten: an existing output raises `FileExistsError`, including writing back onto the source. `split` creates its folder, which must not exist. `extract_media` writes into a folder that must exist.
+**Output paths.** Writing to an existing file raises `FileExistsError`, including when the destination is the source. Give `split` a new directory path and let it create the directory. Give `extract_media` an existing directory.
 
-**What is refused.** `select_slides`, `split` and `merge` refuse signed and macro-enabled packages. Their reports list `dropped_links` and `omitted_metadata`: check them.
+**Selecting, splitting, and merging slides.** `select_slides`, `split`, and `merge` reject signed or macro-enabled presentations. Check `dropped_links` and `omitted_metadata` for each output. For a split, these fields appear on the individual output reports.
 
-**Errors.** An unreadable or over-limit deck raises `fast.ParseError`; a missing file raises `FileNotFoundError`; one deck passed where a list is expected raises `TypeError`.
+**Errors.** A deck that fails to parse or exceeds a parsing limit raises `fast.ParseError`. A missing input file raises `FileNotFoundError`. Passing a single source directly to `search` or a `*_many` function raises `TypeError`.
 
 **Limits.**
 
-| What | Limit |
+| Resource | Limit |
 |---|---|
-| One input deck | 512 MiB |
-| Media written by one `extract_media` | 512 MiB uncompressed |
-| One output of `select_slides`, `split`, `merge` | 4 GiB uncompressed |
-| Decks in one `merge` | 4,096 |
-| Rows one `fill_template` may add | 100,000 |
-| Nested groups on a slide | 64 |
-| Points in one chart cache | 1,000,000 |
+| Input deck size | 512 MiB |
+| Total media per `extract_media` call | 512 MiB uncompressed |
+| Each output deck from `select_slides`, `split`, or `merge` | 4 GiB uncompressed |
+| Input decks per `merge` call | 4,096 |
+| Rows generated per `fill_template` call | 100,000 |
+| Group nesting depth on a slide | 64 |
+| Points per chart cache | 1,000,000 |
 
 ## More
 
-- README: https://github.com/AdamKrysztopa/rusty-pptx/blob/HEAD/README.md
-- Everything in one file: https://raw.githubusercontent.com/AdamKrysztopa/rusty-pptx/HEAD/llms-full.txt
-- Differences from python-pptx: https://github.com/AdamKrysztopa/rusty-pptx/blob/HEAD/docs/divergences.md
+- [Installation and API overview](https://github.com/AdamKrysztopa/rusty-pptx/blob/HEAD/README.md)
+- [README, API signatures, and reference notes in one file](https://raw.githubusercontent.com/AdamKrysztopa/rusty-pptx/HEAD/llms-full.txt)
+- [Compatibility differences from python-pptx](https://github.com/AdamKrysztopa/rusty-pptx/blob/HEAD/docs/divergences.md)

@@ -1,19 +1,17 @@
 # Releasing rusty-pptx
 
-<!-- TODO(docs): final wording of all prose on this page. Values and commands are facts; keep them. -->
+## One-time setup for the repository owner
 
-## Once, by the owner
+1. Enable billing for GitHub Actions. The repository is private. To use environments, select a Pro, Team, or Enterprise plan or make the repository public.
 
-1. **GitHub.** Enable billing for Actions. The repository is private, and GitHub configures environments in a private repository only on Pro, Team or Enterprise. Either use such a plan or make the repository public.
-
-2. **Two environments** (Settings → Environments, or):
+2. Create the `testpypi` and `pypi` environments under **Settings → Environments** or run these commands.
 
    ```sh
    gh api -X PUT repos/AdamKrysztopa/rusty-pptx/environments/testpypi
    gh api -X PUT repos/AdamKrysztopa/rusty-pptx/environments/pypi
    ```
 
-3. **PyPI pending publisher**, at <https://pypi.org/manage/account/publishing/>, GitHub tab:
+3. Register a pending publisher with the values below. Use the GitHub tab in [PyPI publishing settings](https://pypi.org/manage/account/publishing/).
 
    | Field | Value |
    |---|---|
@@ -23,7 +21,7 @@
    | Workflow name | `release.yml` |
    | Environment name | `pypi` |
 
-4. **TestPyPI pending publisher**, at <https://test.pypi.org/manage/account/publishing/> (a separate account), the same form:
+4. Sign in to your separate TestPyPI account. Register a pending publisher with the values below using the same GitHub tab in [TestPyPI publishing settings](https://test.pypi.org/manage/account/publishing/).
 
    | Field | Value |
    |---|---|
@@ -33,15 +31,17 @@
    | Workflow name | `release.yml` |
    | Environment name | `testpypi` |
 
-A pending publisher does not reserve the name. `rusty-pptx` returned 404 on both indexes on 2026-12-07.
+A pending publisher does not reserve the project name. Both indexes returned 404 for `rusty-pptx` on 2026-12-07.
 
-No password or API token is stored anywhere.
+Publishing this way requires no stored password or API token.
 
 ## Each release
 
-Before the first step: `README.md` holds no `{{FP14:` placeholder and no `TODO(`, and the version in `Cargo.toml` (`[workspace.package]`) has never been uploaded to either index. Push, and do not push again until the release is out: `release.yml` takes the wheels run of its own commit.
+Before the first step: `README.md` holds no `{{FP14:` placeholder and no `TODO(`, and the version in `Cargo.toml` (`[workspace.package]`) has never been uploaded to either index.
 
-1. Build. Wait for the run to succeed.
+Push the release commit. Wait until publication before pushing again. `release.yml` uses the successful wheels run for that commit.
+
+1. Start the build and wait for it to succeed.
 
    ```sh
    gh workflow run wheels.yml --ref feat/rusty-pptx-implementation
@@ -53,7 +53,7 @@ Before the first step: `README.md` holds no `{{FP14:` placeholder and no `TODO(`
    gh workflow run release.yml --ref feat/rusty-pptx-implementation -f target=testpypi
    ```
 
-3. Smoke install from TestPyPI, from the repository root.
+3. From the repository root, install the package from TestPyPI and run the smoke test.
 
    ```sh
    uv venv --python 3.13 /tmp/rusty-smoke
@@ -62,7 +62,7 @@ Before the first step: `README.md` holds no `{{FP14:` placeholder and no `TODO(`
    rm -rf /tmp/rusty-smoke
    ```
 
-4. Publish to PyPI. This cannot be undone: a version can be yanked, not replaced.
+4. Publish to PyPI. Publication is permanent. You can yank a version, but PyPI prevents replacing its files.
 
    ```sh
    gh workflow run release.yml --ref feat/rusty-pptx-implementation -f target=pypi
@@ -70,8 +70,8 @@ Before the first step: `README.md` holds no `{{FP14:` placeholder and no `TODO(`
 
 ## What release.yml checks
 
-It downloads the eight wheels, the sdist and the digest list of the wheels run, then runs `scripts/release_check.py dist --release --manifest audit/sha256.txt`. The same script runs locally on any built `dist/` (without `--release` for a partial set).
+The workflow downloads the eight wheels, the source distribution (sdist), and the list of digests from the wheels run. It then runs `scripts/release_check.py dist --release --manifest audit/sha256.txt`. You can run the same script locally on any built `dist/` directory. Omit `--release` for a partial set.
 
 ## What ships
 
-The wheels hold the package and the licence texts. The sdist holds the build inputs and `README.md`. Neither holds `llms.txt`, `llms-full.txt` or the agent skill: pip installs nothing from an sdist beyond the built package, so no user or agent would find them there. They are read from the repository.
+The wheels contain the package and its license texts. The sdist contains the build inputs and `README.md`. When installing from an sdist, pip installs only the built package. The repository provides `llms.txt`, `llms-full.txt`, and the agent skill separately from both distributions.

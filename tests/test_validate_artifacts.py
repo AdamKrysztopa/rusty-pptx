@@ -728,3 +728,30 @@ def test_new_sdk_issues_counts_repeats_of_one_signature():
     assert va.new_sdk_issues([one, two], [one]) == [two]
     assert va.new_sdk_issues([one, two], [two, one]) == []
     assert va.new_sdk_issues([one, one, one], [one, one]) == [one]
+
+
+@pytest.mark.parametrize("jobs", [1, 4])
+def test_match_oracle_converts_a_shared_oracle_once(tmp_path, monkeypatch, jobs):
+    oracle = make_deck(tmp_path / "o.pptx", {"x.xml": "<a/>"})
+    decks = [make_deck(tmp_path / f"c{n}.pptx", {"x.xml": "<a/>"}) for n in range(6)]
+    manifest = tmp_path / "m.txt"
+    manifest.write_text(
+        "".join(
+            f"{deck}\t{oracle}\tpages={1 + n // 4}\n" for n, deck in enumerate(decks)
+        )
+    )
+    log = tmp_path / "argv.log"
+    soffice = fake_soffice(tmp_path, fake_pdf(1), log=log)
+    monkeypatch.setattr(va, "find_soffice", lambda: soffice)
+    report = tmp_path / "report.json"
+    argv = [str(manifest), "--only", "libreoffice", "--match-oracle"]
+    assert va.main(argv + ["--jobs", str(jobs), "--report", str(report)]) == 0
+    converted = [line.split("\t")[-1] for line in log.read_text().splitlines()]
+    assert sorted(pathlib.Path(p).name for p in converted) == (
+        [f"c{n}.pptx" for n in range(6)] + ["o.pptx"] * 2
+    )
+    # the verdict of each pair still comes from the oracle checked at that pair's page count
+    tolerated = [
+        v["tolerated"]["libreoffice"] for v in json.loads(report.read_text()).values()
+    ]
+    assert tolerated == [[]] * 4 + [["the pdf has 1 page(s), expected 2"]] * 2

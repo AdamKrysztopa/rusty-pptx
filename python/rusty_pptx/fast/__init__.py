@@ -1,6 +1,8 @@
-"""A fast, read-only parse of a deck into frozen objects (schema version 1).
+"""Read, compare, and export PowerPoint presentations with Rust-backed operations.
 
-TODO(docs): final wording.
+`parse` returns a read-only `Deck`. Most functions accept a path, bytes-like data, or a binary
+stream at its current position. Editing functions write a new presentation. `select_slides`,
+`split`, and `merge` take file paths.
 """
 
 from __future__ import annotations
@@ -9,9 +11,9 @@ from rusty_pptx import _native
 
 
 class ParseError(Exception):
-    """The input is not a readable presentation, or it is over a limit.
+    """An input could not be parsed or an operation exceeded a processing limit.
 
-    TODO(docs): final wording.
+    Strict parsing also raises this exception for diagnostics treated as errors.
     """
 
 

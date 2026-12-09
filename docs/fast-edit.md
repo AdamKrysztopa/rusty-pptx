@@ -1,22 +1,26 @@
-# FAST edit: replace_text and set_core_properties
+# Editing with `replace_text` and `set_core_properties`
 
-TODO(docs): final wording. Facts only below.
+## Edit behavior
 
-## Behaviour recorded by tests
+- `replace_text` recompresses only ZIP members whose text changes. It copies all other members in their original order with their uncompressed bytes intact.
+- When a match spans consecutive `a:r` runs, the replacement keeps the formatting and hyperlink of the first matched run.
+- `set_core_properties` writes a new deck. It follows the package relationship to update an existing core properties part. When setting properties on a package that lacks the part and its relationship, it creates `/docProps/core.xml` and adds the relationship and content-type override.
+- All 21 parameterized edit cases matched the compatible API in a strict package comparison. The reference package used the source ZIP with only the changed members taken from the compatible API's output. [Edit cases](../tests/fast/test_replace_text.py)
 
-- Only members whose text changed are re-deflated; every other member keeps its source order and uncompressed bytes (`tests/fast/test_replace_text.py`).
-- A match spanning several consecutive `a:r` runs keeps the first consumed run's formatting and hyperlink.
-- `set_core_properties` edits `/docProps/core.xml` in place, or creates it (relationship and content-type override included) when the package has none.
-- Strict package comparison against the compatible save (changed members spliced into the source ZIP) has zero diffs for all 21 parametrized edit cases.
+## Paired measurements on deck300
 
-## deck300 paired measurement (A9 diagnostic)
+The benchmark ran on 12 CPUs with Python 3.13.18 and python-pptx 1.0.2. The command was `uv run python -m bench.fast_edit --decks deck300 --pairs 10`. Other builds ran at the same time. The one-minute load average was 10.6 at the start and 10.0 at the end. All ten pairs ran under high load.
 
-Command: `uv run python -m bench.fast_edit --decks deck300 --pairs 10`. Python 3.13.18, python-pptx 1.0.2, 12 CPUs. 1-minute load was 10.6 at the start and 10.0 at the end of the run, so every pair is flagged high-load. FAST's open phase runs from the call to the start of the archive callback (argument preparation, opening the file, indexing the ZIP); the parse of each part is inside replace.
+For `replace_text`, the open phase starts at the call and ends when the archive callback begins. It includes argument preparation, opening the file, and indexing the ZIP. Parsing each part counts toward the replace phase.
 
-| | FAST | python-pptx |
+| Median across ten pairs | `replace_text` | python-pptx |
 |---|---|---|
-| median wall | 12.0 ms | 154.7 ms |
-| open / replace / save | 0.16 / 9.8 / 2.0 ms | 27.8 / 81.4 / 45.5 ms |
-| peak RSS | 44.1 MB | 67.9 MB |
+| Wall time | 12.0 ms | 154.7 ms |
+| Open / replace / save | 0.16 / 9.8 / 2.0 ms | 27.8 / 81.4 / 45.5 ms |
+| Peak resident set size (RSS) | 44.1 MiB | 67.9 MiB |
 
-Speedup: geometric mean 12.3x, minimum 7.7x (one pair; the other nine are 12.2x to 13.7x). Target minimum 10x: **not met** on this sample; a repeat run at load 9.1 to 9.8 gave 12.9x geometric mean and 12.2x minimum, and is not the committed receipt. RSS ratio maximum 0.66 (target at most 1.0): met. Both sides made the 11 replacements and 11 changed members that a scan of the stored run texts finds in deck300 (11 of 326 slide and notes members), and every pair was checked against that scan, not only against the other side. The official quiet-window numbers belong to the release measurement.
+The geometric mean speedup was 12.3×. One pair fell below the 10× minimum target at 7.7×. The other nine ranged from 12.2× to 13.7×. The largest ratio of `replace_text` peak RSS to python-pptx peak RSS was 0.66, within the target of 1.0 or less.
+
+A repeat run at a load average of 9.1 to 9.8 gave a geometric mean speedup of 12.9× and a minimum of 12.2×. The results file covers only the first run. The release benchmark calls for a separate run on a quiet system.
+
+A scan of the stored run text in deck300 found 11 matches across 11 of its 326 slide and notes members. The benchmark checked both outputs in every pair against that scan. Both implementations made all 11 replacements and changed exactly those 11 members.
